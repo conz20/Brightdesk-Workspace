@@ -114,4 +114,4 @@ The Electron main process validates the configured product ID against the shared
 
 ## Build toolchains
 
-This Workspace repository uses Node.js **24.22.3 LTS** and Rust **1.100.1** for development, CI and release preparation. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
+This Workspace repository uses Node.js **24.22.3 LTS** and Rust **1.100.1** for development, CI and release preparation. Its developer bootstrap also uses Node.js 24.22.3 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
