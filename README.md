@@ -115,3 +115,21 @@ The Electron main process validates the configured product ID against the shared
 ## Build toolchains
 
 This Workspace repository uses Node.js **24.22.3 LTS** and Rust **1.100.1** for development, CI and release preparation. Its developer bootstrap also uses Node.js 24.22.3 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
+
+## Navigation sidebar
+
+Standalone product windows use the shared Brightdesk product-window shell: 232 px expanded at 1008 px and wider, and 76 px compact from 641 px to 1007 px. Compact labels remain available to assistive technology. Inside the product workspace, the six contextual task-navigation sidebars (To Do, Lists, Forms, Planner, Database and Workspace) use a separate 192 px desktop column at 761 px and wider. At 760 px and below, those inner panes stack navigation above the content. This inner layout does not change the outer product-window rail or the Suite Home, Apps and Files rail, which is fixed at 76 px. Brightdesk is desktop-only for Windows, macOS and Linux; no mobile application or mobile navigation mode is supported.
+
+## Local product icon assets
+
+The App Centre and cross-product navigation use original Brightdesk SVG artwork bundled under `src/assets/product-icons/`. The shared `src/app-icons.js` registry maps all ten customer product IDs to their matching icons, including `slides → decks.svg` and `loop → workspace.svg`. Icons load locally from the installed application; no CDN or remote icon service is used. The larger App Centre preview illustrations remain separate.
+
+
+## Hosted CI policy
+
+All engineering, test, documentation, installer verification and release-preparation checks use standard GitHub-hosted runners only. Personal computers and self-hosted runners are not used. Private repositories must stay within included GitHub Actions capacity. Paid overages and purchased runner usage are not permitted. Installer builds and release publication remain separate, manual, opt-in actions.
+
+
+## Brand mark and favicon
+
+The original Brightdesk mark is bundled locally at `src/assets/brand/brightdesk-mark.svg`. The application uses this same SVG for the sidebar brand mark and the browser/app favicon. It is included in the packaged source files and does not rely on a remote image host.
