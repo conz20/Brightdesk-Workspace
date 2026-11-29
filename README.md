@@ -118,3 +118,7 @@ The helper loads from the installed product before `src/app.js`. It does not dow
 ## Application identity
 
 The Electron main process validates the configured product ID against the shared ten-product catalogue exported by `src/desktop-downloads.js`. The startup import is covered by `tests/main-product-catalog.test.js`, which guards the approved product list so unsupported IDs cannot enter the product launch path.
+
+## Build toolchains
+
+This Workspace repository uses Node.js **24.22.3 LTS** and Rust **1.100.1** for development, CI and release preparation. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
