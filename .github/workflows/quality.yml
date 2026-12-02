@@ -40,6 +40,9 @@ jobs:
           workspaces: |
             rust -> rust/target
 
+      - name: Regenerate lockfile from the pinned package manifest
+        run: npm run lock:prepare
+
       - name: Install locked dependencies
         run: npm ci
 
