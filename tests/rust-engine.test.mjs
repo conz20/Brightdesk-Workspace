@@ -78,9 +78,10 @@ const rustWorkflowSource = readFileSync(
 );
 test("product quality workflow builds Rust before requiring the native engine in tests", () => {
   assert.ok(rustWorkflowSource.includes("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"));
-  assert.ok(rustWorkflowSource.includes("actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"));
+  assert.ok(rustWorkflowSource.includes("actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"));
   assert.ok(rustWorkflowSource.includes("toolchain: 1.100.1"));
   assert.ok(rustWorkflowSource.includes("dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"));
+  assert.ok(rustWorkflowSource.includes("Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0"));
   assert.ok(rustWorkflowSource.includes("npm run rust:check"));
   assert.ok(rustWorkflowSource.includes('BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"'));
   assert.ok(rustWorkflowSource.includes("run: npm test"));
