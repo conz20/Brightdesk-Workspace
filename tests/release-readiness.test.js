@@ -69,9 +69,9 @@ test('release terms are wired into native installers and the first-launch agreem
 
 test('exact Node.js 26.14.0 runtime is required for release preflight', () => {
   const root = path.resolve(__dirname, '..');
-  const result = runPreflight({ rootDir: root, nodeVersion: '24.22.1', platform: 'linux' });
+  const result = runPreflight({ rootDir: root, nodeVersion: '26.13.1', platform: 'linux' });
   assert.equal(result.ready, false);
-  assert.ok(result.blockers.some(item => item.name === 'Node.js version' && /24\.22\.2/.test(item.detail)));
+  assert.ok(result.blockers.some(item => item.name === 'Node.js version' && /26\.14\.0/.test(item.detail)));
 });
 
 test('lockfile verifier rejects a missing or mismatched lockfile', () => {
