@@ -75,13 +75,19 @@ test('all Node.js setup helpers and installation guidance use the exact current 
     'scripts/setup/bootstrap-dev.js',
     'scripts/setup/install-dependencies.sh',
     'scripts/setup/install-dependencies.ps1',
-    'docs/INSTALLATION.md'
+    'scripts/brightdesk-private-runner/run-private-project-check.sh',
+    'docs/INSTALLATION.md',
+    'docs/DESKTOP-INSTALLERS.md'
   ];
   for (const relative of files) {
     const absolute = path.join(root, relative);
-    if (!fs.existsSync(absolute)) continue;
+    assert.ok(fs.existsSync(absolute), relative + ' must exist');
     const source = fs.readFileSync(absolute, 'utf8');
     assert.ok(source.includes('26.14.0'), relative + ' must state Node.js 26.14.0');
     assert.doesNotMatch(source, /26\.13\.1|24\.22\.2|24\.22\.3/, relative + ' must not retain an older Node.js pin');
+    if (relative === 'docs/DESKTOP-INSTALLERS.md') {
+      assert.match(source, /prepares the desktop installers for \*\*Brightdesk Workspace\*\*/);
+      assert.doesNotMatch(source, /prepares the desktop installers for \*\*Brightdesk Pages\*\*/);
+    }
   }
 });
