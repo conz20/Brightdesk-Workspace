@@ -75,7 +75,9 @@ test('all Node.js setup helpers and installation guidance use the exact current 
     'scripts/setup/bootstrap-dev.js',
     'scripts/setup/install-dependencies.sh',
     'scripts/setup/install-dependencies.ps1',
-    'docs/INSTALLATION.md'
+    'scripts/brightdesk-private-runner/run-private-project-check.sh',
+    'docs/INSTALLATION.md',
+    'docs/DESKTOP-INSTALLERS.md'
   ];
   for (const relative of files) {
     const absolute = path.join(root, relative);
