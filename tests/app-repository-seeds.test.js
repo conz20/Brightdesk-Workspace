@@ -7,6 +7,16 @@ const os = require('node:os');
 const path = require('node:path');
 const { APP_REPOSITORIES, createAppRepositorySeeds } = require('../scripts/create-app-repository-seeds');
 
+function collectFiles(directory) {
+  const files = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...collectFiles(entryPath));
+    else files.push(entryPath);
+  }
+  return files;
+}
+
 test('repository seed catalogue contains exactly the ten approved apps', () => {
   assert.equal(APP_REPOSITORIES.length, 10);
   assert.deepEqual(APP_REPOSITORIES.map(item => item.appId), ['pages','sheets','slides','notes','database','forms','lists','planner','todo','loop']);
@@ -23,6 +33,7 @@ test('app repository seed exports a locked single-app package with suite source 
   try {
     const result = createAppRepositorySeeds({ rootDir: root, outputDir: output });
     assert.equal(result.repositories.length, 10);
+    const stalePin = ['24', '22', '3'].join('.');
     const bundleReadme = fs.readFileSync(path.join(output, 'README-START-HERE.md'), 'utf8');
     for (const item of APP_REPOSITORIES) assert.ok(bundleReadme.includes(item.repository), `bundle guide missing ${item.repository}`);
     assert.match(bundleReadme, /Brightdesk-suite remains the complete ten-app desktop suite/);
@@ -32,6 +43,8 @@ test('app repository seed exports a locked single-app package with suite source 
       const lock = JSON.parse(fs.readFileSync(path.join(destination, 'package-lock.json'), 'utf8'));
       const readme = fs.readFileSync(path.join(destination, 'README.md'), 'utf8');
       const workflow = fs.readFileSync(path.join(destination, '.github', 'workflows', 'standalone-app.yml'), 'utf8');
+      const installers = fs.readFileSync(path.join(destination, 'docs', 'DESKTOP-INSTALLERS.md'), 'utf8');
+      const privateRunner = fs.readFileSync(path.join(destination, 'scripts', 'brightdesk-private-runner', 'run-private-project-check.sh'), 'utf8');
       assert.equal(pkg.name, item.packageName);
       assert.equal(pkg.brightdeskAppId, item.appId);
       assert.equal(pkg.build.appId, `org.brightdesk.${item.appId}`);
@@ -49,11 +62,22 @@ test('app repository seed exports a locked single-app package with suite source 
       assert.ok(fs.statSync(path.join(destination, 'assets', 'brightdesk-app.svg')).size > 0);
       assert.ok(fs.statSync(path.join(destination, 'assets', 'social-preview.svg')).size > 0);
       assert.ok(readme.includes('assets/social-preview.svg'));
-      assert.match(workflow, /node-version: 24\.22\.3/);
+      assert.match(readme, /Use Node\.js \*\*26\.14\.0\*\*\./);
+      assert.ok(installers.includes(`**${item.name}**`), `${item.repository} installer guide names the wrong product`);
+      assert.match(installers, /npm run dist:app:win/);
+      assert.match(installers, /npm run dist:app:mac/);
+      assert.match(installers, /npm run dist:app:linux/);
+      assert.match(privateRunner, /'26\.14\.0'/);
+      assert.equal((workflow.match(/node-version: 26\.14\.0/g) || []).length, 2, `${item.repository} must pin both workflow setup steps`);
       assert.match(workflow, /npm run dist:app:\$\{\{ matrix\.platform \}\}/);
       assert.match(workflow, /npm run verify:app:\$\{\{ matrix\.platform \}\}/);
       assert.ok(fs.existsSync(path.join(destination, 'src', 'app.js')));
       assert.ok(fs.existsSync(path.join(destination, 'src', 'main.js')));
+    }
+    for (const file of collectFiles(output)) {
+      if (!/\.(md|yml|yaml|js|json|sh|txt)$/.test(file)) continue;
+      const text = fs.readFileSync(file, 'utf8');
+      assert.ok(!text.includes(stalePin), `stale Node.js pin in ${path.relative(output, file)}`);
     }
   } finally {
     fs.rmSync(output, { recursive: true, force: true });

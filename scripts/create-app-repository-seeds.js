@@ -146,7 +146,7 @@ The complete ten-app desktop suite remains available from [Brightdesk-suite](htt
 
 ## Run from source
 
-Use Node.js **24.22.3**.
+Use Node.js **26.14.0**.
 
 \`\`\`sh
 npm ci
@@ -173,7 +173,7 @@ Use \`win\` on Windows or \`linux\` on Linux instead of \`mac\`.
 
 [Brightdesk Office Suite](https://github.com/conz20/Brightdesk-suite) brings all ten approved Brightdesk apps together in one desktop installer.
 
-## Identity and licence
+## Identity and license
 
 Brightdesk is independent and is not affiliated with Microsoft. It uses original product names, code, interface design and artwork. See [LICENSE](LICENSE), [TERMS_AND_CONDITIONS.txt](TERMS_AND_CONDITIONS.txt), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 `;
@@ -212,7 +212,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.22.3
+          node-version: 26.14.0
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
@@ -236,7 +236,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.22.3
+          node-version: 26.14.0
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:app:\${{ matrix.platform }}
@@ -278,6 +278,27 @@ function shouldCopy(source, destination, outputDir) {
   if (resolvedSource === resolvedOutput || resolvedSource.startsWith(resolvedOutput + path.sep)) return false;
   if (name === '.github') return false;
   return true;
+}
+
+function desktopInstallersGuide(app) {
+  return `# Brightdesk desktop installers
+
+This repository prepares the desktop installers for **${app.name}**.
+
+The wider Brightdesk Office Suite contains the approved product range: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
+
+## Build and verification
+
+Use Node.js 26.14.0. Build on the operating system for which the installer is intended:
+
+- Windows: \`npm run dist:app:win\`
+- macOS: \`npm run dist:app:mac\`
+- Linux: \`npm run dist:app:linux\`
+
+Run the matching \`verify:app\` command after each build. The checks confirm that the expected installer files and release metadata are present.
+
+A GitHub Release is published only after the build and verification steps pass and the release is explicitly approved.
+`;
 }
 
 function makePackage(app, target) {
@@ -335,6 +356,17 @@ function createAppRepositorySeeds({ rootDir = path.resolve(__dirname, '..'), out
     }
 
     makePackage(app, target);
+    const docsDirectory = path.join(target, 'docs');
+    const runnerDirectory = path.join(target, 'scripts', 'brightdesk-private-runner');
+    fs.mkdirSync(docsDirectory, { recursive: true });
+    fs.mkdirSync(runnerDirectory, { recursive: true });
+    fs.writeFileSync(path.join(docsDirectory, 'DESKTOP-INSTALLERS.md'), desktopInstallersGuide(app));
+    const runnerSource = path.join(sourceRoot, 'scripts', 'brightdesk-private-runner', 'run-private-project-check.sh');
+    if (!fs.existsSync(runnerSource)) throw new Error(`Private project runner is missing: ${runnerSource}`);
+    fs.writeFileSync(
+      path.join(runnerDirectory, 'run-private-project-check.sh'),
+      fs.readFileSync(runnerSource, 'utf8').replace(/24\.22\.3/g, '26.14.0')
+    );
     const artworkSource = path.join(sourceRoot, 'src', 'assets', 'apps', `${app.appId}.svg`);
     if (!fs.existsSync(artworkSource)) throw new Error(`Original preview artwork is missing for ${app.name}: ${artworkSource}`);
     const assets = path.join(target, 'assets');
