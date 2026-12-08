@@ -1,12 +1,12 @@
 # Brightdesk desktop installers
 
-This repository prepares the desktop installers for **Brightdesk Pages**.
+This repository prepares the desktop installers for **Brightdesk Workspace**.
 
 The wider Brightdesk Office Suite contains the approved product range: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
 
 ## Build and verification
 
-Use Node.js 24.22.3. Build on the operating system for which the installer is intended:
+Use Node.js 26.14.0. Build on the operating system for which the installer is intended:
 
 - Windows: `npm run dist:desktop:win`
 - macOS: `npm run dist:desktop:mac`
