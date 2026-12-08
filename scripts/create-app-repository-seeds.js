@@ -70,7 +70,7 @@ function socialPreview(app) {
   <path d="M132 140h16v8a8 8 0 0 1-8 8h-8z" fill="#43B9A7"/>
   <path d="M101 140h19v16h-11a8 8 0 0 1-8-8z" fill="#4B8DE8"/>
   <text x="190" y="145" font-family="Arial, sans-serif" font-size="24" letter-spacing="5" font-weight="700" fill="#d9e2f4">BRIGHTDESK</text>
-  <text x="86" y="318" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#ffffff">${escapeHtml(app.name)}</text>
+  <text x="86" y="318" font-family="Arial, sans-serif" font-size="27" fill="#d7e0f2">${escapeHtml(app.name)}</text>
   <text x="90" y="390" font-family="Arial, sans-serif" font-size="27" fill="#d7e0f2">${escapeHtml(app.description)}</text>
   <rect x="88" y="460" width="238" height="56" rx="28" fill="${accent}"/>
   <text x="207" y="496" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#142039">STANDALONE APP</text>
@@ -146,7 +146,7 @@ The complete ten-app desktop suite remains available from [Brightdesk-suite](htt
 
 ## Run from source
 
-Use Node.js **24.22.3**.
+Use Node.js **26.14.0**.
 
 \`\`\`sh
 npm ci
@@ -212,7 +212,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.22.3
+          node-version: 26.14.0
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
@@ -236,7 +236,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.22.3
+          node-version: 26.14.0
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:app:\${{ matrix.platform }}
