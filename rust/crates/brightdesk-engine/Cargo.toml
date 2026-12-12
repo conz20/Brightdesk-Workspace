@@ -11,7 +11,7 @@ autobins=false
 name="brightdesk_engine"
 crate-type=["cdylib"]
 [dependencies]
-napi={version="=3.16.2",default-features=false,features=["napi8","dyn-symbols"]}
-napi-derive="=3.7.2"
+napi={version="=3.17.0",default-features=false,features=["napi8","dyn-symbols"]}
+napi-derive="=3.8.0"
 [build-dependencies]
 napi-build="=2.7.0"
