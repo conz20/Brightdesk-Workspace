@@ -55,12 +55,12 @@
     "exceljs": "4.4.0",
     "fast-xml-parser": "5.12.1",
     "jszip": "3.10.2",
-    "mammoth": "1.13.0",
+    "mammoth": "1.13.1",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1"
   },
   "devDependencies": {
-    "electron": "45.6.1",
+    "electron": "45.6.2",
     "electron-builder": "26.18.1"
   },
   "overrides": {
