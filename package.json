@@ -47,7 +47,9 @@
     "dist:app:linux": "node scripts/build-app.js loop linux",
     "verify:app:win": "npm run verify:desktop:win",
     "verify:app:mac": "npm run verify:desktop:mac",
-    "verify:app:linux": "npm run verify:desktop:linux"
+    "verify:app:linux": "npm run verify:desktop:linux",
+    "build:font-picker-browser": "node scripts/build-font-picker-browser.js",
+    "check:font-picker-browser": "node scripts/build-font-picker-browser.js --check"
   },
   "dependencies": {
     "docx": "9.16.2",
