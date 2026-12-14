@@ -61,6 +61,9 @@ These are configured build targets, not confirmation that a package has passed i
 - Add, edit, complete and remove checklist items.
 - Search page titles and block content.
 - Keep workspaces and pages saved on this device.
+- Choose an approved bundled font family or a locally installed Aptos family for each page. The choice is saved with that page and applied to its title and content blocks.
+
+Aptos font files are not bundled or installed by Brightdesk; Aptos selections work only when the corresponding licensed family is already installed on the device.
 
 **Not included in this first version:** Live collaboration, shared workspaces, accounts, cloud sync, permissions, external integrations and connected multi-user components.
 
