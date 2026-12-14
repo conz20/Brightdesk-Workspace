@@ -3,6 +3,112 @@
 const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
+const workspaceFontPicker = window.BrightdeskWorkspaceFontPicker;
+if (!workspaceFontPicker) throw new Error('Brightdesk Workspace shared font browser was not loaded.');
+const BUNDLED_FONT_FAMILIES = Object.freeze([
+  'Inter', 'Roboto', 'Open Sans', 'IBM Plex Sans',
+  'Playfair Display', 'Archivo', 'Geist Mono', 'Carter One'
+]);
+let activeWorkspaceFontPicker = null;
+
+function workspaceFontConnectionMode() {
+  return window.navigator && window.navigator.onLine === false ? 'offline' : 'online';
+}
+
+function workspaceFontInitialValue(currentPage) {
+  const requested = workspaceTypography.getPageFontFamily(currentPage) || 'Inter';
+  const family = workspaceFontPicker.collection.families.find(item => item.familyName === requested);
+  if (family && family.availability === 'publisher-source-required') {
+    return { familyName: family.familyName, text: 'This family requires local OS verification or publisher installation.' };
+  }
+  const selected = family && family.faces.length
+    ? family
+    : workspaceFontPicker.collection.families.find(item => item.familyName === 'Inter' && item.faces.length);
+  const face = selected.faces.find(item => item.style === 'normal') || selected.faces[0];
+  const axes = {};
+  for (const axis of face.axes || []) axes[axis.tag] = axis.default;
+  return {
+    familyName: selected.familyName,
+    faceName: face.faceName,
+    fontSizePt: 14,
+    weight: face.weight || 400,
+    style: face.style || 'normal',
+    axes,
+    text: 'A quick preview of your page font.'
+  };
+}
+
+function setupWorkspaceFontBrowser() {
+  const actions = document.querySelector('.workspace-heading-actions');
+  if (!actions || actions.querySelector('.workspace-shared-font-browser')) return;
+
+  const panel = document.createElement('details');
+  panel.className = 'workspace-shared-font-browser';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Browse fonts';
+  const body = document.createElement('div');
+  body.className = 'workspace-shared-font-browser__body';
+  const note = document.createElement('p');
+  note.className = 'workspace-shared-font-browser__note';
+  note.textContent = 'Search the eight bundled Brightdesk fonts and Microsoft Aptos publisher entries. Browsing and local previews work offline. Workspace does not yet have local OS font discovery, so Aptos is shown as a publisher reference only and cannot be selected here. Applying a choice changes only this page’s font-family preference.';
+  const pickerHost = document.createElement('div');
+  const picker = workspaceFontPicker.create({
+    document,
+    initialValue: workspaceFontInitialValue(page()),
+    connectionMode: workspaceFontConnectionMode(),
+    onOpenSource: request => {
+      if (!window.brightdesk || typeof window.brightdesk.openOfficialFontSource !== 'function') {
+        throw new Error('The official publisher source is not available in this Brightdesk build.');
+      }
+      return window.brightdesk.openOfficialFontSource(request.publisherSourceId);
+    }
+  });
+  activeWorkspaceFontPicker = picker;
+  pickerHost.append(picker.element);
+
+  const applyButton = document.createElement('button');
+  applyButton.type = 'button';
+  applyButton.className = 'primary workspace-shared-font-browser__apply';
+  applyButton.textContent = 'Apply font to this page';
+  const statusText = document.createElement('p');
+  statusText.className = 'workspace-shared-font-browser__status';
+  statusText.setAttribute('role', 'status');
+  statusText.setAttribute('aria-live', 'polite');
+  statusText.textContent = 'Choose a bundled font family, then apply it to this page.';
+
+  applyButton.addEventListener('click', () => {
+    const selected = picker.getValue();
+    const family = workspaceFontPicker.collection.families.find(item => item.familyName === selected.familyName);
+    if (!family || family.availability === 'publisher-source-required' || !family.faces.length
+      || workspaceTypography.normalizeFontFamily(family.familyName) !== family.familyName
+      || !BUNDLED_FONT_FAMILIES.includes(family.familyName)) {
+      statusText.textContent = 'Aptos is a Microsoft publisher font. Workspace cannot verify locally installed system fonts yet, so it cannot apply Aptos from this browser.';
+      status(statusText.textContent);
+      return;
+    }
+
+    const w = current(), p = page();
+    if (!w || !p) return;
+    const index = w.pages.findIndex(item => item.id === p.id);
+    if (index < 0) return;
+    w.pages[index] = workspaceTypography.setPageFontFamily(p, family.familyName);
+    save();
+    render();
+    statusText.textContent = family.familyName + ' is saved for this page.';
+    status(statusText.textContent);
+  });
+
+  body.append(note, pickerHost, applyButton, statusText);
+  panel.append(summary, body);
+  actions.append(panel);
+}
+
+window.addEventListener('online', () => {
+  if (activeWorkspaceFontPicker) activeWorkspaceFontPicker.setConnectionMode('online');
+});
+window.addEventListener('offline', () => {
+  if (activeWorkspaceFontPicker) activeWorkspaceFontPicker.setConnectionMode('offline');
+});
 let workspaces=[],workspaceId=null,pageId=null,search='';
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
@@ -20,7 +126,20 @@ function render(){
  const p=page();$('workspace-page-title').textContent=p.title;
  const fontStack=workspaceTypography.fontFamilyStack(p.fontFamily);
  $('workspace-page-title').style.fontFamily=fontStack;
- const pageFontSelect=$('workspace-page-font');pageFontSelect.value=workspaceTypography.getPageFontFamily(p)||'';
+ const pageFontSelect=$('workspace-page-font');
+ const currentFont=workspaceTypography.getPageFontFamily(p)||'';
+ let savedFontOption=pageFontSelect.querySelector('[data-saved-font-preference]');
+ if(savedFontOption)savedFontOption.remove();
+ if(currentFont && !BUNDLED_FONT_FAMILIES.includes(currentFont)){
+  savedFontOption=document.createElement('option');
+  savedFontOption.value=currentFont;
+  savedFontOption.textContent=currentFont+' (saved; local discovery not available)';
+  savedFontOption.disabled=true;
+  savedFontOption.dataset.savedFontPreference='true';
+  pageFontSelect.append(savedFontOption);
+ }
+ pageFontSelect.value=currentFont;
+ if(activeWorkspaceFontPicker)activeWorkspaceFontPicker.setValue(workspaceFontInitialValue(p));
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
  const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
  p.blocks.forEach((block,index)=>{
@@ -48,12 +167,10 @@ $('workspace-delete').addEventListener('click',()=>{const w=current();if(!confir
 function setupPageFontSelector(){
  const select=$('workspace-page-font');
  if(!select)return;
- workspaceTypography.FONT_FAMILIES.forEach(family=>{
+ BUNDLED_FONT_FAMILIES.forEach(family=>{
   const option=document.createElement('option');
   option.value=family;
-  option.textContent=['Aptos','Aptos Display','Aptos Mono','Aptos Narrow','Aptos Serif'].includes(family)
-   ? family+' (local system only)'
-   : family;
+  option.textContent=family;
   select.append(option);
  });
  select.addEventListener('change',()=>{
@@ -71,5 +188,6 @@ $('workspace-block-type').addEventListener('change',()=>{$('workspace-block-cont
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
 window.BrightdeskWorkspaceUI={render};
 setupPageFontSelector();
+setupWorkspaceFontBrowser();
 load();
 })();
