@@ -1,6 +1,8 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
+const workspaceTypography = window.BrightdeskWorkspaceTypography;
+if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
 let workspaces=[],workspaceId=null,pageId=null,search='';
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
@@ -16,8 +18,11 @@ function render(){
  $('workspace-name-label').textContent=w.name;
  const pages=api().searchPages(w,search),pageList=$('workspace-page-list');pageList.innerHTML='';pages.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='workspace-page-item'+(p.id===pageId?' active':'');b.textContent=p.title;b.onclick=()=>{pageId=p.id;render();};pageList.append(b);});
  const p=page();$('workspace-page-title').textContent=p.title;
+ const fontStack=workspaceTypography.fontFamilyStack(p.fontFamily);
+ $('workspace-page-title').style.fontFamily=fontStack;
+ const pageFontSelect=$('workspace-page-font');pageFontSelect.value=workspaceTypography.getPageFontFamily(p)||'';
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
- const host=$('workspace-block-list');host.innerHTML='';
+ const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
  p.blocks.forEach((block,index)=>{
   const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;
   const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(w,p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(w,p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(w,p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);
@@ -40,9 +45,31 @@ $('workspace-rename-page').addEventListener('click',()=>{const w=current(),p=pag
 $('workspace-delete-page').addEventListener('click',()=>{const w=current(),p=page();if(!confirm('Delete the '+p.title+' page and all its content?'))return;try{const next=api().deletePage(w,p.id);pageId=next.pages[0].id;apply(next);}catch(e){status(e.message);}});
 $('workspace-rename').addEventListener('click',()=>{const w=current(),name=prompt('Workspace name',w.name);if(name===null)return;try{apply(api().renameWorkspace(w,name));}catch(e){status(e.message);}});
 $('workspace-delete').addEventListener('click',()=>{const w=current();if(!confirm('Delete the '+w.name+' workspace and all its pages?'))return;try{workspaces=api().deleteWorkspace(workspaces,w.id);workspaceId=workspaces[0].id;pageId=workspaces[0].pages[0].id;save();render();}catch(e){status(e.message);}});
+function setupPageFontSelector(){
+ const select=$('workspace-page-font');
+ if(!select)return;
+ workspaceTypography.FONT_FAMILIES.forEach(family=>{
+  const option=document.createElement('option');
+  option.value=family;
+  option.textContent=['Aptos','Aptos Display','Aptos Mono','Aptos Narrow','Aptos Serif'].includes(family)
+   ? family+' (local system only)'
+   : family;
+  select.append(option);
+ });
+ select.addEventListener('change',()=>{
+  const w=current(),p=page();
+  if(!w||!p)return;
+  const index=w.pages.findIndex(item=>item.id===p.id);
+  if(index<0)return;
+  w.pages[index]=workspaceTypography.setPageFontFamily(p,select.value);
+  save();
+  render();
+ });
+}
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('workspace-block-type').addEventListener('change',()=>{$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value);});
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
 window.BrightdeskWorkspaceUI={render};
+setupPageFontSelector();
 load();
 })();
