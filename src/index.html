@@ -92,11 +92,6 @@
    <input id="workspace-page-search" type="search" placeholder="Find a page" aria-label="Find a page">
    <div id="workspace-page-list" class="workspace-page-list"></div>
   </div>
-  <div class="workspace-backup-actions" role="group" aria-label="Local workspace backup">
-   <button id="workspace-backup-save" class="secondary" type="button">Back up</button>
-   <button id="workspace-backup-restore" class="secondary" type="button">Restore</button>
-  </div>
-  <p id="workspace-backup-status" class="workspace-backup-status" role="status" aria-live="polite">Back up all Personal and Business workspaces to a local file. Restore adds them without overwriting current work. Original files are not copied into a Workspace backup.</p>
   <p class="workspace-local-note">Saved locally on this device.</p>
  </aside>
  <div class="workspace-main">
@@ -122,6 +117,12 @@
     <button id="workspace-home-open-goals" class="secondary" type="button" hidden>Goals and planning</button>
     <button id="workspace-home-open-resources" class="secondary" type="button" hidden>Resources</button>
    </div>
+   <div class="workspace-home-backup-actions workspace-backup-actions" role="group" aria-label="Local workspace backup">
+    <button id="workspace-home-backup-button" class="secondary" type="button">Back up all Workspace data</button>
+    <button id="workspace-home-restore-button" class="secondary" type="button">Restore a backup</button>
+   </div>
+   <p class="workspace-home-backup-note">Backups are unencrypted local data files and should be stored securely. Original linked files are not copied.</p>
+   <p id="workspace-home-backup-status" class="workspace-backup-status workspace-home-backup-status" role="status" aria-live="polite"></p>
    <div id="workspace-home-metrics" class="workspace-home-metrics" aria-label="Workspace summary"></div>
    <div class="workspace-home-columns">
     <section class="workspace-home-section"><div class="workspace-home-section-heading"><h4>Recent pages</h4><span>On this device</span></div><div id="workspace-home-recent-pages" class="workspace-home-recent-pages" role="list"></div><p id="workspace-home-recent-empty" class="workspace-home-empty" hidden>No pages to show yet. Create a page to get started.</p></section>
@@ -289,6 +290,15 @@
    <p id="workspace-status" class="workspace-status" role="status" aria-live="polite">Your workspace saves on this device.</p>
   </div>
  </div>
+ <dialog id="workspace-page-dialog" class="workspace-page-dialog" aria-labelledby="workspace-page-dialog-title">
+  <form id="workspace-page-form" class="workspace-page-dialog-form">
+   <header class="workspace-page-dialog-heading"><div class="eyebrow">BRIGHTDESK WORKSPACE</div><h3 id="workspace-page-dialog-title">Create a page</h3><p>Start with a useful layout, then make it your own. Your page is saved on this device.</p></header>
+   <label class="workspace-page-dialog-field" for="workspace-page-title-input"><span>Page name</span><input id="workspace-page-title-input" name="title" type="text" maxlength="120" value="New page" required autocomplete="off"></label>
+   <label class="workspace-page-dialog-field" for="workspace-page-template"><span>Start with</span><select id="workspace-page-template" name="template"><option value="blank">Blank page</option><option value="project-brief">Project brief — scope, milestones and next actions</option><option value="meeting-notes">Meeting notes — agenda, decisions and follow-ups</option><option value="decision-record">Decision record — context and rationale</option><option value="procedure">Procedure — purpose and steps</option><option value="personal-plan">Personal plan — goals and next steps</option></select></label>
+   <p class="workspace-page-dialog-note">Templates are included free and work fully offline.</p>
+   <footer class="workspace-page-dialog-actions"><button id="workspace-page-cancel" class="secondary" type="button">Cancel</button><button class="primary" type="submit">Create page</button></footer>
+  </form>
+ </dialog>
 </section>
     </section>
     <section class="app-manager" id="app-manager" hidden>
