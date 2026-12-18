@@ -8,7 +8,6 @@ const app=fs.readFileSync(path.join(root,'src','app.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'src','index.html'),'utf8');
 const css=fs.readFileSync(path.join(root,'src','styles.css'),'utf8');
 const editor=fs.readFileSync(path.join(root,'src','workspace-editor.js'),'utf8');
-const backup=fs.readFileSync(path.join(root,'src','workspace-backup.js'),'utf8');
 test('Workspace has its own page, workspace and block interface',()=>{assert.match(html,/id="workspace-app-wrap"/);assert.match(html,/id="workspace-list"/);assert.match(html,/id="workspace-page-list"/);assert.match(html,/id="workspace-block-list"/);assert.ok(html.indexOf('src="workspace-service.js"')<html.indexOf('src="app.js"'));assert.ok(html.indexOf('src="workspace-editor.js"')<html.indexOf('src="app.js"'));});
 test('Workspace is connected to the app shell and available in the integrated catalogue',()=>{assert.match(app,/loop: \{ title: 'My workspace' \}/);assert.match(app,/loop: \{ title: 'Brightdesk Workspace'/);assert.match(app,/window\.BrightdeskWorkspaceUI\.render\(\)/);const catalog=require('../src/app-catalog');assert.equal(catalog.find(item=>item.id==='loop').availability,'available');});
 test('Workspace supports multiple workspaces, pages, content blocks and checklists',()=>{for(const id of ['workspace-add','workspace-add-page','workspace-rename-page','workspace-delete-page','workspace-rename','workspace-delete','workspace-add-block','workspace-page-search'])assert.ok(html.includes('id="'+id+'"'),id);for(const method of ['createWorkspace','addPage','renamePage','addBlock','addChecklistItem','toggleChecklistItem','moveBlock','deleteBlock'])assert.ok(editor.includes(method),method);assert.match(editor,/brightdesk-workspaces-v1/);});
@@ -79,13 +78,16 @@ test('Business Resources page has working local Workspace service CRUD methods',
  for(const method of ['createResource','updateResource','deleteResource','searchResources'])assert.equal(typeof service[method],'function',method);assert.equal(service.createWorkspace({name:'Local Business',type:'business'}).pages.find(page=>page.title==='Resources').kind,'business-resources');
 });
 
-test('Workspace provides local backup and restore controls for both contexts',()=>{
- for(const id of ['workspace-backup-save','workspace-backup-restore','workspace-backup-status'])assert.ok(html.includes('id="'+id+'"'),id);
- assert.ok(editor.includes('backupApi().createBackup(workspaces)'));
- assert.ok(editor.includes('backupApi().parseBackup(content)'));
- assert.ok(editor.includes('backupApi().mergeBackupWorkspaces(workspaces,backup.workspaces)'));
- assert.ok(backup.includes('resourceFilesIncluded:false'));
- assert.match(html,/Original files are not copied into a Workspace backup/);
+test('Workspace Home exposes local backup and non-destructive restore actions',()=>{for(const id of ['workspace-home-backup-button','workspace-home-restore-button','workspace-home-backup-status'])assert.ok(html.includes('id="'+id+'"'),id);assert.ok(editor.includes('saveWorkspaceBackup(workspaces)'));assert.ok(editor.includes('restoreAsCopies(workspaces,backup.workspaces)'));assert.ok(editor.includes('Your existing workspaces will stay unchanged'));assert.ok(html.indexOf('src="workspace-backup.js"')<html.indexOf('src="workspace-editor.js"'));assert.match(css,/\.workspace-home-backup-actions/);assert.ok(html.includes('Backups include your local workspace records and are not password-protected'));});
+
+test('new pages use an accessible in-app template dialog',()=>{
+ for(const id of ['workspace-page-dialog','workspace-page-form','workspace-page-title-input','workspace-page-template','workspace-page-cancel'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/<dialog[^>]*id="workspace-page-dialog"/);
+ assert.match(html,/value="meeting-notes"/);
+ assert.match(editor,/workspacePageDialog\.showModal\(\)/);
+ assert.match(editor,/template:\s*templateSelect\.value/);
+ assert.match(css,/\.workspace-page-dialog/);
+ assert.doesNotMatch(editor,/title=prompt\('Page title','New page'\)/);
 });
 
 test('Business Home provides direct shortcuts to all Business work areas',()=>{
@@ -95,4 +97,7 @@ test('Business Home provides direct shortcuts to all Business work areas',()=>{
  for(const id of ['workspace-home-open-clients','workspace-home-open-meetings','workspace-home-open-operations','workspace-home-open-goals','workspace-home-open-resources'])assert.ok(editor.includes("$('"+id+"').hidden=currentContext!=='business';"),id);
 });
 
-test('Workspace restore rolls back in-memory records when local persistence fails',()=>{assert.match(editor,/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(workspaces\)\);status\('Saved on this device'\);return true;\}catch\(e\)\{status\('Could not save workspace: '\+e\.message\);return false;\}\}/);assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;\s*render\(\);\s*setMessage\('Restore could not be saved\. Your existing workspaces were kept unchanged\.'\);\s*return;/);});
+test('Workspace restore rolls back in-memory records when local persistence fails',()=>{
+ assert.match(editor,/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(workspaces\)\);status\('Saved on this device'\);return true;\}catch\(e\)\{status\('Could not save workspace: '\+e\.message\);return false;\}\}/);
+ assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;\s*render\(\);\s*setBackupStatus\('Restore could not be saved\. Your existing workspaces were kept unchanged\.'\);\s*return;/);
+});

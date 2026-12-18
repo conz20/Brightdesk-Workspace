@@ -1,90 +1,83 @@
 'use strict';
-const test=require('node:test');
-const assert=require('node:assert/strict');
-const workspace=require('../src/workspace-service');
-const backup=require('../src/workspace-backup');
-const fixed={now:new Date('2026-12-18T02:00:00.000Z')};
-const fileId='123e4567-e89b-42d3-a456-426614174000';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const backup = require('../src/workspace-backup');
 
-function businessWorkspace(){
- let w=workspace.createWorkspace({name:'Northstar Studio',type:'business'},fixed);
- w=workspace.createProject(w,{title:'Website refresh',description:'Refresh the company website.',status:'in-progress',priority:'high',dueDate:'2027-02-10'},{id:'project-1',...fixed});
- w=workspace.createClient(w,{name:'Northstar Pty Ltd',contactName:'Alex Example',email:'alex@example.com',phone:'0400000000',notes:'Preferred contact by email.',projectIds:['project-1']},{id:'client-1',...fixed});
- w=workspace.createMeeting(w,{kind:'meeting',title:'Kick-off',date:'2027-01-12',attendees:'Alex Example',agenda:'Scope and milestones.',notes:'Agree first milestone.',actions:'Send project brief.'},{id:'meeting-1',...fixed});
- w=workspace.createOperation(w,{kind:'procedure',status:'active',title:'Client onboarding',category:'Operations',owner:'Office manager',summary:'Standard onboarding.',steps:'1. Confirm scope. 2. Record contacts.',reviewDate:'2027-06-01'},{id:'operation-1',...fixed});
- w=workspace.createGoal(w,{title:'Improve delivery',description:'Improve delivery predictability.',category:'Operations',status:'in-progress',progress:35,targetDate:'2027-09-30',successMeasure:'90% on-time delivery'},{id:'goal-1',...fixed});
- w=workspace.createResource(w,{id:fileId,title:'Project brief',fileName:'project-brief.docx',extension:'.docx',size:1024,modifiedAt:'2026-12-17T10:00:00.000Z',category:'Project',description:'Original client brief.',projectIds:['project-1']},{...fixed});
- return w;
+function businessWorkspace() {
+  return {
+    id: 'workspace-1', name: 'Studio', type: 'business', description: 'Local business records',
+    pages: [{ id: 'page-1', title: 'Projects', kind: 'business-projects', template: 'project-brief', fontFamily: 'Inter', createdAt: '2026-12-18T00:00:00.000Z', updatedAt: '2026-12-18T00:00:00.000Z', blocks: [{ id: 'block-1', type: 'checklist', content: '', items: [{ id: 'item-1', text: 'Send the proposal', checked: true }] }] }],
+    projects: [{ id: 'project-1', title: 'Website refresh', description: 'New site', status: 'in-progress', priority: 'high', dueDate: '2027-02-15', createdAt: '', updatedAt: '' }],
+    clients: [{ id: 'client-1', name: 'Northstar', contactName: 'Alex', email: 'alex@example.com', phone: '0400000000', notes: 'Preferred contact by email', projectIds: ['project-1'], createdAt: '', updatedAt: '' }],
+    meetings: [{ id: 'meeting-1', kind: 'meeting', title: 'Kick-off', date: '2027-01-10', attendees: 'Alex', agenda: 'Scope', notes: 'Good meeting', decision: 'Proceed', actions: 'Send plan', createdAt: '', updatedAt: '' }],
+    operations: [{ id: 'operation-1', kind: 'procedure', status: 'active', title: 'Client onboarding', category: 'Operations', owner: 'Owner', summary: 'Welcome new clients', steps: '1. Call', reviewDate: '2027-06-01', createdAt: '', updatedAt: '' }],
+    goals: [{ id: 'goal-1', title: 'Grow repeat business', description: 'Improve retention', category: 'Growth', status: 'at-risk', progress: 35, targetDate: '2027-12-31', successMeasure: '20%', createdAt: '', updatedAt: '' }],
+    resources: [{ id: '11111111-1111-4111-8111-111111111111', title: 'Contract', fileName: 'contract.docx', extension: '.docx', size: 1400, modifiedAt: '', category: 'Legal', description: 'Signed agreement', projectIds: ['project-1'], createdAt: '', updatedAt: '' }],
+    absolutePath: '/private/home/client-contract.docx'
+  };
 }
 
-test('creates a versioned Personal and Business backup without private absolute file paths',()=>{
- const personal=workspace.createWorkspace({name:'Personal plans'},fixed);
- const business=businessWorkspace();
- business.privateFilePath='/Users/example/private/never-export.txt';
- business.resources[0].absolutePath='C:\\Users\\example\\client\\project-brief.docx';
- const created=backup.createBackup([personal,business],fixed);
- assert.equal(created.format,'brightdesk-workspace-backup');
- assert.equal(created.schemaVersion,1);
- assert.equal(created.product,'Brightdesk Workspace');
- assert.equal(created.resourceFilesIncluded,false);
- assert.equal(created.workspaces.length,2);
- assert.equal(created.workspaces[0].type,'personal');
- assert.equal(created.workspaces[1].type,'business');
- const encoded=JSON.stringify(created);
- assert.doesNotMatch(encoded,/Users[\\/]example|private\/never-export|absolutePath|privateFilePath/);
- assert.equal(created.workspaces[1].resources[0].id,fileId);
+test('creates a versioned Workspace backup containing Personal and Business records', () => {
+  const personal = { id: 'personal-1', name: 'Home', type: 'personal', description: '', pages: [{ id: 'p', title: 'Notes', blocks: [] }] };
+  const text = backup.createWorkspaceBackup([personal, businessWorkspace()], { createdAt: '2026-12-18T03:00:00.000Z' });
+  const parsed = backup.parseWorkspaceBackup(text);
+  assert.equal(parsed.format, 'brightdesk-workspace-backup');
+  assert.equal(parsed.version, 1);
+  assert.equal(parsed.workspaces.length, 2);
+  assert.equal(parsed.workspaces[1].projects[0].title, 'Website refresh');
+  assert.equal(parsed.workspaces[1].pages[0].template, 'project-brief');
+  assert.equal(parsed.workspaces[1].clients[0].projectIds[0], 'project-1');
 });
 
-test('round-trips all Business records and preserves relationships and file-reference metadata',()=>{
- const original=businessWorkspace();
- const parsed=backup.parseBackup(JSON.stringify(backup.createBackup([original],fixed)));
- const restored=parsed.workspaces[0];
- assert.equal(restored.projects[0].title,'Website refresh');
- assert.deepEqual(restored.clients[0].projectIds,['project-1']);
- assert.equal(restored.meetings[0].title,'Kick-off');
- assert.equal(restored.operations[0].title,'Client onboarding');
- assert.equal(restored.goals[0].successMeasure,'90% on-time delivery');
- assert.equal(restored.resources[0].fileName,'project-brief.docx');
- assert.deepEqual(restored.resources[0].projectIds,['project-1']);
- assert.equal(Object.hasOwn(restored.resources[0],'absolutePath'),false);
+test('backup includes only approved metadata and never exports local file paths', () => {
+  const source = businessWorkspace();
+  source.resources[0].absolutePath = '/Users/someone/private/contract.docx';
+  source.clients[0].filePath = '/Users/someone/private/client.csv';
+  source.pages[0].blocks[0].localPath = '/Users/someone/private/note.txt';
+  const exported = backup.createWorkspaceBackup([source]);
+  assert.doesNotMatch(exported, /absolutePath|filePath|localPath|\/Users\/someone|private\/client/);
+  const parsed = backup.parseWorkspaceBackup(exported);
+  assert.equal(parsed.workspaces[0].resources[0].id, '11111111-1111-4111-8111-111111111111');
 });
 
-test('treats legacy workspaces without a type as Personal and retains their pages',()=>{
- const legacy=workspace.createWorkspace({name:'Older workspace'},fixed);
- delete legacy.type;
- const pages=structuredClone(legacy.pages);
- const parsed=backup.parseBackup(backup.createBackup([legacy],fixed));
- assert.equal(parsed.workspaces[0].type,'personal');
- assert.deepEqual(parsed.workspaces[0].pages,pages);
+test('rejects corrupt, unrelated and unsupported-version backup files', () => {
+  assert.throws(() => backup.parseWorkspaceBackup('{bad'), /valid Brightdesk Workspace backup/i);
+  assert.throws(() => backup.parseWorkspaceBackup(JSON.stringify({ format: 'other', version: 1, createdAt: '2026-12-18', workspaces: [] })), /not a Brightdesk/i);
+  assert.throws(() => backup.parseWorkspaceBackup(JSON.stringify({ format: backup.FORMAT, version: 99, createdAt: '2026-12-18', workspaces: [] })), /version is not supported/i);
 });
 
-test('rejects invalid JSON, the wrong product and unsupported backup versions',()=>{
- assert.throws(()=>backup.parseBackup('{not json'),/valid JSON/i);
- const base=backup.createBackup([workspace.createWorkspace({name:'Work'},fixed)],fixed);
- assert.throws(()=>backup.parseBackup({...base,product:'Other product'}),/Brightdesk Workspace/i);
- assert.throws(()=>backup.parseBackup({...base,schemaVersion:999}),/version/i);
+test('rejects missing workspaces, invalid references and oversized backup files', () => {
+  assert.throws(() => backup.createWorkspaceBackup([]), /between 1 and 500/);
+  const invalid = businessWorkspace();
+  invalid.clients[0].projectIds = ['missing-project'];
+  assert.throws(() => backup.createWorkspaceBackup([invalid]), /invalid project link/i);
+  assert.throws(() => backup.parseWorkspaceBackup('x'.repeat(backup.MAX_BACKUP_BYTES + 1)), /50 MB limit/i);
 });
 
-test('rejects malformed workspace records instead of silently dropping data',()=>{
- const base=backup.createBackup([workspace.createWorkspace({name:'Work'},fixed)],fixed);
- const corrupted=structuredClone(base);
- corrupted.workspaces[0].pages=[];
- assert.throws(()=>backup.parseBackup(corrupted),/workspace|page/i);
+test('restores as additional copies without overwriting data and remaps linked record identifiers', () => {
+  const current = [businessWorkspace()];
+  const source = businessWorkspace();
+  const result = backup.restoreAsCopies(current, [source]);
+  assert.equal(result.length, 2);
+  assert.equal(result[0].id, 'workspace-1');
+  const restored = result[1];
+  assert.notEqual(restored.id, source.id);
+  assert.equal(restored.name, 'Studio (Restored)');
+  assert.notEqual(restored.projects[0].id, source.projects[0].id);
+  assert.equal(restored.clients[0].projectIds[0], restored.projects[0].id);
+  assert.equal(restored.resources[0].projectIds[0], restored.projects[0].id);
+  assert.equal(restored.resources[0].id, source.resources[0].id);
+  assert.notEqual(restored.pages[0].blocks[0].items[0].id, source.pages[0].blocks[0].items[0].id);
 });
 
-test('adds restored workspaces without overwriting current work and remaps colliding workspace IDs',()=>{
- const existing=workspace.createWorkspace({name:'Current work'},{id:'same-id',...fixed});
- const fromBackup=workspace.createWorkspace({name:'Restored work'},{id:'same-id',...fixed});
- const merged=backup.mergeBackupWorkspaces([existing],[fromBackup]);
- assert.equal(merged.length,2);
- assert.equal(merged[0].name,'Current work');
- assert.equal(merged[0].id,'same-id');
- assert.equal(merged[1].name,'Restored work');
- assert.notEqual(merged[1].id,'same-id');
- assert.equal(merged[1].pages[0].title,'Getting started');
+test('gives repeated restore copies unique names', () => {
+  const existing = [businessWorkspace()];
+  const once = backup.restoreAsCopies(existing, [businessWorkspace()]);
+  const twice = backup.restoreAsCopies(once, [businessWorkspace()]);
+  assert.deepEqual(twice.map(workspace => workspace.name), ['Studio', 'Studio (Restored)', 'Studio (Restored) 2']);
 });
 
-test('rejects oversized backup files before parsing',()=>{
- const tooLarge=' '.repeat(backup.MAX_WORKSPACE_BACKUP_BYTES+1);
- assert.throws(()=>backup.parseBackup(tooLarge),/too large/i);
+test('rejects unsupported page template identifiers in a backup',()=>{
+ const source=businessWorkspace();source.pages[0].template='remote-template';
+ assert.throws(()=>backup.createWorkspaceBackup([source]),/unsupported template/i);
 });

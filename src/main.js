@@ -17,7 +17,6 @@ const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
 const { WorkspaceResourceStore, ALLOWED_RESOURCE_EXTENSIONS } = require('./workspace-resource-store');
 const workspaceBackup = require('./workspace-backup');
-const MAX_WORKSPACE_BACKUP_BYTES = workspaceBackup.MAX_WORKSPACE_BACKUP_BYTES;
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 let mainWindow;
@@ -315,43 +314,38 @@ ipcMain.handle('workspace-resource:remove', async (event, resourceId) => {
   if (!workspaceResourceStore) throw new Error('Workspace resource storage is not ready.');
   return { removed: await workspaceResourceStore.remove(resourceId) };
 });
-
-ipcMain.handle('workspace-backup:save', async (event, content) => {
+ipcMain.handle('workspace-backup:save', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
-  if (typeof content !== 'string' || Buffer.byteLength(content, 'utf8') > MAX_WORKSPACE_BACKUP_BYTES) {
-    throw new Error('The Workspace backup is too large or invalid.');
-  }
-  const backup = workspaceBackup.parseBackup(content);
-  const serialised = JSON.stringify(backup, null, 2);
-  if (Buffer.byteLength(serialised, 'utf8') > MAX_WORKSPACE_BACKUP_BYTES) throw new Error('The Workspace backup is too large to save.');
+  const contents = workspaceBackup.createWorkspaceBackup(payload?.workspaces);
+  const date = new Date().toISOString().slice(0, 10);
   const result = await dialog.showSaveDialog(mainWindow, {
-    defaultPath: cleanFileName('Brightdesk Workspace Backup ' + new Date().toISOString().slice(0, 10)) + '.bdworkspace',
+    defaultPath: `Brightdesk-Workspace-Backup-${date}.bdworkspace`,
     filters: [{ name: 'Brightdesk Workspace backup', extensions: ['bdworkspace'] }]
   });
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, 'bdworkspace');
   const temporaryPath = `${filePath}.${crypto.randomUUID()}.tmp`;
   try {
-    await fs.writeFile(temporaryPath, serialised, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    await fs.writeFile(temporaryPath, contents, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
     await fs.rename(temporaryPath, filePath);
   } catch (error) {
     await fs.rm(temporaryPath, { force: true }).catch(() => {});
     throw new Error('The Workspace backup could not be saved safely: ' + error.message);
   }
-  return { canceled: false, fileName: path.basename(filePath), workspaceCount: backup.workspaces.length };
+  return { canceled: false, fileName: path.basename(filePath) };
 });
 ipcMain.handle('workspace-backup:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
-    filters: [{ name: 'Brightdesk Workspace backup', extensions: ['bdworkspace'] }, { name: 'JSON backup', extensions: ['json'] }]
+    filters: [{ name: 'Brightdesk Workspace backup', extensions: ['bdworkspace'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
   const filePath = result.filePaths[0];
   const stat = await fs.stat(filePath);
-  if (!stat.isFile() || stat.size > MAX_WORKSPACE_BACKUP_BYTES) throw new Error('The selected Workspace backup is too large to open safely.');
-  const content = await fs.readFile(filePath, 'utf8');
-  return JSON.stringify(workspaceBackup.parseBackup(content));
+  if (!stat.isFile() || stat.size > workspaceBackup.MAX_BACKUP_BYTES) throw new Error('The Workspace backup exceeds the 50 MB limit or is not a file.');
+  const contents = await fs.readFile(filePath, 'utf8');
+  return workspaceBackup.parseWorkspaceBackup(contents);
 });
 ipcMain.handle('file:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');

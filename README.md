@@ -61,11 +61,9 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Current first-use workflows
 
-**Backup privacy:** `.bdworkspace` files are unencrypted and contain business and personal records. Store them securely. They include safe file-reference metadata but do not copy original files or private absolute paths.
-
 - Create, rename and delete local workspaces; switching, creating or deleting a workspace clears the previous workspace's project search and filters.
 - Open a Home dashboard with recent pages, workspace summaries and quick actions for the selected Personal or Business context.
-- Open every Business area directly from the Business Home quick actions: Overview, Projects, Clients and contacts, Meetings and decisions, Operations and procedures, Goals and planning, and Resources.
+- Open every Business area directly from Business Home: Overview, Projects, Clients and contacts, Meetings and decisions, Operations and procedures, Goals and planning, and Resources.
 - Switch between separate Personal and Business contexts; new Business workspaces start with local overview, clients, projects, meetings, operations and goals pages.
 - Create, edit, search and delete local Business project records with progress status, priority and due dates.
 - Manage a local Business client and contact directory, including contact details, notes and related project links.
@@ -74,16 +72,14 @@ These are configured build targets, not confirmation that a package has passed i
 - Create and track local Business goals with progress, target dates, status and measurable success criteria.
 - Add local Business file references, categorise them, link them to projects and open the original file with its normal desktop application. Removing a reference never deletes the source file.
 - Upgrade older Business workspaces with a Resources page while preserving existing pages, records and local files.
-- Create, rename and delete pages within a workspace.
-- Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
+- Create, rename and delete pages within a workspace, using an in-app dialog with blank, project brief, meeting notes, decision record, procedure and personal plan templates.
+- Start pages from local templates, then add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
 - Add, edit, complete and remove checklist items.
 - Search page titles and block content.
 - Keep workspaces and pages saved on this device.
-- Back up all Personal and Business workspace records to a local `.bdworkspace` file and restore by adding the saved workspaces without overwriting current work. Original files referenced under Business Resources are not copied; relink them after restoring on another computer.
-
 - Choose a font family for each page from the approved bundled families or locally installed Aptos family. The choice is saved with that page and applied to its title and content blocks.
 
-The Workspace Home dashboard provides context-aware summaries, recent pages and quick actions for Personal and Business. Business Overview highlights overdue projects, procedures needing review and at-risk goals. Business Resources supports adding, editing, searching, opening and removing approved local document, spreadsheet, presentation, text, PDF, image, audio and video references up to 100 MB each. Resource records store opaque IDs and safe display metadata only; original file paths stay in a private local registry. References can be linked to Business projects, and removing a reference never deletes the source file. Workspace does not convert PDF files.
+The Workspace Home dashboard provides context-aware summaries, recent pages and quick actions for Personal and Business. The `.bdworkspace` backup file is a local, unencrypted data file and should be stored securely. The Home view can save all Personal and Business records to a versioned local `.bdworkspace` backup and restore them as additional copies without replacing existing workspaces. Backups exclude absolute paths and private resource-registry details; they keep resource labels and opaque references, not the original linked files. On another device, choose the original files again to reconnect those references. Business Overview highlights overdue projects, procedures needing review and at-risk goals. Business Resources supports adding, editing, searching, opening and removing approved local document, spreadsheet, presentation, text, PDF, image, audio and video references up to 100 MB each. Resource records store opaque IDs and safe display metadata only; original file paths stay in a private local registry. References can be linked to Business projects, and removing a reference never deletes the source file. Workspace does not convert PDF files.
 
 Aptos is local-system only. Aptos font files are not bundled or installed by Brightdesk; selections work only when the corresponding licensed family is already installed on the device.
 
