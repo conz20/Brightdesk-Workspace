@@ -9,7 +9,7 @@
 
 <p align="center"><strong>Bring personal work and business projects together in one place.</strong></p>
 
-Brightdesk Workspace supports separate Personal and Business workspace contexts. New Business workspaces include local starter pages for business overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The fuller business experience—including structured client/contact management and business project records—is being developed in stages and is not yet claimed as complete.
+Brightdesk Workspace supports separate Personal and Business workspace contexts. New Business workspaces include local starter pages for business overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register for creating, editing, searching and tracking projects by status, priority and due date. Structured client/contact management, meeting and decision records, operations and goals are being developed in stages.
 
 <p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Workspace/main/assets/previews/workspace.svg"><img src="assets/previews/workspace.svg" width="100%" alt="Brightdesk Workspace interface design"></a></p>
 
@@ -63,6 +63,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Create, rename and delete local workspaces.
 - Switch between separate Personal and Business contexts; new Business workspaces start with local overview, clients, projects, meetings, operations and goals pages.
+- Create, edit, search and delete local Business project records with progress status, priority and due dates.
 - Create, rename and delete pages within a workspace.
 - Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
 - Add, edit, complete and remove checklist items.

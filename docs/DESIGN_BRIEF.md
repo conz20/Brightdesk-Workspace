@@ -108,7 +108,7 @@ The current main implementation includes:
 - Per-page font selection, including local-system-only Aptos choices.
 - Local persistence in the Workspace editor.
 
-The current Workspace editor now provides separate Personal and Business contexts, a context-specific empty state, workspace creation by type, and Business starter pages for overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. Existing workspaces without a type are migrated as Personal while preserving pages and blocks. This is the first organisational foundation, not yet the completed Home dashboard or structured client/contact and project-record workflows; those remain planned.
+The current Workspace editor provides separate Personal and Business contexts, workspace creation by type, and Business starter pages for overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page now has a local project register with create, edit, search, progress status, priority, due dates and delete controls. Existing workspaces without a type are migrated as Personal while preserving pages and blocks. A full Home dashboard and structured client/contact, meeting/decision, operations and goals tools remain planned.
 
 The product design image in assets/previews/workspace.svg is concept artwork, not a screenshot of the running application.
 

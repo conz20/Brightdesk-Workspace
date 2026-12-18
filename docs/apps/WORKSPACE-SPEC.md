@@ -40,7 +40,7 @@ The existing local Workspace implementation provides:
 - Choose and persist a font family per page, including Aptos family choices only when licensed fonts are already installed locally.
 - Save workspace data locally on the current device.
 
-The current implementation provides separate Personal and Business workspace contexts, type-aware workspace creation, Personal empty-state and Business starter pages for overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. Legacy workspaces without a recognised type are migrated as Personal without changing their pages or blocks. These pages are local organisational starting points, not structured client/contact or project-record managers. Do not describe remaining planned business workflows as implemented until their code, tests and UI are complete.
+The current implementation provides separate Personal and Business workspace contexts, type-aware workspace creation, Personal empty-state and Business starter pages for overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register with create, edit, search, status, priority, due-date and delete controls. Project records remain in the owning Business workspace and never leave the device. Legacy workspaces without a recognised type are migrated as Personal without changing their pages or blocks. Structured client/contact management, meeting/decision records, operations and goals remain planned until their code, tests and UI are complete.
 
 ## UI and UX requirements
 

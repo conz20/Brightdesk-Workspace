@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
-let workspaces=[],workspaceId=null,pageId=null,search='',currentContext='personal';
+let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',currentContext='personal';
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
 const status=m=>{$('workspace-status').textContent=m;};
@@ -19,6 +19,39 @@ function load(){
 }
 function apply(next){const i=workspaces.findIndex(w=>w.id===next.id);if(i>=0)workspaces[i]=next;save();render();}
 function button(text,title,action,cls='workspace-small-action'){const b=document.createElement('button');b.type='button';b.textContent=text;b.title=title;b.setAttribute('aria-label',title);b.className=cls;b.addEventListener('click',action);return b;}
+function renderBusinessProjects(w){
+ const list=$('business-project-list'),projects=api().searchProjects(w,projectSearch);
+ $('business-project-count').textContent=projects.length+' project'+(projects.length===1?'':'s');
+ $('business-project-search').value=projectSearch;
+ $('business-project-empty').hidden=projects.length>0;
+ $('business-project-empty').textContent=projectSearch?'No projects match your search.':'No projects yet. Add your first business project below.';
+ list.innerHTML='';
+ const statusOptions=[['not-started','Not started'],['in-progress','In progress'],['on-hold','On hold'],['completed','Completed']];
+ const priorityOptions=[['low','Low'],['normal','Normal'],['high','High']];
+ projects.forEach(project=>{
+  const card=document.createElement('article');card.className='business-project-card';card.setAttribute('role','listitem');
+  const heading=document.createElement('div');heading.className='business-project-card-heading';
+  const title=document.createElement('input');title.type='text';title.maxLength=160;title.value=project.title;title.setAttribute('aria-label','Project title');title.className='business-project-title';
+  const remove=button('Delete','Delete '+project.title,()=>{if(confirm('Delete the '+project.title+' project?')){try{apply(api().deleteProject(w,project.id));}catch(error){$('business-project-status').textContent=error.message;}}},'workspace-small-action workspace-delete-action');
+  heading.append(title,remove);card.append(heading);
+  const description=document.createElement('textarea');description.rows=2;description.maxLength=4000;description.value=project.description||'';description.placeholder='Add a short project description';description.setAttribute('aria-label','Project description');description.className='business-project-description';
+  card.append(description);
+  const fields=document.createElement('div');fields.className='business-project-fields';
+  const addSelect=(labelText,field,value,options)=>{
+   const label=document.createElement('label');label.className='business-project-field';const caption=document.createElement('span');caption.textContent=labelText;const select=document.createElement('select');select.setAttribute('aria-label',labelText+' for '+project.title);options.forEach(([optionValue,optionLabel])=>{const option=document.createElement('option');option.value=optionValue;option.textContent=optionLabel;select.append(option);});select.value=value;select.addEventListener('change',()=>change({[field]:select.value}));label.append(caption,select);fields.append(label);
+  };
+  const addDate=()=>{
+   const label=document.createElement('label');label.className='business-project-field';const caption=document.createElement('span');caption.textContent='Due date';const input=document.createElement('input');input.type='date';input.value=project.dueDate||'';input.setAttribute('aria-label','Due date for '+project.title);input.addEventListener('change',()=>change({dueDate:input.value}));label.append(caption,input);fields.append(label);
+  };
+  const change=patch=>{try{apply(api().updateProject(w,project.id,patch));$('business-project-status').textContent='Project saved on this device.';}catch(error){$('business-project-status').textContent=error.message;}};
+  title.addEventListener('change',()=>change({title:title.value}));
+  description.addEventListener('change',()=>change({description:description.value}));
+  addSelect('Status','status',project.status,statusOptions);
+  addSelect('Priority','priority',project.priority,priorityOptions);
+  addDate();
+  card.append(fields);list.append(card);
+ });
+}
 function render(){
  const visible=workspaces.filter(item=>item.type===currentContext);
  let w=current();
@@ -28,7 +61,7 @@ function render(){
  businessButton.classList.toggle('active',currentContext==='business');businessButton.setAttribute('aria-pressed',String(currentContext==='business'));
  $('workspace-list-heading').textContent=(currentContext==='business'?'BUSINESS':'PERSONAL')+' WORKSPACES';
  const workList=$('workspace-list');workList.innerHTML='';
- visible.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='workspace-list-item'+(item.id===w?.id?' active':'');b.textContent=item.name;b.onclick=()=>{workspaceId=item.id;pageId=item.pages[0]?.id||null;search='';$('workspace-page-search').value='';render();};workList.append(b);});
+ visible.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='workspace-list-item'+(item.id===w?.id?' active':'');b.textContent=item.name;b.onclick=()=>{workspaceId=item.id;pageId=item.pages[0]?.id||null;search='';projectSearch='';$('workspace-page-search').value='';$('business-project-search').value='';render();};workList.append(b);});
  $('workspace-list-empty').hidden=visible.length>0;
  $('workspace-list-empty').textContent=currentContext==='business'?'No business workspaces yet.':'No personal workspaces yet.';
  $('workspace-pages-section').hidden=!w;
@@ -49,6 +82,11 @@ function render(){
  const fontStack=workspaceTypography.fontFamilyStack(p.fontFamily);
  $('workspace-page-title').style.fontFamily=fontStack;
  const pageFontSelect=$('workspace-page-font');pageFontSelect.value=workspaceTypography.getPageFontFamily(p)||'';
+ const showBusinessProjects=w.type==='business'&&p.kind==='business-projects';
+ $('business-projects-panel').hidden=!showBusinessProjects;
+ $('workspace-block-list').hidden=showBusinessProjects;
+ $('workspace-add-block').hidden=showBusinessProjects;
+ if(showBusinessProjects)renderBusinessProjects(w);
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
  const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
  p.blocks.forEach(block=>{
@@ -66,8 +104,10 @@ function render(){
  });
  $('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value);
 }
-function setContext(type){currentContext=type;const next=workspaces.find(item=>item.type===type)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;search='';$('workspace-page-search').value='';$('workspace-create-form').hidden=true;render();}
+function setContext(type){currentContext=type;const next=workspaces.find(item=>item.type===type)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;search='';projectSearch='';$('workspace-page-search').value='';$('business-project-search').value='';$('workspace-create-form').hidden=true;render();}
 function openWorkspaceCreate(type=currentContext){currentContext=type;$('workspace-create-type').value=type;$('workspace-create-form').hidden=false;$('workspace-create-name').focus();render();}
+$('business-project-create-form').addEventListener('submit',e=>{e.preventDefault();const w=current();if(!w||w.type!=='business')return;try{const next=api().createProject(w,{title:$('business-project-title').value,description:$('business-project-description').value,status:$('business-project-status-input').value,priority:$('business-project-priority-input').value,dueDate:$('business-project-due-date').value});$('business-project-create-form').reset();projectSearch='';$('business-project-search').value='';$('business-project-status').textContent='Project created and saved on this device.';apply(next);}catch(error){$('business-project-status').textContent=error.message;}});
+$('business-project-search').addEventListener('input',e=>{projectSearch=e.target.value;const w=current();if(w&&w.type==='business')renderBusinessProjects(w);});
 $('workspace-create-form').addEventListener('submit',e=>{e.preventDefault();try{const type=$('workspace-create-type').value;const w=api().createWorkspace({name:$('workspace-create-name').value,type});workspaces.push(w);currentContext=type;workspaceId=w.id;pageId=w.pages[0].id;$('workspace-create-form').reset();$('workspace-create-form').hidden=true;save();render();}catch(err){status(err.message);}});
 $('workspace-add').addEventListener('click',()=>{if($('workspace-create-form').hidden)openWorkspaceCreate(currentContext);else $('workspace-create-form').hidden=true;});
 $('workspace-context-personal').addEventListener('click',()=>setContext('personal'));

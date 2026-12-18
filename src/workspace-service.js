@@ -22,7 +22,7 @@ function createWorkspace(input={},opts={}){
  ]:[
   ['Getting started','Welcome to your workspace','Bring notes, checklists and project information together here.']
  ];
- const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
+ const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
  return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],createdAt:now,updatedAt:now};
 }
 function migrateWorkspaces(items){
@@ -53,7 +53,7 @@ const PROJECT_PRIORITIES=new Set(['low','normal','high']);
 function normalizeProjectDate(value){
  if(value===undefined||value===null||value==='')return'';
  const date=String(value).trim();
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))throw new Error('Due date must use YYYY-MM-DD.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error('Due date must use YYYY-MM-DD.');
  const parsed=new Date(date+'T00:00:00.000Z');
  if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)throw new Error('Due date must be a valid calendar date.');
  return date;
