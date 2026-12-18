@@ -94,3 +94,5 @@ test('Business Home provides direct shortcuts to all Business work areas',()=>{
  for(const kind of ['business-clients','business-meetings','business-operations','business-goals','business-resources'])assert.ok(editor.includes("openBusinessPage('"+kind+"')"));
  for(const id of ['workspace-home-open-clients','workspace-home-open-meetings','workspace-home-open-operations','workspace-home-open-goals','workspace-home-open-resources'])assert.ok(editor.includes("$('"+id+"').hidden=currentContext!=='business';"),id);
 });
+
+test('Workspace restore rolls back in-memory records when local persistence fails',()=>{assert.match(editor,/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(workspaces\)\);status\('Saved on this device'\);return true;\}catch\(e\)\{status\('Could not save workspace: '\+e\.message\);return false;\}\}/);assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;\s*render\(\);\s*setMessage\('Restore could not be saved\. Your existing workspaces were kept unchanged\.'\);\s*return;/);});
