@@ -63,6 +63,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Create, rename and delete local workspaces; switching, creating or deleting a workspace clears the previous workspace's project search and filters.
 - Open a Home dashboard with recent pages, workspace summaries and quick actions for the selected Personal or Business context.
+- Open every Business area directly from the Business Home quick actions: Overview, Projects, Clients and contacts, Meetings and decisions, Operations and procedures, Goals and planning, and Resources.
 - Switch between separate Personal and Business contexts; new Business workspaces start with local overview, clients, projects, meetings, operations and goals pages.
 - Create, edit, search and delete local Business project records with progress status, priority and due dates.
 - Manage a local Business client and contact directory, including contact details, notes and related project links.
