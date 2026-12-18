@@ -9,7 +9,7 @@
 
 <p align="center"><strong>Bring personal work and business projects together in one place.</strong></p>
 
-Brightdesk Workspace supports separate Personal and Business workspace contexts. New Business workspaces include local starter pages for business overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register for creating, editing, searching and tracking projects by status, priority and due date. Structured client/contact management, meeting and decision records, operations and goals are being developed in stages.
+Brightdesk Workspace supports separate Personal and Business workspace contexts. New Business workspaces include local starter pages for business overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register for creating, editing, searching and tracking projects by status, priority and due date. The project register and its records are stored locally and remain available offline. Structured client/contact management, meeting and decision records, operations and goals are being developed in stages.
 
 <p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Workspace/main/assets/previews/workspace.svg"><img src="assets/previews/workspace.svg" width="100%" alt="Brightdesk Workspace interface design"></a></p>
 
