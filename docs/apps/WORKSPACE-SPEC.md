@@ -144,10 +144,15 @@ Before adding workspace type or business records:
 
 ### Still required before a customer release
 
-- [ ] Complete keyboard, screen-reader, focus, reduced-motion and responsive review in the packaged app.
-- [ ] Build the Windows, macOS and Linux installer artifacts from the approved release workflow.
-- [ ] Verify fresh install, upgrade, independent app launch, Suite launch, uninstall and preservation of user data on each supported operating system.
-- [ ] Review installer agreements, licence bundle, checksums and final release contents.
+- [x] Keyboard, focus, reduced-motion and responsive review, and an automatic WCAG 2.2 A and AA check, in the real program on Linux (18 December 2026).
+- [ ] Review with a real screen reader by a person.
+- [x] Windows (NSIS), macOS (DMG, PKG, ZIP) and Linux (AppImage, DEB) built and verified from main 5b9e692, publishing off: [run 50243323243](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50243323243). Use `product-installers.yml`; `desktop-installers.yml` stops before building because it does not install the dependencies.
+- [ ] Build them again after the latest fixes are on main, and check that the Mac PKG always installs in Applications.
+- [x] Fresh install, terms, independent launch, making a page, closing and reopening, upgrade over an earlier 0.1.0 build (d91824a), uninstall, data kept after uninstall, and reinstall: passed on GitHub's Windows, macOS 26 (Apple silicon) and Ubuntu computers with the NSIS, PKG and DEB installers. The DMG, ZIP and AppImage were opened and hold the program, but were not started.
+- [ ] Launch from an installed Brightdesk Suite on each system.
+- [ ] Open the downloaded installers on a person's own computer. The installers are unsigned, so Windows and macOS are expected to warn.
+- [x] Licence texts, third-party notices and terms are inside the installed program on all three systems.
+- [ ] Review the installer agreements, checksums and final release contents.
 - [ ] Obtain explicit release approval before publishing any download or GitHub Release.
 
 ## Release controls
