@@ -77,3 +77,11 @@ test('Business Resources page has working local Workspace service CRUD methods',
  const service=require('../src/workspace-service');
  for(const method of ['createResource','updateResource','deleteResource','searchResources'])assert.equal(typeof service[method],'function',method);assert.equal(service.createWorkspace({name:'Local Business',type:'business'}).pages.find(page=>page.title==='Resources').kind,'business-resources');
 });
+
+test('Workspace provides local backup and restore controls for both contexts',()=>{
+ for(const id of ['workspace-backup-save','workspace-backup-restore','workspace-backup-status'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.ok(editor.includes('api().createBackup(workspaces)'));
+ assert.ok(editor.includes('api().parseBackup(content)'));
+ assert.ok(editor.includes('api().mergeBackupWorkspaces(workspaces,backup.workspaces)'));
+ assert.match(html,/Original files are not copied into a Workspace backup/);
+});
