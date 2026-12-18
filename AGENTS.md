@@ -13,6 +13,14 @@ The complete Brightdesk Office Suite contains exactly: Pages, Sheets, Decks, Not
 
 Outlook, OneDrive, Teams and all unapproved products are excluded.
 
+## UI and product direction
+
+Brightdesk Workspace must serve both Personal and Business use within the same application. Neither context is a paid edition or feature tier. Business workflows should cover local business overview, projects, clients/contacts, meetings/decisions, operations/knowledge and goals as implementation is delivered.
+
+Use modern Microsoft productivity software and Fluent UI conventions as the UI/UX familiarity benchmark: clear left navigation, workspace hierarchy, a focused command area, contextual actions, consistent menus and dialogs, useful empty states, accessible keyboard behaviour and responsive layouts. Keep Brightdesk's original branding, product name, icons, artwork and approved visual system. Do not copy Microsoft's proprietary product identity or artwork. The preserved Fluent UI source snapshot is not a runtime dependency until its full local dependency closure, notices, accessibility and offline packaging have been verified.
+
+Keep planned functionality clearly marked as planned until code and tests exist. Preserve the local-first, offline, free-forever product contract: no subscriptions, paid tiers, trials, billing, accounts, sign-in, cloud sync, live collaboration, telemetry, ads, analytics, crash uploads or customer-content uploads. Do not add PDF conversion.
+
 ## Engineering
 Keep Electron responsible for the desktop interface and product lifecycle. Use the shared Rust Node-API engine for bounded local processing and vector operations. Preserve the JavaScript fallback. Rust must not add network access, telemetry, credentials or remote data upload.
 
