@@ -104,3 +104,22 @@ test('migrates Business resource metadata without retaining absolute file paths'
 });
 
 test('migrates existing Business workspaces by adding one Resources page without changing other pages',()=>{const business=workspace.createWorkspace({name:'Existing Studio',type:'business'},fixed);business.pages=business.pages.filter(page=>page.title!=='Resources');const before=structuredClone(business.pages);const migrated=workspace.migrateWorkspaces([business])[0];assert.equal(migrated.pages.length,before.length+1);assert.deepEqual(migrated.pages.filter(page=>page.title!=='Resources'),before);assert.equal(migrated.pages.filter(page=>page.kind==='business-resources').length,1);const repeated=workspace.migrateWorkspaces([migrated])[0];assert.equal(repeated.pages.filter(page=>page.kind==='business-resources').length,1);});
+
+test('creates a new page from a built-in meeting template',()=>{
+ const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);
+ const next=workspace.addPage(business,{title:'Weekly review',template:'meeting-notes'},{id:'meeting-template',...fixed});
+ const page=next.pages.find(item=>item.id==='meeting-template');
+ assert.equal(page.title,'Weekly review');
+ assert.ok(page.blocks.some(block=>block.type==='heading'&&block.content==='Agenda'));
+ assert.ok(page.blocks.some(block=>block.type==='heading'&&block.content==='Decisions'));
+ assert.ok(page.blocks.some(block=>block.type==='checklist'));
+ assert.equal(page.template,'meeting-notes');
+ assert.equal(page.blocks.every(block=>['heading','paragraph','bullet','callout','divider','checklist'].includes(block.type)),true);
+});
+test('creates a blank page by default and rejects unknown page templates',()=>{
+ const personal=workspace.createWorkspace({name:'Personal'},fixed);
+ const next=workspace.addPage(personal,{title:'Ideas'},{id:'blank-page',...fixed});
+ assert.deepEqual(next.pages.find(page=>page.id==='blank-page').blocks,[]);
+ assert.equal(next.pages.find(page=>page.id==='blank-page').template,'blank');
+ assert.throws(()=>workspace.addPage(next,{title:'Unsupported',template:'remote-template'}),/template/i);
+});
