@@ -240,3 +240,18 @@
 @media(max-width:560px){.business-project-filters{grid-template-columns:1fr}}
 
 .workspace-heading-actions[hidden]{display:none!important}
+
+
+/* Brightdesk Workspace in-app page creation dialog */
+.workspace-page-dialog{width:min(560px,calc(100vw - 32px));max-width:560px;padding:0;border:1px solid #dfe4ec;border-radius:12px;background:#fff;color:#202b3c;box-shadow:0 20px 60px rgba(25,39,67,.22)}
+.workspace-page-dialog::backdrop{background:rgba(22,34,55,.38);backdrop-filter:blur(2px)}
+.workspace-page-dialog-form{display:grid;gap:18px;padding:26px}
+.workspace-page-dialog-heading h3{margin:7px 0 5px;font-size:20px;font-weight:650;letter-spacing:-.35px}
+.workspace-page-dialog-heading p,.workspace-page-dialog-note{margin:0;color:#68778c;font-size:12px;line-height:1.55}
+.workspace-page-dialog-field{display:grid;gap:7px;color:#354256;font-size:12px;font-weight:620}
+.workspace-page-dialog-field input,.workspace-page-dialog-field select{width:100%;min-height:40px;border:1px solid #cfd7e3;border-radius:7px;padding:8px 10px;background:#fff;color:#202b3c;font:inherit;font-weight:400}
+.workspace-page-dialog-field input:focus-visible,.workspace-page-dialog-field select:focus-visible{outline:2px solid #315fce;outline-offset:2px;border-color:#315fce}
+.workspace-page-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:2px}
+.workspace-page-dialog-actions button{min-width:92px}
+@media(max-width:560px){.workspace-page-dialog-form{padding:20px}.workspace-page-dialog-actions{flex-direction:column-reverse}.workspace-page-dialog-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.workspace-page-dialog::backdrop{backdrop-filter:none}}

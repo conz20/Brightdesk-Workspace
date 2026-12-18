@@ -48,7 +48,7 @@ These areas are a product direction and roadmap, not a claim that every business
 
 ### Pages and content
 
-Pages are flexible, readable canvases inside a workspace. The editor should support a clear hierarchy and familiar document interactions. The current implementation supports headings, paragraphs, bullets, callouts, dividers and checklists. Future additions may include richer tables, reusable templates, page covers, embedded local references and structured business records, provided they remain within Workspace's ownership boundaries.
+Pages are flexible, readable canvases inside a workspace. The editor supports headings, paragraphs, bullets, callouts, dividers and checklists, with an in-app page-creation dialog and built-in blank, project brief, meeting notes, decision record, procedure and personal plan templates. Future additions may include richer tables, reusable local components, page covers, embedded local references and structured business records, provided they remain within Workspace's ownership boundaries.
 
 ### Suite connections
 
@@ -120,7 +120,7 @@ The product design image in assets/previews/workspace.svg is concept artwork, no
 2. Introduce Personal and Business workspace types without charging for either or separating them into different applications.
 3. Continue refining the Microsoft-familiar Workspace navigation, Home dashboard and accessible command patterns.
 4. Deliver business foundations in focused slices: business overview and projects first, followed by clients/contacts, meetings/decisions, operations/knowledge and goals.
-5. Add local templates and clear cross-links to the other Brightdesk applications.
+5. Expand clear local cross-links to the other Brightdesk applications and add richer reusable components without duplicating specialist app functionality.
 6. Validate persistence, restart recovery, offline use, keyboard access, accessibility, data portability and Windows/macOS/Linux desktop behaviour.
 
 ## Non-negotiable product boundaries
