@@ -92,6 +92,11 @@
    <input id="workspace-page-search" type="search" placeholder="Find a page" aria-label="Find a page">
    <div id="workspace-page-list" class="workspace-page-list"></div>
   </div>
+  <div class="workspace-backup-actions" role="group" aria-label="Local workspace backup">
+   <button id="workspace-backup-save" class="secondary" type="button">Back up</button>
+   <button id="workspace-backup-restore" class="secondary" type="button">Restore</button>
+  </div>
+  <p id="workspace-backup-status" class="workspace-backup-status" role="status" aria-live="polite">Back up all Personal and Business workspaces to a local file. Restore adds them without overwriting current work. Original files are not copied into a Workspace backup.</p>
   <p class="workspace-local-note">Saved locally on this device.</p>
  </aside>
  <div class="workspace-main">
@@ -332,6 +337,7 @@
   <script src="database-service.js"></script>
   <script src="database-workspace.js"></script>
   <script src="workspace-service.js"></script>
+  <script src="workspace-backup.js"></script>
   <script src="workspace-typography.js"></script>
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
