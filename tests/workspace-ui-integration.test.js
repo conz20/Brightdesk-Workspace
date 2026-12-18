@@ -96,3 +96,13 @@ test('Business Home provides direct shortcuts to all Business work areas',()=>{
 });
 
 test('Workspace restore rolls back in-memory records when local persistence fails',()=>{assert.match(editor,/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(workspaces\)\);status\('Saved on this device'\);return true;\}catch\(e\)\{status\('Could not save workspace: '\+e\.message\);return false;\}\}/);assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;\s*render\(\);\s*setMessage\('Restore could not be saved\. Your existing workspaces were kept unchanged\.'\);\s*return;/);});
+
+test('new pages use an accessible in-app template dialog',()=>{
+ for(const id of ['workspace-page-dialog','workspace-page-form','workspace-page-title-input','workspace-page-template','workspace-page-cancel'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/<dialog[^>]*id="workspace-page-dialog"/);
+ assert.match(html,/value="meeting-notes"/);
+ assert.match(editor,/workspacePageDialog\.showModal\(\)/);
+ assert.match(editor,/template:\s*templateSelect\.value/);
+ assert.match(css,/\.workspace-page-dialog/);
+ assert.doesNotMatch(editor,/title=prompt\('Page title','New page'\)/);
+});
