@@ -1,28 +1,136 @@
 # Brightdesk Workspace — implementation specification
 
 ## Purpose
-Brightdesk Workspace is a local-first project hub that brings pages, notes, checklists and project information together in one organised place.
 
-## First feature set
-- Create, rename and delete workspaces.
-- Create, rename and delete pages inside a workspace.
-- Add, edit, delete and reorder text, heading, bullet, callout, divider and checklist blocks.
+Brightdesk Workspace is the tenth application in Brightdesk Office Suite and the central place to organise personal work and business work. It connects workspaces, project context, pages, decisions, tasks and local resources without replacing the specialist Brightdesk applications.
+
+Microsoft Loop is the closest workflow reference for connected workspaces and pages. Modern Microsoft productivity software and Fluent UI conventions are the UI/UX quality reference. Brightdesk must retain its own name, identity, product icon, artwork and visual system.
+
+## Product modes
+
+Personal and Business are first-class workspace types in the same free application. They are not separate editions, subscriptions, trials or feature tiers.
+
+### Personal workspaces
+
+Support individual projects, personal organisation, goals, research, notes, checklists, plans and local resources. Users can create multiple personal workspaces.
+
+### Business workspaces
+
+Support an individual business owner or professional organising business work locally. The planned business foundation includes:
+
+1. Business overview: active projects, priorities, upcoming milestones, due actions and recent decisions.
+2. Clients and contacts: local organisation and contact records, notes and links to related projects.
+3. Projects: briefs, objectives, status, milestones, deliverables, checklists and supporting resources.
+4. Meetings and decisions: agenda, minutes, decisions, action items and follow-ups.
+5. Operations and knowledge: policies, standard operating procedures, business plans, onboarding information, reference pages and repeatable checklists.
+6. Goals and planning: objectives, initiatives, progress notes and review summaries.
+7. Resources: references to local files and Brightdesk-owned content.
+
+Business workspaces must be useful to a sole trader, small business owner or individual professional without requiring an online team service. Names and responsibilities may be recorded as local text, but they do not create user accounts or remote identities.
+
+## Current implementation in version 0.1.0
+
+The existing local Workspace implementation provides:
+
+- Create, rename and delete workspaces, while protecting the final workspace.
+- Create, rename and delete pages inside a workspace, while protecting the final page.
+- Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
 - Add, edit, complete and remove checklist items.
 - Search page titles and block content.
-- Save all workspaces locally on the current device.
+- Choose and persist a font family per page, including Aptos family choices only when licensed fonts are already installed locally.
+- Save workspace data locally on the current device.
+
+The existing implementation does not yet deliver the complete Personal / Business information architecture or all business records and workflows. Do not describe planned business areas as implemented until the relevant code, tests and UI are complete.
+
+## UI and UX requirements
+
+The experience must be strongly Microsoft-familiar while remaining an original Brightdesk product.
+
+- Use a consistent left navigation system with a clear Personal / Business context selector and visible workspace hierarchy.
+- Provide a focused Home/dashboard view, recent work, pinned workspaces and clear create actions.
+- Use a top command bar or contextual toolbar for common actions, with predictable menus, dialogs, tabs and property controls.
+- Keep page title, workspace identity and save state visible.
+- Use familiar command grouping, clear labels, consistent icon placement and useful empty states.
+- Maintain readable typography, restrained colour, subtle borders, consistent spacing and predictable component behaviour.
+- Provide keyboard navigation, visible focus, accessible names, status announcements, reduced-motion support and sensible responsive layouts.
+- Use Brightdesk's original brand mark, Workspace icon and approved accent. Do not use Microsoft logos, trademarks as product identity, Microsoft product icons or proprietary artwork.
+- Fluent UI source may be integrated only after its full local dependency closure, licence notices, accessibility behaviour, offline packaging and regression tests are verified. The source snapshot currently stored under src/vendor/microsoft/fluentui-web-components/ is not yet wired into the renderer.
+
+## Brightdesk application ownership
+
+Workspace owns the organisation and context around work, not every type of content.
+
+| Brightdesk application | Content ownership |
+| --- | --- |
+| Pages | Full documents, proposals, reports and letters |
+| Sheets | Spreadsheets, calculations, budgets and reports |
+| Decks | Presentations |
+| Notes | Detailed notebooks and reference notes |
+| Database | Structured databases and records |
+| Forms | Forms and surveys |
+| Lists | Structured lists and registers |
+| Planner | Project plans, buckets and scheduled work |
+| To Do | Personal tasks and reminders |
+| Workspace | Personal/business spaces, project context, briefs, meeting records, decisions, procedures, local references and suite navigation |
+
+Workspace may present summaries and local references to other products. It must open the owning product for specialist editing rather than copying its editor or taking ownership of its data schema.
 
 ## Data and privacy
-- No online collaboration, account, cloud sync, shared live editing or external service in this first version.
-- The first version is a personal local workspace, not a connected multi-user workspace.
-- Do not claim real-time coauthoring, comments, mentions, permissions, cloud components or external integrations.
+
+- Keep all workspace content local by default and usable offline.
+- Use local storage/repositories with tested recovery and migration.
+- Provide safe backup/export and restore paths; uninstall must not silently remove user-created data.
+- Do not add accounts, sign-in, profiles, invitations, online permissions or customer portals.
+- Do not add cloud sync, real-time coauthoring, remote collaboration, external CRM/office integrations or hosted storage.
+- Do not upload client, contact, staff, project, meeting or other customer data.
+- Do not add telemetry, analytics, advertising, behavioural tracking or crash-report uploads.
+- Do not add paid tiers, subscriptions, trials, upgrade prompts, in-app purchases, billing or feature locks. All Personal and Business functions are free forever.
+- Do not add a PDF conversion feature or dependency.
+- Any product update checks and downloads must follow the official Brightdesk update policy. Normal product work must not depend on a network connection.
+
+## Data model and migration requirements
+
+Before adding workspace type or business records:
+
+- Preserve the existing brightdesk-workspaces-v1 data.
+- Treat legacy workspaces with no type as Personal during migration.
+- Do not discard, overwrite or silently relocate existing pages or blocks.
+- Give new workspaces an explicit Personal or Business type.
+- Keep data ownership clear between workspace-level records and pages.
+- Validate identifiers, required fields, dates and record relationships.
+- Make migrations idempotent and cover legacy, partial, malformed and newer-version data.
+- Keep local business records isolated from unrelated Personal workspaces unless the user explicitly places a resource in both contexts.
 
 ## Acceptance checks
-1. Create, rename and delete workspaces without deleting the final workspace.
-2. Create, rename and delete pages without deleting the final page.
-3. Add, edit, delete and reorder supported content blocks.
-4. Add, edit, complete and remove checklist items.
-5. Search workspace pages and block content.
-6. Preserve workspaces after product restart.
-7. Keep other Brightdesk product data unchanged.
-8. Automated tests pass before Workspace is marked available.
-9. Verify the running Electron product before merge or release.
+
+1. Existing version 0.1.0 workspace data loads without loss and is classified as Personal by a tested migration.
+2. Users can create, rename and delete Personal and Business workspaces without deleting the final workspace of a context or leaving invalid selection state.
+3. Switching between Personal and Business never mixes records or page lists.
+4. Personal workspaces support the existing page and content-block workflows.
+5. Business workspace overview and project records can be created, viewed, updated, searched and safely deleted.
+6. Client/contact records can be created and linked locally to projects without external requests.
+7. Meeting notes, decisions and follow-up actions remain local and searchable.
+8. Procedures, policies and goals can be organised as local Workspace content.
+9. Workspace can open the correct owning Brightdesk application for specialist content without replacing that application's editor.
+10. All normal workflows operate offline; no customer data leaves the device.
+11. Keyboard, screen-reader, focus, reduced-motion and responsive checks pass for the new UI.
+12. Automated tests pass; the running Electron application is verified before a release-readiness claim.
+13. Windows, macOS and Linux installers, upgrades, uninstall behaviour and local-data retention are verified separately before each platform is marked ready.
+
+## Delivery sequence
+
+1. Establish data migration tests and explicit Personal / Business workspace metadata.
+2. Add the Home view, context switching and Microsoft-familiar navigation.
+3. Deliver Business overview and project records.
+4. Add client/contact directory, meetings/decisions and operations/knowledge.
+5. Add goals, local resource references, starter templates and Brightdesk suite connections.
+6. Complete accessibility, offline, backup/restore, data migration and cross-platform verification.
+
+## Release controls
+
+- Product identity remains Brightdesk Workspace.
+- Product version remains 0.1.0 unless explicitly authorised.
+- Keep customer-facing product naming free of internal keys such as loop.
+- Keep the product independently launchable and compatible with the existing Brightdesk Suite launcher.
+- Never redesign or replace the existing Suite launcher from this repository.
+- No GitHub Release or customer download may be described as ready until all applicable release checks have passed.
