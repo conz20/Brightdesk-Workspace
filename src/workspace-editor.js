@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
+const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService,backupApi=()=>window.BrightdeskWorkspaceBackup;
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
 let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',projectStatusFilter='',projectPriorityFilter='',clientSearch='',meetingSearch='',operationSearch='',goalSearch='',resourceSearch='',selectedWorkspaceResource=null,currentContext='personal',homeView=true;
@@ -529,7 +529,7 @@ function setupWorkspaceBackup(){
  const setMessage=value=>{message.textContent=value;};
  $('workspace-backup-save').addEventListener('click',async()=>{
   try{
-   const backup=api().createBackup(workspaces);
+   const backup=backupApi().createBackup(workspaces);
    const result=await window.brightdesk.saveWorkspaceBackup(JSON.stringify(backup));
    if(result?.canceled){setMessage('Backup cancelled. No data was changed.');return;}
    setMessage('Saved '+backup.workspaces.length+' workspace(s) to '+result.fileName+'. Original files are not copied into the backup.');
@@ -539,10 +539,10 @@ function setupWorkspaceBackup(){
   try{
    const content=await window.brightdesk.openWorkspaceBackup();
    if(!content)return;
-   const backup=api().parseBackup(content);
+   const backup=backupApi().parseBackup(content);
    const count=backup.workspaces.length;
    if(!confirm('Add '+count+' workspace(s) from this backup? Your existing Personal and Business workspaces will be kept. Original files are not copied; reselect them if you restore on another computer.')){setMessage('Restore cancelled. Your current workspaces were not changed.');return;}
-   const restored=api().mergeBackupWorkspaces(workspaces,backup.workspaces);
+   const restored=backupApi().mergeBackupWorkspaces(workspaces,backup.workspaces);
    const added=restored.length-workspaces.length;
    workspaces=restored;
    save();render();
