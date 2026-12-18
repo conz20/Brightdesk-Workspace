@@ -77,3 +77,13 @@ test('Business Resources page has working local Workspace service CRUD methods',
  const service=require('../src/workspace-service');
  for(const method of ['createResource','updateResource','deleteResource','searchResources'])assert.equal(typeof service[method],'function',method);assert.equal(service.createWorkspace({name:'Local Business',type:'business'}).pages.find(page=>page.title==='Resources').kind,'business-resources');
 });
+
+test('new pages use an accessible in-app template dialog',()=>{
+ for(const id of ['workspace-page-dialog','workspace-page-form','workspace-page-title-input','workspace-page-template','workspace-page-cancel'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/<dialog[^>]*id="workspace-page-dialog"/);
+ assert.match(html,/value="meeting-notes"/);
+ assert.match(editor,/workspacePageDialog\.showModal\(\)/);
+ assert.match(editor,/template:\s*templateSelect\.value/);
+ assert.match(css,/\.workspace-page-dialog/);
+ assert.doesNotMatch(editor,/title=prompt\('Page title','New page'\)/);
+});
