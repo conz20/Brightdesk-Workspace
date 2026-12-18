@@ -9,7 +9,7 @@
 
 <p align="center"><strong>Bring personal work and business projects together in one place.</strong></p>
 
-Brightdesk Workspace supports separate Personal and Business workspace contexts. New Business workspaces include local starter pages for business overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register for creating, editing, searching and tracking projects by status, priority and due date. The project register and its records are stored locally and remain available offline. The Clients and contacts page also provides a local directory for organisation names, contact people, email, phone, notes and related Business projects. The Meetings and decisions page provides local, searchable meeting and decision records with dates, attendees, agendas, notes, outcomes and follow-up actions. Business Overview summarises active projects, client/contact and meeting counts, project deadlines and recent records, with shortcuts to each section. Operations and goals are being developed in stages.
+Brightdesk Workspace supports separate Personal and Business workspace contexts. New Business workspaces include local starter pages for business overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register for creating, editing, searching and tracking projects by status, priority and due date. The project register and its records are stored locally and remain available offline. The Clients and contacts page also provides a local directory for organisation names, contact people, email, phone, notes and related Business projects. The Meetings and decisions page provides local, searchable meeting and decision records with dates, attendees, agendas, notes, outcomes and follow-up actions. Business Overview summarises active projects, client/contact and meeting counts, project deadlines and recent records, with shortcuts to each section. The Operations and procedures page supports local procedures, policies, onboarding and reference records, including owner, status and review date. Goals and planning tools are being developed in stages.
 
 <p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Workspace/main/assets/previews/workspace.svg"><img src="assets/previews/workspace.svg" width="100%" alt="Brightdesk Workspace interface design"></a></p>
 
@@ -66,6 +66,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Create, edit, search and delete local Business project records with progress status, priority and due dates.
 - Manage a local Business client and contact directory, including contact details, notes and related project links.
 - Record and search local Business meetings and decisions, including agendas, attendees, outcomes and follow-up actions.
+- Maintain local procedures, policies, onboarding and reference records with owners, statuses and review dates.
 - Create, rename and delete pages within a workspace.
 - Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
 - Add, edit, complete and remove checklist items.
