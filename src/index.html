@@ -131,6 +131,26 @@
     <div id="business-project-list" class="business-project-list" role="list"></div>
     <p id="business-project-status" class="business-project-status" role="status" aria-live="polite">Projects are saved on this device.</p>
    </section>
+   <section id="business-clients-panel" class="business-clients-panel" aria-label="Business client and contact directory" hidden>
+    <header class="business-clients-heading"><div><div class="eyebrow">BUSINESS WORKSPACE</div><h3>Clients and contacts</h3><p>Keep customer details and their related projects together on this device.</p></div><span id="business-client-count" class="business-client-count">0 clients</span></header>
+    <label class="business-client-search-label" for="business-client-search">Find a client or contact</label>
+    <input id="business-client-search" class="business-client-search" type="search" placeholder="Search names, email, phone and notes">
+    <form id="business-client-create-form" class="business-client-create-form">
+     <h4>New client or organisation</h4>
+     <div class="business-client-form-grid">
+      <label class="business-client-form-field"><span>Client or organisation name</span><input id="business-client-name-input" type="text" maxlength="160" placeholder="e.g. Northstar Pty Ltd" required></label>
+      <label class="business-client-form-field"><span>Contact person</span><input id="business-client-contact-input" type="text" maxlength="160" placeholder="Main contact"></label>
+      <label class="business-client-form-field"><span>Email address</span><input id="business-client-email-input" type="email" maxlength="254" placeholder="name@example.com"></label>
+      <label class="business-client-form-field"><span>Phone</span><input id="business-client-phone-input" type="tel" maxlength="80" placeholder="Phone number"></label>
+     </div>
+     <label class="business-client-form-field"><span>Notes</span><textarea id="business-client-notes-input" rows="2" maxlength="4000" placeholder="Important client or relationship notes"></textarea></label>
+     <label class="business-client-form-field"><span>Related projects (optional; select more than one with Ctrl or Command)</span><select id="business-client-projects-input" multiple size="3"></select></label>
+     <button class="primary" type="submit">Add client</button>
+    </form>
+    <div id="business-client-empty" class="business-client-empty" hidden></div>
+    <div id="business-client-list" class="business-client-list" role="list"></div>
+    <p id="business-client-status" class="business-client-status" role="status" aria-live="polite">Client details are saved on this device.</p>
+   </section>
    <div id="workspace-block-list" class="workspace-block-list"></div>
    <form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="callout">Callout</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form>
    <p id="workspace-status" class="workspace-status" role="status" aria-live="polite">Your workspace saves on this device.</p>

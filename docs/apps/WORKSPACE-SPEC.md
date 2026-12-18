@@ -40,7 +40,7 @@ The existing local Workspace implementation provides:
 - Choose and persist a font family per page, including Aptos family choices only when licensed fonts are already installed locally.
 - Save workspace data locally on the current device.
 
-The current implementation provides separate Personal and Business workspace contexts, type-aware workspace creation, Personal empty-state and Business starter pages for overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register with create, edit, search, status, priority, due-date and delete controls. Project records remain in the owning Business workspace and never leave the device. Legacy workspaces without a recognised type are migrated as Personal without changing their pages or blocks. Structured client/contact management, meeting/decision records, operations and goals remain planned until their code, tests and UI are complete.
+The current implementation provides separate Personal and Business workspace contexts, type-aware workspace creation, Personal empty-state and Business starter pages for overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register with create, edit, search, status, priority, due-date and delete controls. The Clients and contacts page includes a local directory with organisation/client name, contact person, email, phone, notes and links to projects in the same Business workspace. Client records remain local, project links are validated, and deleting a project removes that link without deleting the client. Project and client/contact data never leave the device. Legacy workspaces without a recognised type are migrated as Personal without changing their pages or blocks. Meeting/decision records, operations and goals remain planned until their code, tests and UI are complete.
 
 ## UI and UX requirements
 
@@ -108,7 +108,7 @@ Before adding workspace type or business records:
 3. Switching between Personal and Business never mixes records or page lists.
 4. Personal workspaces support the existing page and content-block workflows.
 5. Business workspace overview and project records can be created, viewed, updated, searched and safely deleted.
-6. Client/contact records can be created and linked locally to projects without external requests.
+6. Client/contact records can be created, edited, searched, deleted and linked locally to projects without external requests.
 7. Meeting notes, decisions and follow-up actions remain local and searchable.
 8. Procedures, policies and goals can be organised as local Workspace content.
 9. Workspace can open the correct owning Brightdesk application for specialist content without replacing that application's editor.

@@ -6,7 +6,7 @@ const WORKSPACE_TYPES=new Set(['personal','business']);
 const makeId=p=>globalThis.crypto?.randomUUID?.()||`${p}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const stamp=v=>{const d=v instanceof Date?v:new Date(v||Date.now());if(Number.isNaN(d.getTime()))throw new Error('A valid date and time is required.');return d.toISOString();};
 const required=(v,label,max=120)=>{const s=String(v??'').trim();if(!s)throw new Error(`${label} is required.`);if(s.length>max)throw new Error(`${label} is too long.`);return s;};
-function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[]};}
+function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[],clients:Array.isArray(w.clients)?w.clients.map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]})):[]};}
 function findPage(w,id){const p=w.pages.find(x=>x.id===id);if(!p)throw new Error('Page not found.');return p;}
 function findBlock(p,id){const b=p.blocks.find(x=>x.id===id);if(!b)throw new Error('Block not found.');return b;}
 function createWorkspace(input={},opts={}){
@@ -22,15 +22,18 @@ function createWorkspace(input={},opts={}){
  ]:[
   ['Getting started','Welcome to your workspace','Bring notes, checklists and project information together here.']
  ];
- const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
- return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],createdAt:now,updatedAt:now};
+ const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
+ return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],createdAt:now,updatedAt:now};
 }
 function migrateWorkspaces(items){
  if(!Array.isArray(items))return[];
  return items.filter(w=>w&&w.id&&Array.isArray(w.pages)&&w.pages.length).map(w=>{
   const type=WORKSPACE_TYPES.has(w.type)?w.type:'personal';
-  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:{})}));
-  return{...w,type,pages,projects:Array.isArray(w.projects)?w.projects.filter(project=>project&&project.id&&typeof project.title==='string').map(project=>({...project})):[]};
+  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:{})}));
+  const projects=Array.isArray(w.projects)?w.projects.filter(project=>project&&project.id&&typeof project.title==='string').map(project=>({...project})):[];
+  const projectIds=new Set(projects.map(project=>project.id));
+  const clients=Array.isArray(w.clients)?w.clients.filter(client=>client&&client.id&&typeof client.name==='string').map(client=>({...client,projectIds:Array.isArray(client.projectIds)?client.projectIds.filter(id=>projectIds.has(id)):[]})):[];
+  return{...w,type,pages,projects,clients};
  });
 }
 function renameWorkspace(w,name,opts={}){const n=clone(w);n.name=required(name,'Workspace name');n.updatedAt=stamp(opts.now);return n;}
@@ -97,12 +100,58 @@ function deleteProject(w,projectId,opts={}){
  ensureBusinessWorkspace(w);
  const n=clone(w);
  if(!n.projects.some(project=>project.id===projectId))throw new Error('Project not found.');
- n.projects=n.projects.filter(project=>project.id!==projectId);n.updatedAt=stamp(opts.now);return n;
+ n.projects=n.projects.filter(project=>project.id!==projectId);const now=stamp(opts.now);n.clients=n.clients.map(client=>{const projectIds=(client.projectIds||[]).filter(id=>id!==projectId);return projectIds.length===(client.projectIds||[]).length?client:{...client,projectIds,updatedAt:now};});n.updatedAt=now;return n;
 }
 function searchProjects(w,query=''){
  ensureBusinessWorkspace(w);
  const q=String(query??'').trim().toLowerCase();
  return(Array.isArray(w.projects)?w.projects:[]).filter(project=>!q||[project.title,project.description,project.status,project.priority].some(value=>String(value??'').toLowerCase().includes(q))).map(project=>({...project}));
 }
-const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+function ensureClientProjectLinks(w,projectIds){
+ if(projectIds===undefined)return[];
+ if(!Array.isArray(projectIds))throw new Error('Related projects must be a list.');
+ const unique=[...new Set(projectIds.map(id=>String(id)))];
+ const available=new Set((w.projects||[]).map(project=>project.id));
+ if(unique.some(id=>!available.has(id)))throw new Error('Choose projects from this Business workspace.');
+ return unique;
+}
+function normalizeClientEmail(value){
+ const email=String(value??'').trim();
+ if(email){
+  const at=email.indexOf('@'),domain=email.slice(at+1);
+  if(at<1||!domain.includes('.')||domain.startsWith('.')||domain.endsWith('.')||email.includes(' ')||email.length>254)throw new Error('Enter a valid email address.');
+ }
+ return email;
+}
+function createClient(w,input={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),name=required(input.name,'Client or organisation name',160);
+ const now=stamp(opts.now);
+ const client={id:opts.id||makeId('client'),name,contactName:String(input.contactName??'').trim().slice(0,160),email:normalizeClientEmail(input.email),phone:String(input.phone??'').trim().slice(0,80),notes:String(input.notes??'').trim().slice(0,4000),projectIds:ensureClientProjectLinks(n,input.projectIds),createdAt:now,updatedAt:now};
+ n.clients.push(client);n.updatedAt=now;return n;
+}
+function updateClient(w,clientId,patch={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),client=n.clients.find(item=>item.id===clientId);
+ if(!client)throw new Error('Client or contact not found.');
+ if(Object.hasOwn(patch,'name'))client.name=required(patch.name,'Client or organisation name',160);
+ if(Object.hasOwn(patch,'contactName'))client.contactName=String(patch.contactName??'').trim().slice(0,160);
+ if(Object.hasOwn(patch,'email'))client.email=normalizeClientEmail(patch.email);
+ if(Object.hasOwn(patch,'phone'))client.phone=String(patch.phone??'').trim().slice(0,80);
+ if(Object.hasOwn(patch,'notes'))client.notes=String(patch.notes??'').trim().slice(0,4000);
+ if(Object.hasOwn(patch,'projectIds'))client.projectIds=ensureClientProjectLinks(n,patch.projectIds);
+ client.updatedAt=stamp(opts.now);n.updatedAt=client.updatedAt;return n;
+}
+function deleteClient(w,clientId,opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w);
+ if(!n.clients.some(client=>client.id===clientId))throw new Error('Client or contact not found.');
+ n.clients=n.clients.filter(client=>client.id!==clientId);n.updatedAt=stamp(opts.now);return n;
+}
+function searchClients(w,query=''){
+ ensureBusinessWorkspace(w);
+ const q=String(query??'').trim().toLowerCase();
+ return(Array.isArray(w.clients)?w.clients:[]).filter(client=>!q||[client.name,client.contactName,client.email,client.phone,client.notes].some(value=>String(value??'').toLowerCase().includes(q))).map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]}));
+}
+const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();
