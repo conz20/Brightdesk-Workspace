@@ -458,9 +458,10 @@ function draw(){
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
  const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
  p.blocks.forEach(block=>{
-  const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;
+  const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;card.dataset.blockId=block.id;
   const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(w,p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(w,p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(w,p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);
-  if(block.type==='divider'){const line=document.createElement('hr');card.append(line);}
+  if(block.type==='table')card.append(window.BrightdeskPageBlocks.drawTable(block,(rows,place)=>{try{apply(api().updateBlock(w,p.id,block.id,{rows}));if(place)document.querySelector('#workspace-block-list [data-block-id="'+block.id+'"] table')?.rows[place[0]]?.cells[place[1]]?.querySelector('input')?.focus();}catch(e){status(e.message);}}));
+  else if(block.type==='divider'){const line=document.createElement('hr');card.append(line);}
   else if(block.type==='checklist'){
    const title=document.createElement('b');title.textContent='Checklist';card.append(title);
    block.items.forEach(item=>{const row=document.createElement('div');row.className='workspace-check-item';const check=document.createElement('input');check.type='checkbox';check.checked=item.checked;check.setAttribute('aria-label','Mark '+item.text+' complete');check.addEventListener('change',()=>apply(api().toggleChecklistItem(w,p.id,block.id,item.id,check.checked)));const input=document.createElement('input');input.type='text';input.value=item.text;input.setAttribute('aria-label','Checklist item');input.className='workspace-check-text'+(item.checked?' completed':'');input.addEventListener('change',()=>{try{apply(api().updateChecklistItem(w,p.id,block.id,item.id,{text:input.value}));}catch(e){status(e.message);}});row.append(check,input,button('×','Remove checklist item',()=>apply(api().deleteChecklistItem(w,p.id,block.id,item.id)),'workspace-small-action workspace-delete-action'));card.append(row);});
@@ -645,7 +646,7 @@ function setupPageFontSelector(){
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('workspace-block-type').addEventListener('change',()=>$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value));
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
-window.BrightdeskWorkspaceUI={render,write,page,read:()=>JSON.stringify(workspaces),restore:text=>{workspaces=JSON.parse(text);render();}};
+window.BrightdeskWorkspaceUI={render,write,page,change:action=>{try{apply(action(api(),current(),page().id));return true;}catch(e){status(e.message);return false;}},read:()=>JSON.stringify(workspaces),restore:text=>{workspaces=JSON.parse(text);render();}};
 setupPageFontSelector();
 load();
 })();

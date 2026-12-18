@@ -289,7 +289,7 @@
     <p id="business-resource-status" class="business-resource-status" role="status" aria-live="polite">File references are stored locally. Removing a reference never deletes the original file.</p>
    </section>
    <div id="workspace-block-list" class="workspace-block-list"></div>
-   <form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="callout">Callout</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form>
+   <form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="numbered">Numbered point</option><option value="callout">Callout</option><option value="quote">Quote</option><option value="table">Table</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form>
    <p id="workspace-status" class="workspace-status" role="status" aria-live="polite">Your workspace saves on this device.</p>
   </div>
   <dialog id="workspace-page-dialog" class="workspace-page-dialog" aria-labelledby="workspace-page-dialog-title">
@@ -376,6 +376,7 @@
   <script src="frame/frame-window.js"></script>
   <script src="frame/speech-segmenter.js"></script>
   <script src="frame/frame-dictation.js"></script>
+  <script src="page-blocks.js"></script>
   <script src="workspace-window.js"></script>
   <script src="app.js"></script>
 </body>
