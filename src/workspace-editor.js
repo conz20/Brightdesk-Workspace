@@ -12,7 +12,10 @@ let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',projec
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
 const status=m=>{$('workspace-status').textContent=m;};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');return true;}catch(e){status('Could not save workspace: '+e.message);return false;}}
+// The separate window has the AutoSave switch. Everywhere else changes are always saved.
+function save(){return window.BrightdeskFrame?.isStarted()?window.BrightdeskFrame.changed():write();}
+const arrange=()=>{if(window.BrightdeskFrame?.isStarted())window.BrightdeskProductWindow.arrange();};
+function write(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');return true;}catch(e){status('Could not save workspace: '+e.message);return false;}}
 function load(){
  try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(data))workspaces=api().migrateWorkspaces(data);}catch(e){status('Could not load saved workspaces: '+e.message);}
  if(!workspaces.length)workspaces=[api().createWorkspace({name:'My workspace',type:'personal'})];
@@ -381,7 +384,8 @@ function renderWorkspaceHome(selectedWorkspace,visibleWorkspaces){
   workspaceHost.append(item);
  });
 }
-function render(){
+function render(){draw();arrange();}
+function draw(){
  const visible=workspaces.filter(item=>item.type===currentContext);
  let w=current();
  if(!w||w.type!==currentContext){w=visible[0]||null;workspaceId=w?.id||null;pageId=w?.pages[0]?.id||null;}
@@ -641,7 +645,7 @@ function setupPageFontSelector(){
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('workspace-block-type').addEventListener('change',()=>$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value));
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
-window.BrightdeskWorkspaceUI={render};
+window.BrightdeskWorkspaceUI={render,write,page,read:()=>JSON.stringify(workspaces),restore:text=>{workspaces=JSON.parse(text);render();}};
 setupPageFontSelector();
 load();
 })();
