@@ -43,9 +43,9 @@ const system = {
   darwin: {
     install: dir => attempt('sudo', ['installer', '-pkg', find(dir, '.pkg'), '-target', '/'], { timeout: 300000 }),
     app: () => fs.readdirSync('/Applications').filter(n => /^Brightdesk.*\.app$/.test(n)).map(n => `/Applications/${n}`)[0],
-    program: () => { const a = system.darwin.app(); return a ? path.join(a, 'Contents/MacOS', fs.readdirSync(path.join(a, 'Contents/MacOS'))[0]) : null; },
+    program: () => { const a = system.app(); return a ? path.join(a, 'Contents/MacOS', fs.readdirSync(path.join(a, 'Contents/MacOS'))[0]) : null; },
     details: exe => {
-      const a = system.darwin.app();
+      const a = system.app();
       console.log('app', a, attempt('plutil', ['-p', `${a}/Contents/Info.plist`]).split('\n').filter(l => /CFBundle(Name|Identifier|ShortVersionString|IconFile)"|LSMinimum/.test(l)).join(' ').replace(/\s+/g, ' '));
       ok('version 0.1.0', attempt('defaults', ['read', `${a}/Contents/Info`, 'CFBundleShortVersionString']).trim() === '0.1.0');
       ok('works on Intel and Apple Macs', /x86_64/.test(run('lipo', ['-archs', exe])) && /arm64/.test(run('lipo', ['-archs', exe])));
@@ -54,20 +54,20 @@ const system = {
       ok('DMG opens and holds the app and the Applications link', at && fs.readdirSync(at).some(n => n.endsWith('.app')) && fs.readdirSync(at).includes('Applications'), dmg.slice(-300)); if (at) attempt('hdiutil', ['detach', at]);
       attempt('ditto', ['-xk', find('new', '.zip'), 'zipcheck']); ok('ZIP holds the app', fs.existsSync('zipcheck') && fs.readdirSync('zipcheck').some(n => n.endsWith('.app')));
     },
-    uninstall: () => attempt('sudo', ['rm', '-rf', system.darwin.app()]), gone: exe => !fs.existsSync(exe)
+    uninstall: () => attempt('sudo', ['rm', '-rf', system.app()]), gone: exe => !fs.existsSync(exe)
   },
   linux: {
     install: dir => attempt('sudo', ['apt-get', 'install', '-y', '--allow-downgrades', '--reinstall', path.resolve(find(dir, '.deb'))], { timeout: 300000 }),
     name: () => attempt('dpkg-query', ['-W', '-f', '${Package}\n']).split('\n').find(n => /^brightdesk/.test(n)),
-    program: () => { const n = system.linux.name(); if (!n) return null; const d = run('dpkg', ['-L', n]).split('\n').find(f => f.endsWith('.desktop')); return d ? /^Exec="?([^"%\n]+?)"?( |$)/m.exec(fs.readFileSync(d, 'utf8'))[1].trim() : null; },
+    program: () => { const n = system.name(); if (!n) return null; const d = run('dpkg', ['-L', n]).split('\n').find(f => f.endsWith('.desktop')); return d ? (m => m[1] || m[2])(/^Exec=(?:"([^"]+)"|(\S+))/m.exec(fs.readFileSync(d, "utf8"))) : null; },
     details: () => {
-      const n = system.linux.name(), files = run('dpkg', ['-L', n]).split('\n');
+      const n = system.name(), files = run('dpkg', ['-L', n]).split('\n');
       const d = files.find(f => f.endsWith('.desktop')); console.log('menu entry', fs.readFileSync(d, 'utf8').replace(/\n/g, ' | '));
       ok('version 0.1.0', run('dpkg-query', ['-W', '-f', '${Version}', n]) === '0.1.0');
       ok('own icon installed', files.some(f => /icons\/.+\.(png|svg)$/.test(f)));
       const image = find('new', '.AppImage'); fs.chmodSync(image, 0o755); attempt(path.resolve(image), ['--appimage-extract'], { timeout: 120000 }); ok('AppImage holds the program', fs.existsSync('squashfs-root/AppRun'));
     },
-    uninstall: () => attempt('sudo', ['apt-get', 'remove', '-y', system.linux.name()]), gone: exe => !fs.existsSync(exe) && !system.linux.name()
+    uninstall: () => attempt('sudo', ['apt-get', 'remove', '-y', system.name()]), gone: exe => !fs.existsSync(exe) && !system.name()
   }
 }[P];
 
@@ -106,7 +106,11 @@ console.log(system.install('new').slice(-300)); exe = system.program();
 if (ok('new build installs over it', !!exe)) {
   console.log('program', exe); system.details(exe);
   const resources = P === 'darwin' ? path.join(exe, '../../Resources') : path.join(path.dirname(P === 'linux' ? fs.realpathSync(exe) : exe), 'resources');
-  const legal = walk(path.dirname(resources)).filter(f => /licen[cs]e|notice|terms/i.test(path.basename(f))).map(f => path.relative(path.dirname(resources), f)); console.log('legal files', legal.slice(0, 14).join(' | ')); ok('licence files are included', legal.length > 2);
+  const legal = walk(path.dirname(resources)).filter(f => /licen[cs]e|notice|terms/i.test(path.basename(f))).map(f => path.relative(path.dirname(resources), f)); console.log('legal files', legal.slice(0, 14).join(' | ')); const packed = path.join(resources, 'app.asar');
+  const size = fs.existsSync(packed) ? fs.readFileSync(packed).readUInt32LE(12) : 0;
+  const header = size ? fs.readFileSync(packed).subarray(16, 16 + size).toString('utf8') : '';
+  const inside = ['THIRD_PARTY_NOTICES.md', 'GPL-2.0.txt', 'LGPL-2.1.txt', 'inter-OFL.txt', 'terms.html'].filter(n => header.includes('"' + n + '"')); console.log('inside the program', inside.join(' | '), '| LICENSE', /"LICENSE[^"]*"/.exec(header)?.[0]);
+  ok('licence files are included', legal.some(x => /electron/i.test(x)) || inside.length === 5, inside.join()); ok('all licence texts are inside the program', inside.length === 5, inside.join());
   r = await open(exe, make('Made after the upgrade'));
   ok('new build opens by itself', !r.error, r.error); ok('work from before the upgrade is still there', /Kept from before/.test(r.value || ''), String(r.value).slice(0, 200)); ok('a page can be made', /Made after the upgrade/.test(r.value || ''));
   ok('terms are not asked again', r.terms === false); ok('a second start only shows the open window', r.stopped === true); if (r.errors) console.log('program output:', r.errors);
