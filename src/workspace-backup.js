@@ -65,7 +65,8 @@ function safeWorkspace(input){
  if(migrated.length!==1)throw new Error('A backup contains an incomplete workspace.');
  const source=migrated[0];
  const sourcePages=Array.isArray(input.pages)?input.pages:[];
- if(source.pages.length!==sourcePages.length)throw new Error('A backup contains an invalid page list.');
+ if(source.pages.length<sourcePages.length||source.pages.length>sourcePages.length+1||source.pages.length>sourcePages.length&&!(source.type==='business'&&!sourcePages.some(page=>page.title==='Resources')&&source.pages.some(page=>page.title==='Resources')))throw new Error('A backup contains an invalid page list.');
+ for(const key of ['projects','clients','meetings','operations','goals','resources']){if(input[key]!==undefined&&!Array.isArray(input[key]))throw new Error('A backup contains an invalid '+key+' list.');if(Array.isArray(input[key])&&source[key].length!==input[key].length)throw new Error('A backup contains invalid '+key+' records.');}
  const pages=source.pages.map(safePage);
  uniqueIds(pages,'page');
  const projects=list(source,'projects','project',item=>{
@@ -123,7 +124,7 @@ function createBackup(workspaces,opts={}){
  if(migrated.length!==workspaces.length)throw new Error('One or more workspaces could not be included safely.');
  const safe=migrated.map(safeWorkspace);
  uniqueIds(safe,'workspace');
- const date=opts.now instanceof Date?opts.now:new Date(opts.now||Date.now());
+ const date=opts.now instanceof Date?opts.now:new Date(opts.now?.now??opts.now??Date.now());
  if(Number.isNaN(date.getTime()))throw new Error('The backup date is invalid.');
  return{format:FORMAT,schemaVersion:SCHEMA_VERSION,product:PRODUCT,createdAt:date.toISOString(),workspaceCount:safe.length,resourceFilesIncluded:false,resourceFilesNote:NOTE,workspaces:safe};
 }
