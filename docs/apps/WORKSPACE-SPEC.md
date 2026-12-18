@@ -30,17 +30,18 @@ Business workspaces must be useful to a sole trader, small business owner or ind
 
 ## Current implementation in version 0.1.0
 
-The existing local Workspace implementation provides:
+The local source now provides:
 
-- Create, rename and delete workspaces, while protecting the final workspace.
-- Create, rename and delete pages inside a workspace, while protecting the final page.
-- Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
-- Add, edit, complete and remove checklist items.
-- Search page titles and block content.
-- Choose and persist a font family per page, including Aptos family choices only when licensed fonts are already installed locally.
-- Save workspace data locally on the current device.
+- Separate Personal and Business workspace contexts, local workspaces and protected final-workspace behaviour.
+- Workspace Home dashboard, recent pages, context-aware summaries and direct shortcuts to all Business areas.
+- Page creation, editing, searching and deletion; local headings, paragraphs, bullets, callouts, dividers and checklists.
+- Six built-in page starts: blank page, project brief, meeting notes, decision record, procedure and personal plan.
+- Per-page typography selection, including Aptos only when the user's licensed family is already installed locally.
+- Business overview, project register, client/contact directory, meetings and decisions, operations and procedures, goals and planning, and local resource references.
+- Local versioned `.bdworkspace` backups and non-destructive restore as additional workspace copies. Backups validate the file format and relationships, remap record IDs, exclude absolute paths/private registry data and original source files, and are saved atomically.
+- Local migration of legacy workspace data, with Business resource-path resolution kept in the main process.
 
-The current implementation opens to a Home dashboard with context-aware summary cards, recent local pages, workspace shortcuts, and local Backup and Restore actions. Versioned `.bdworkspace` backups include all Personal and Business records while excluding absolute file paths and private registry details. Restore adds remapped copies of the imported workspaces and preserves existing workspaces. Resource references retain safe labels and opaque IDs, but the backup does not include the original linked files; on another device, add those source files again as new local resource references. It provides separate Personal and Business workspace contexts, type-aware workspace creation, Personal empty-state and Business starter pages for overview, clients and contacts, projects, meetings and decisions, operations and procedures, and goals and planning. The Business Projects page includes a local project register with create, edit, search, independent status and priority filters, due-date and delete controls. The Business Resources page supports adding, editing, searching, opening and removing approved local file references. Workspace records contain only opaque IDs and safe metadata; absolute file paths remain in the private main-process registry, and deleting a reference does not delete the source file. Related Business project links are validated locally. The Clients and contacts page includes a local directory with organisation/client name, contact person, email, phone, notes and links to projects in the same Business workspace. Client records remain local, project links are validated, and deleting a project removes that link without deleting the client. Project and client/contact data never leave the device. Legacy workspaces without a recognised type are migrated as Personal without changing their pages or blocks. The Business overview page now provides a local dashboard with active project, client/contact, meeting/decision and goal counts, outstanding project due dates, overdue projects, procedures needing review, at-risk goals, recent meeting/decision records and direct shortcuts into those Business sections. Counts and lists are derived from the current Business workspace on this device. The Meetings and decisions page stores searchable local meeting and decision records with dates, attendees or stakeholders, agendas, notes, decisions and follow-up actions. Records can be created, edited and deleted without network access. The Operations and procedures page supports local procedure, policy, onboarding and reference records, including summary, detailed steps, category, responsible owner, draft/active/review/retired status, review date, search, editing and deletion. The Goals and planning page stores local business objectives with description, category, planned/in-progress/at-risk/completed status, percentage progress, target dates and measurable success criteria. Goals can be created, edited, searched and deleted in their Business workspace.
+Business records and resource metadata stay on the device. Resource references use opaque IDs; the private registry holds paths. Removing a reference never deletes the original file. Backups are unencrypted and do not contain original linked files; users must keep backup files secure and reselect source files after restoring on another device. PDF files may be referenced and opened normally; Workspace does not convert PDF files.
 
 ## Local page templates
 
@@ -109,29 +110,42 @@ Before adding workspace type or business records:
 
 ## Acceptance checks
 
-1. Existing version 0.1.0 workspace data loads without loss and is classified as Personal by a tested migration.
+1. Existing version 0.1.0 workspace data loads without loss and legacy workspaces are migrated to Personal by a tested migration.
 2. Users can create, rename and delete Personal and Business workspaces without deleting the final workspace of a context or leaving invalid selection state.
-3. Switching between Personal and Business never mixes records or page lists.
-4. Personal workspaces support the existing page and content-block workflows.
-5. Business workspace overview and project records can be created, viewed, updated, searched and safely deleted.
-6. Client/contact records can be created, edited, searched, deleted and linked locally to projects without external requests.
-7. Meeting and decision records can be created, edited, searched and deleted locally, including agendas, attendees, notes, outcomes and follow-up actions.
-8. Business Overview shows accurate local counts and summaries and provides working shortcuts to the underlying sections.
-8. Procedures, policies and goals can be organised as local Workspace content.
-9. Workspace can open the correct owning Brightdesk application for specialist content without replacing that application's editor.
-10. All normal workflows operate offline; no customer data leaves the device.
-11. Keyboard, screen-reader, focus, reduced-motion and responsive checks pass for the new UI.
-12. Automated tests pass; the running Electron application is verified before a release-readiness claim.
-13. Windows, macOS and Linux installers, upgrades, uninstall behaviour and local-data retention are verified separately before each platform is marked ready.
+3. Switching between Personal and Business never mixes records, page lists, searches or filters.
+4. Personal workspaces support page creation, editing, search, content blocks, checklists and local persistence.
+5. The six built-in page templates create the expected supported blocks; unknown template IDs are rejected.
+6. Business overview and project records can be created, viewed, updated, searched and safely deleted.
+7. Client/contact records can be created, edited, searched, deleted and linked locally to projects without external requests.
+8. Meeting and decision records can be created, edited, searched and deleted locally, including agendas, attendees, notes, outcomes and follow-up actions.
+9. Procedures, policies, onboarding material and goals can be organised as local Business records.
+10. Business Overview shows accurate local counts and summaries and provides working shortcuts to the Business sections.
+11. Business Resources accepts only approved local file types and size limits, keeps absolute paths in the private main-process registry, and never deletes source files when references are removed.
+12. Backup files are size/schema/relationship validated, restore as additional copies without overwriting existing workspaces, and roll back safely when local persistence fails.
+13. All normal workflows operate offline; no customer data leaves the device. No accounts, subscriptions, paid tiers, ads, telemetry, collaboration or remote AI are introduced.
+14. Keyboard, screen-reader, focus, reduced-motion and responsive checks pass for the new UI.
+15. Automated application and native-engine tests pass; a running packaged Electron application is verified before release readiness is claimed.
+16. Windows, macOS and Linux installers, fresh installs, upgrades, uninstall behaviour, independent launch, Suite launch integration and local-data retention are verified separately before each platform is marked ready.
 
 ## Delivery sequence
 
-1. Establish data migration tests and explicit Personal / Business workspace metadata.
-2. Add the Home view, context switching and Microsoft-familiar navigation.
-3. Deliver Business overview and project records.
-4. Add client/contact directory, meetings/decisions and operations/knowledge.
-5. Add goals, local resource references, starter templates and Brightdesk suite connections.
-6. Complete accessibility, offline, backup/restore, data migration and cross-platform verification.
+### Implemented in version 0.1.0 source
+
+- [x] Personal and Business contexts, migration and safe workspace switching.
+- [x] Home dashboard, Business navigation and Microsoft-familiar page editing.
+- [x] Business overview, projects, clients/contacts, meetings/decisions, procedures, goals and local Resources.
+- [x] Six built-in local page templates.
+- [x] Versioned local backup and restore-as-copies, including strict validation, atomic writes and rollback on save failure.
+- [x] Product boundaries, local-data handling and user-facing backup limitations documented.
+- [x] Application tests, Rust/native-engine checks, README freshness and installer-configuration validation pass on the merged source commit.
+
+### Still required before a customer release
+
+- [ ] Complete keyboard, screen-reader, focus, reduced-motion and responsive review in the packaged app.
+- [ ] Build the Windows, macOS and Linux installer artifacts from the approved release workflow.
+- [ ] Verify fresh install, upgrade, independent app launch, Suite launch, uninstall and preservation of user data on each supported operating system.
+- [ ] Review installer agreements, licence bundle, checksums and final release contents.
+- [ ] Obtain explicit release approval before publishing any download or GitHub Release.
 
 ## Release controls
 
