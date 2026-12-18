@@ -26,7 +26,7 @@ test('backup save uses a versioned sanitized payload and a native save dialog',(
  assert.match(save,/workspaceBackup\.createWorkspaceBackup\(payload\?\.workspaces\)/);
  assert.match(save,/dialog\.showSaveDialog/);
  assert.match(save,/mode:\s*0o600/);
- assert.match(save,/fs\.rename\(temporaryPath,filePath\)/);
+ assert.match(save,/fs\.rename\(temporaryPath,\s*filePath\)/);
  assert.match(save,/\.bdworkspace/);
 });
 
