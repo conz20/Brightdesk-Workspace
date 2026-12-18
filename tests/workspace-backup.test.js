@@ -37,6 +37,7 @@ test('creates a versioned Personal and Business backup without private absolute 
 
 test('round-trips all Business records and preserves relationships and file-reference metadata',()=>{
  const original=businessWorkspace();
+ original.pages[0].template='project-brief';
  const parsed=backup.parseBackup(JSON.stringify(backup.createBackup([original],fixed)));
  const restored=parsed.workspaces[0];
  assert.equal(restored.projects[0].title,'Website refresh');
