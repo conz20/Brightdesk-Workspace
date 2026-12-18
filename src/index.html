@@ -112,6 +112,11 @@
     <button id="workspace-home-open-overview" class="secondary" type="button" hidden>Business overview</button>
     <button id="workspace-home-open-projects" class="secondary" type="button" hidden>Open projects</button>
    </div>
+   <div class="workspace-home-backup-actions" aria-label="Workspace backup and restore">
+    <button id="workspace-home-backup-button" class="secondary" type="button">Back up all Workspace data</button>
+    <button id="workspace-home-restore-button" class="secondary" type="button">Restore a backup</button>
+   </div>
+   <p id="workspace-home-backup-status" class="workspace-home-backup-status" role="status" aria-live="polite"></p>
    <div id="workspace-home-metrics" class="workspace-home-metrics" aria-label="Workspace summary"></div>
    <div class="workspace-home-columns">
     <section class="workspace-home-section"><div class="workspace-home-section-heading"><h4>Recent pages</h4><span>On this device</span></div><div id="workspace-home-recent-pages" class="workspace-home-recent-pages" role="list"></div><p id="workspace-home-recent-empty" class="workspace-home-empty" hidden>No pages to show yet. Create a page to get started.</p></section>
@@ -332,6 +337,7 @@
   <script src="database-service.js"></script>
   <script src="database-workspace.js"></script>
   <script src="workspace-service.js"></script>
+  <script src="workspace-backup.js"></script>
   <script src="workspace-typography.js"></script>
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
