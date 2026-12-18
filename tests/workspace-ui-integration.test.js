@@ -59,3 +59,16 @@ test('Business Projects supports independent status and priority filters',()=>{
  assert.ok(editor.includes("addEventListener('change',e=>{projectPriorityFilter=e.target.value"));
  assert.match(css,/\.business-project-filters/);
 });
+
+test('creating or deleting a workspace clears stale Business project search and filters',()=>{
+ const createStart=editor.indexOf("$('workspace-create-form').addEventListener");
+ const createEnd=editor.indexOf("$('workspace-add').addEventListener",createStart);
+ const deleteStart=editor.indexOf("$('workspace-delete').addEventListener");
+ const deleteEnd=editor.indexOf("function setupPageFontSelector",deleteStart);
+ const createHandler=editor.slice(createStart,createEnd),deleteHandler=editor.slice(deleteStart,deleteEnd);
+ for(const field of ['projectSearch=\'\'','projectStatusFilter=\'\'','projectPriorityFilter=\'\'']){assert.ok(createHandler.includes(field));assert.ok(deleteHandler.includes(field));}
+ assert.ok(createHandler.includes("$('business-project-status-filter').value=''"));
+ assert.ok(createHandler.includes("$('business-project-priority-filter').value=''"));
+ assert.ok(deleteHandler.includes("$('business-project-status-filter').value=''"));
+ assert.ok(deleteHandler.includes("$('business-project-priority-filter').value=''"));
+});
