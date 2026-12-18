@@ -87,3 +87,5 @@ test('Workspace provides local backup and restore controls for both contexts',()
  assert.ok(backup.includes('resourceFilesIncluded:false'));
  assert.match(html,/Original files are not copied into a Workspace backup/);
 });
+
+test('Workspace restore rolls back in-memory records when local persistence fails',()=>{assert.ok(editor.includes('function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status(\'Saved on this device\');return true;}catch(e){status(\'Could not save workspace: \'+e.message);return false;}}'));assert.ok(editor.includes('if(!save()){workspaces=previousWorkspaces;render();throw new Error(\'The restored workspaces could not be saved. Your existing data has been kept.\');}'));});
