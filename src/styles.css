@@ -238,3 +238,5 @@
 .business-project-filter select{width:100%;padding:9px 10px;border:1px solid #dfe3ed;border-radius:8px;background:#fff;color:#41495e;font:inherit;font-size:11px}
 .business-project-filter select:focus-visible{outline:2px solid #7771e6;outline-offset:2px}
 @media(max-width:560px){.business-project-filters{grid-template-columns:1fr}}
+
+.workspace-heading-actions[hidden]{display:none!important}

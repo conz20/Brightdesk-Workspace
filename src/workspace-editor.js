@@ -426,7 +426,7 @@ function render(){
  $('business-goals-panel').hidden=!showBusinessGoals;
  $('business-resources-panel').hidden=!showBusinessResources;
  $('workspace-block-list').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview||showBusinessOperations||showBusinessGoals||showBusinessResources;
- $('workspace-add-block').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview||showBusinessOperations||showBusinessGoals;
+ $('workspace-add-block').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview||showBusinessOperations||showBusinessGoals||showBusinessResources;
  if(showBusinessProjects)renderBusinessProjects(w);
  if(showBusinessClients)renderBusinessClients(w);
  if(showBusinessMeetings)renderBusinessMeetings(w);
