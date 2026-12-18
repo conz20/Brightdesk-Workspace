@@ -101,3 +101,8 @@ test('Workspace restore rolls back in-memory records when local persistence fail
  assert.match(editor,/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(workspaces\)\);status\('Saved on this device'\);return true;\}catch\(e\)\{status\('Could not save workspace: '\+e\.message\);return false;\}\}/);
  assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;\s*render\(\);\s*setBackupStatus\('Restore could not be saved\. Your existing workspaces were kept unchanged\.'\);\s*return;/);
 });
+
+test('Workspace page creation rolls back when local persistence fails',()=>{
+ assert.match(editor,/const previousWorkspaces=workspaces\.slice\(\)/);
+ assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;pageId=previousPageId;homeView=previousHomeView;\s*render\(\);status\('Page could not be saved\. Your existing workspace was kept unchanged\.'\);\s*return;/);
+});

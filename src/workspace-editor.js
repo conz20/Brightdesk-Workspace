@@ -525,10 +525,18 @@ $('workspace-page-cancel').addEventListener('click',()=>workspacePageDialog.clos
 $('workspace-page-form').addEventListener('submit',event=>{
  event.preventDefault();const w=current();if(!w)return;
  try{
+  const previousWorkspaces=workspaces.slice(),previousPageId=pageId,previousHomeView=homeView;
   const next=api().addPage(w,{title:workspacePageTitleInput.value,template: templateSelect.value});
-  workspaces[workspaces.findIndex(item=>item.id===w.id)]=next;
-  pageId=next.pages[next.pages.length-1].id;homeView=false;search='';$('workspace-page-search').value='';
-  workspacePageDialog.close();save();render();status('Page created and saved on this device.');
+  const workspaceIndex=workspaces.findIndex(item=>item.id===w.id);
+  if(workspaceIndex<0)throw new Error('The selected workspace is no longer available.');
+  workspaces[workspaceIndex]=next;pageId=next.pages[next.pages.length-1].id;homeView=false;
+  if(!save()){
+   workspaces=previousWorkspaces;pageId=previousPageId;homeView=previousHomeView;
+   render();status('Page could not be saved. Your existing workspace was kept unchanged.');
+   return;
+  }
+  search='';$('workspace-page-search').value='';
+  workspacePageDialog.close();render();status('Page created and saved on this device.');
  }catch(error){status(error.message);}
 });
 $('workspace-rename-page').addEventListener('click',()=>{const w=current(),p=page(),title=prompt('Page title',p.title);if(title===null)return;try{apply(api().renamePage(w,p.id,title));}catch(e){status(e.message);}});
