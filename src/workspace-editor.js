@@ -344,6 +344,11 @@ function renderWorkspaceHome(selectedWorkspace,visibleWorkspaces){
  $('workspace-home-description').textContent=currentContext==='business'?'A local overview of your projects, clients, meetings and business goals.':'Your recent pages and personal workspaces, ready when you are.';
  $('workspace-home-open-overview').hidden=currentContext!=='business';
  $('workspace-home-open-projects').hidden=currentContext!=='business';
+ $('workspace-home-open-clients').hidden=currentContext!=='business';
+ $('workspace-home-open-meetings').hidden=currentContext!=='business';
+ $('workspace-home-open-operations').hidden=currentContext!=='business';
+ $('workspace-home-open-goals').hidden=currentContext!=='business';
+ $('workspace-home-open-resources').hidden=currentContext!=='business';
  const recentHost=$('workspace-home-recent-pages');recentHost.innerHTML='';
  $('workspace-home-recent-empty').hidden=recent.length>0;
  recent.forEach(({workspace,page})=>{
@@ -494,6 +499,11 @@ $('workspace-home-new-page').addEventListener('click',()=>$('workspace-add-page'
 $('workspace-home-new-workspace').addEventListener('click',()=>$('workspace-add').click());
 $('workspace-home-open-overview').addEventListener('click',()=>openBusinessPage('business-overview'));
 $('workspace-home-open-projects').addEventListener('click',()=>openBusinessPage('business-projects'));
+$('workspace-home-open-clients').addEventListener('click',()=>openBusinessPage('business-clients'));
+$('workspace-home-open-meetings').addEventListener('click',()=>openBusinessPage('business-meetings'));
+$('workspace-home-open-operations').addEventListener('click',()=>openBusinessPage('business-operations'));
+$('workspace-home-open-goals').addEventListener('click',()=>openBusinessPage('business-goals'));
+$('workspace-home-open-resources').addEventListener('click',()=>openBusinessPage('business-resources'));
 $('workspace-empty-create').addEventListener('click',()=>openWorkspaceCreate(currentContext));
 $('workspace-add-page').addEventListener('click',()=>{const w=current(),title=prompt('Page title','New page');if(title===null)return;try{const next=api().addPage(w,{title});workspaces[workspaces.findIndex(x=>x.id===w.id)]=next;pageId=next.pages[next.pages.length-1].id;homeView=false;save();render();}catch(e){status(e.message);}});
 $('workspace-rename-page').addEventListener('click',()=>{const w=current(),p=page(),title=prompt('Page title',p.title);if(title===null)return;try{apply(api().renamePage(w,p.id,title));}catch(e){status(e.message);}});
