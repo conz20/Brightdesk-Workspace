@@ -1,0 +1,50 @@
+name: Temporary install check (never merged)
+
+# Installs the installers that the approved builds on main made. Uses no repository secrets and cannot publish.
+on:
+  push:
+    branches: ["check/workspace-real-install"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  install:
+    name: Real install on ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux, runner: ubuntu-latest }
+          - { platform: win, runner: windows-latest }
+          - { platform: mac, runner: macos-latest }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+      - name: Get this morning's build (d91824a)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Brightdesk-loop-${{ matrix.platform }}
+          path: old
+          run-id: 50183255247
+          github-token: ${{ github.token }}
+      - name: Get the new build (5b9e692)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Brightdesk-loop-${{ matrix.platform }}
+          path: new
+          run-id: 50243323243
+          github-token: ${{ github.token }}
+      - name: Install, open, upgrade and uninstall (Linux)
+        if: matrix.platform == 'linux'
+        run: xvfb-run -a -s '-screen 0 1600x1000x24' node install-check/install-check.mjs
+      - name: Install, open, upgrade and uninstall
+        if: matrix.platform != 'linux'
+        run: node install-check/install-check.mjs
