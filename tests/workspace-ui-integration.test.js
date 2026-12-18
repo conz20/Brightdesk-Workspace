@@ -87,3 +87,10 @@ test('Workspace provides local backup and restore controls for both contexts',()
  assert.ok(backup.includes('resourceFilesIncluded:false'));
  assert.match(html,/Original files are not copied into a Workspace backup/);
 });
+
+test('Business Home provides direct shortcuts to all Business work areas',()=>{
+ const buttons=['workspace-home-open-overview','workspace-home-open-projects','workspace-home-open-clients','workspace-home-open-meetings','workspace-home-open-operations','workspace-home-open-goals','workspace-home-open-resources'];
+ for(const id of buttons)assert.ok(html.includes('id="'+id+'"'),id);
+ for(const kind of ['business-clients','business-meetings','business-operations','business-goals','business-resources'])assert.ok(editor.includes("openBusinessPage('"+kind+"')"));
+ for(const id of ['workspace-home-open-clients','workspace-home-open-meetings','workspace-home-open-operations','workspace-home-open-goals','workspace-home-open-resources'])assert.match(editor,new RegExp(id+"\\.hidden=currentContext!==''business''"));
+});
