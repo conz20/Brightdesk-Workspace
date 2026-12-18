@@ -181,3 +181,25 @@ test("the program starts with both, before anything else is set up", () => {
     /\nkeepRecentWork\(app, ipcMain, packageConfig\.brightdeskAppId\);\n/,
   );
 });
+
+test("a changed Business record counts as recent work of its page", () => {
+  const company = (title) => JSON.stringify([
+    {
+      id: "w1",
+      name: "My company",
+      projects: [{ id: "x", title }],
+      pages: [
+        { id: "p1", title: "Projects", kind: "business-projects" },
+        { id: "p2", title: "Goals and planning", kind: "business-goals" },
+      ],
+    },
+  ]);
+  let saved = company("Shop");
+  const reports = [];
+  const watcher = createWorkWatcher({ appId: "loop", readSaved: () => saved, report: (message) => reports.push(message) });
+  watcher.begin();
+  reports.length = 0;
+  saved = company("Bigger shop");
+  watcher.check();
+  assert.deepEqual(reports, [{ changed: [{ id: "p1", title: "Projects (My company)" }], ids: ["p1", "p2"] }]);
+});

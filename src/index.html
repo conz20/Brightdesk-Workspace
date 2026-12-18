@@ -297,6 +297,7 @@
      <option value="blank">Blank page</option><option value="project-brief">Project brief — scope, milestones and next actions</option><option value="meeting-notes">Meeting notes — agenda, decisions and follow-ups</option><option value="decision-record">Decision record — context and rationale</option><option value="procedure">Procedure — purpose and steps</option><option value="personal-plan">Personal plan — goals and next steps</option>
     </select></label>
     <p class="workspace-page-dialog-note">Templates are included free and work fully offline.</p>
+    <p id="workspace-page-error" class="workspace-page-dialog-error" role="alert"></p>
     <footer class="workspace-page-dialog-actions"><button id="workspace-page-cancel" class="secondary" type="button">Cancel</button><button class="primary" type="submit">Create page</button></footer>
    </form>
   </dialog>
@@ -304,6 +305,7 @@
    <form id="workspace-rename-form" class="workspace-page-dialog-form">
     <header class="workspace-page-dialog-heading"><div class="eyebrow">BRIGHTDESK WORKSPACE</div><h3 id="workspace-rename-dialog-title">Rename workspace</h3><p id="workspace-rename-dialog-description">Choose a clear name for this workspace. Your pages and business records will stay in place.</p></header>
     <label class="workspace-page-dialog-field" for="workspace-rename-title-input"><span>Name</span><input id="workspace-rename-title-input" name="name" type="text" maxlength="120" required autocomplete="off"></label>
+    <p id="workspace-rename-error" class="workspace-page-dialog-error" role="alert"></p>
     <footer class="workspace-page-dialog-actions"><button id="workspace-rename-cancel" class="secondary" type="button">Cancel</button><button class="primary" type="submit">Save name</button></footer>
    </form>
   </dialog>

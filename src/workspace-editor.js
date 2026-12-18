@@ -489,7 +489,7 @@ $('business-resource-select-file').addEventListener('click',async()=>{
   if(!selected)return;
   selectedWorkspaceResource=selected;
   $('business-resource-picked-file').textContent=selected.name+' · '+formatResourceSize(selected.size);
-  $('business-resource-title-input').value=selected.name.replace(/\\.[^.]+$/,'');
+  $('business-resource-title-input').value=selected.name.replace(/\.[^.]+$/,'');
   $('business-resource-submit').disabled=false;
   $('business-resource-clear-file').hidden=false;
  }catch(error){$('business-resource-status').textContent=error.message;}
@@ -523,7 +523,7 @@ $('workspace-add-page').addEventListener('click',()=>{
  const w=current();if(!w)return;
  if(typeof workspacePageDialog.showModal!=='function'){status('This desktop runtime does not support the page dialog.');return;}
  lastSuggestedPageTitle='New page';workspacePageTitleInput.value=lastSuggestedPageTitle;templateSelect.value='blank';
- workspacePageDialog.showModal();workspacePageTitleInput.focus();
+ $('workspace-page-error').textContent='';workspacePageDialog.showModal();workspacePageTitleInput.focus();
 });
 templateSelect.addEventListener('change',()=>{
  const suggested=workspacePageTemplateTitles[templateSelect.value]||'New page';
@@ -541,12 +541,12 @@ $('workspace-page-form').addEventListener('submit',event=>{
   workspaces[workspaceIndex]=next;pageId=next.pages[next.pages.length-1].id;homeView=false;
   if(!save()){
    workspaces=previousWorkspaces;pageId=previousPageId;homeView=previousHomeView;
-   render();status('Page could not be saved. Your existing workspace was kept unchanged.');
+   render();$('workspace-page-error').textContent='Page could not be saved. Your existing workspace was kept unchanged.';
    return;
   }
   search='';$('workspace-page-search').value='';
   workspacePageDialog.close();render();status('Page created and saved on this device.');
- }catch(error){status(error.message);}
+ }catch(error){$('workspace-page-error').textContent=error.message;}
 });
 
 $('workspace-delete-page').addEventListener('click',()=>{const w=current(),p=page();if(!confirm('Delete the '+p.title+' page and all its content?'))return;try{const next=api().deletePage(w,p.id);pageId=next.pages[0].id;apply(next);}catch(e){status(e.message);}});
@@ -564,7 +564,7 @@ function openWorkspaceRename(mode){
   workspaceRenameTitleInput.value=w.name;
  }
  if(typeof workspaceRenameDialog.showModal!=='function'){status('This desktop runtime does not support the rename dialog.');return;}
- workspaceRenameDialog.showModal();workspaceRenameTitleInput.focus();workspaceRenameTitleInput.select();
+ $('workspace-rename-error').textContent='';workspaceRenameDialog.showModal();workspaceRenameTitleInput.focus();workspaceRenameTitleInput.select();
 }
 $('workspace-rename-page').addEventListener('click',()=>openWorkspaceRename('page'));
 $('workspace-rename').addEventListener('click',()=>openWorkspaceRename('workspace'));
@@ -578,8 +578,8 @@ workspaceRenameForm.addEventListener('submit',event=>{
   if(apply(next)){
    workspaceRenameDialog.close();
    status(workspaceRenameMode==='page'?'Page renamed and saved on this device.':'Workspace renamed and saved on this device.');
-  }
- }catch(error){status(error.message);}
+  }else $('workspace-rename-error').textContent=$('workspace-status').textContent;
+ }catch(error){$('workspace-rename-error').textContent=error.message;}
 });
 
 $('workspace-delete').addEventListener('click',()=>{const w=current();if(!confirm('Delete the '+w.name+' workspace and all its pages?'))return;try{void clearPendingWorkspaceResource();const removedResourceIds=(w.resources||[]).map(resource=>resource.id);workspaces=api().deleteWorkspace(workspaces,w.id);const next=workspaces.find(item=>item.type===currentContext)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;homeView=true;search='';projectSearch='';projectStatusFilter='';projectPriorityFilter='';clientSearch='';meetingSearch='';operationSearch='';goalSearch='';resourceSearch='';$('workspace-page-search').value='';$('business-project-search').value='';$('business-project-status-filter').value='';$('business-project-priority-filter').value='';$('business-client-search').value='';$('business-meeting-search').value='';$('business-operation-search').value='';$('business-goal-search').value='';$('business-resource-search').value='';save();for(const resourceId of removedResourceIds){if(!workspaces.some(item=>(item.resources||[]).some(resource=>resource.id===resourceId))){void window.brightdesk.removeWorkspaceResource(resourceId).catch(()=>{});}}render();}catch(e){status(e.message);}});
