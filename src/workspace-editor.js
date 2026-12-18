@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>w
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 const workspacePageDialog=$('workspace-page-dialog');
 const workspacePageTitleInput=$('workspace-page-title-input');
-const workspacePageTemplateSelect=$('workspace-page-template');
+const templateSelect=$('workspace-page-template');
 const workspacePageTemplateTitles={blank:'New page','project-brief':'Project brief','meeting-notes':'Meeting notes','decision-record':'Decision record',procedure:'Procedure','personal-plan':'Personal plan'};
 let lastSuggestedPageTitle='New page';
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
@@ -503,11 +503,11 @@ $('workspace-empty-create').addEventListener('click',()=>openWorkspaceCreate(cur
 $('workspace-add-page').addEventListener('click',()=>{
  const w=current();if(!w)return;
  if(typeof workspacePageDialog.showModal!=='function'){status('This desktop runtime does not support the page dialog.');return;}
- lastSuggestedPageTitle='New page';workspacePageTitleInput.value=lastSuggestedPageTitle;workspacePageTemplateSelect.value='blank';
+ lastSuggestedPageTitle='New page';workspacePageTitleInput.value=lastSuggestedPageTitle;templateSelect.value='blank';
  workspacePageDialog.showModal();workspacePageTitleInput.focus();
  });
-workspacePageTemplateSelect.addEventListener('change',()=>{
- const suggested=workspacePageTemplateTitles[workspacePageTemplateSelect.value]||'New page';
+templateSelect.addEventListener('change',()=>{
+ const suggested=workspacePageTemplateTitles[templateSelect.value]||'New page';
  if(!workspacePageTitleInput.value.trim()||workspacePageTitleInput.value===lastSuggestedPageTitle)workspacePageTitleInput.value=suggested;
  lastSuggestedPageTitle=suggested;
 });
@@ -515,7 +515,7 @@ $('workspace-page-cancel').addEventListener('click',()=>workspacePageDialog.clos
 $('workspace-page-form').addEventListener('submit',event=>{
  event.preventDefault();const w=current();if(!w)return;
  try{
-  const next=api().addPage(w,{title:workspacePageTitleInput.value,template: workspacePageTemplateSelect.value});
+  const next=api().addPage(w,{title:workspacePageTitleInput.value,template: templateSelect.value});
   workspaces[workspaces.findIndex(item=>item.id===w.id)]=next;
   pageId=next.pages[next.pages.length-1].id;homeView=false;search='';$('workspace-page-search').value='';
   workspacePageDialog.close();save();render();status('Page created and saved on this device.');
