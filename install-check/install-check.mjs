@@ -83,6 +83,7 @@ async function open(exe, script) {
     let terms = false;
     if (/terms/.test(t.url)) { terms = true; await wait(1500); await evaluate(t, `document.querySelectorAll('input[type=checkbox]').forEach(b=>{if(!b.checked)b.click()});document.querySelector('button:not(#decline)').click()`).catch(() => {}); t = await target(/index\.html/); }
     if (!t) return { error: `no main window after the terms, exit ${exited}: ${output.slice(-600)}` };
+    for (let i = 0; i < 40 && !(await evaluate(t, `!!localStorage.getItem("brightdesk-workspaces-v1")`).catch(() => false)); i++) await wait(1000);
     await wait(2500); const value = await evaluate(t, script); await wait(2500);
     const second = spawn(exe, P === 'linux' ? ['--no-sandbox'] : [], { stdio: 'ignore' }); const stopped = await Promise.race([new Promise(r => second.on('exit', () => r(true))), wait(15000).then(() => false)]); if (!stopped) second.kill();
     const errors = /(Uncaught|Error:)[^\n]*/.exec(output)?.[0];
