@@ -49,6 +49,9 @@ Page creation uses an accessible in-app dialog with six built-in starts: blank p
 
 ## UI and UX requirements
 
+Use accessible in-app dialogs for creating pages from local templates and renaming pages or workspaces. Avoid browser prompt dialogs for these core editing workflows; if a local save fails, roll the edit back and keep the dialog open so the user can correct or retry.
+
+
 The experience must be strongly Microsoft-familiar while remaining an original Brightdesk product.
 
 - Use a consistent left navigation system with a clear Personal / Business context selector and visible workspace hierarchy.
