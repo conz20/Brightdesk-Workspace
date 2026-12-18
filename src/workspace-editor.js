@@ -7,7 +7,7 @@ let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',projec
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
 const status=m=>{$('workspace-status').textContent=m;};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');}catch(e){status('Could not save workspace: '+e.message);}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');return true;}catch(e){status('Could not save workspace: '+e.message);return false;}}
 function load(){
  try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(data))workspaces=api().migrateWorkspaces(data);}catch(e){status('Could not load saved workspaces: '+e.message);}
  if(!workspaces.length)workspaces=[api().createWorkspace({name:'My workspace',type:'personal'})];
@@ -544,8 +544,15 @@ function setupWorkspaceBackup(){
    if(!confirm('Add '+count+' workspace(s) from this backup? Your existing Personal and Business workspaces will be kept. Original files are not copied; reselect them if you restore on another computer.')){setMessage('Restore cancelled. Your current workspaces were not changed.');return;}
    const restored=backupApi().mergeBackupWorkspaces(workspaces,backup.workspaces);
    const added=restored.length-workspaces.length;
+   const previousWorkspaces=workspaces;
    workspaces=restored;
-   save();render();
+   if(!save()){
+    workspaces=previousWorkspaces;
+    render();
+    setMessage('Restore could not be saved. Your existing workspaces were kept unchanged.');
+    return;
+   }
+   render();
    setMessage('Restored '+added+' workspace(s). Existing workspaces were kept. Original files were not copied; reselect them if needed.');
   }catch(error){setMessage('Backup could not be restored: '+error.message);}
  });
