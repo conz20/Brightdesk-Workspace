@@ -13,7 +13,7 @@
   const MAX_BLOCKS_PER_PAGE = 1000;
   const MAX_RECORDS_PER_TYPE = 10000;
   const MAX_RESOURCE_BYTES = 100 * 1024 * 1024;
-  const BLOCK_TYPES = new Set(['paragraph', 'heading', 'bullet', 'callout', 'divider', 'checklist']);
+  const BLOCK_TYPES = new Set(['paragraph', 'heading', 'bullet', 'numbered', 'callout', 'quote', 'divider', 'checklist', 'table']);
   const PAGE_TEMPLATES = new Set(['blank', 'project-brief', 'meeting-notes', 'decision-record', 'procedure', 'personal-plan']);
   const PAGE_KINDS = new Set([
     'business-overview', 'business-projects', 'business-clients', 'business-meetings',
@@ -148,12 +148,18 @@
       updatedAt: text(value.updatedAt ?? '', 'Resource update date', 40, false)
     };
   }
+  function cleanRows(value) {
+    const width = Array.isArray(value) && Array.isArray(value[0]) ? value[0].length : 0;
+    if (!width || width > 50 || value.length > 500 || value.some(row => !Array.isArray(row) || row.length !== width)) throw new Error('A page contains an invalid table.');
+    return value.map(row => row.map(cell => text(cell, 'Table cell', 1000, false)));
+  }
   function cleanPage(value) {
     if (!isObject(value)) throw new Error('A workspace page is invalid.');
     const blocks = recordArray(value.blocks, 'Page block', MAX_BLOCKS_PER_PAGE).map(block => {
       if (!isObject(block) || !BLOCK_TYPES.has(block.type)) throw new Error('A page contains an unsupported content block.');
       const itemValues = recordArray(block.items, 'Checklist item', 500);
       return {
+        ...(block.type === 'table' ? { rows: cleanRows(block.rows) } : {}),
         id: id(block.id, 'Block identifier'), type: block.type,
         content: text(block.content ?? '', 'Block content', 10000, false),
         items: block.type === 'checklist' ? itemValues.map(item => {
