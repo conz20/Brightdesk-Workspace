@@ -2,6 +2,8 @@
 
 > **Status:** Partial implementation. Local file references and versioned Workspace data backup/restore are implemented. Local previews, cache management and portable archives that include the original linked files remain planned.
 
+Workspace backups are unencrypted `.bdworkspace` data files. They exclude original local files, absolute paths and private resolver registry entries. Keep backup files in a secure location; when restoring on another device, users must choose the source files again to reconnect resource references.
+
 ## Implemented local file-reference behaviour
 
 - Choose a local file from the operating-system file picker.
