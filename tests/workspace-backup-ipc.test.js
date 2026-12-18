@@ -30,7 +30,10 @@ test('backup save uses a native .bdworkspace save dialog and bounded local write
  assert.match(save,/dialog\.showSaveDialog/);
  assert.match(save,/bdworkspace/);
  assert.match(save,/MAX_WORKSPACE_BACKUP_BYTES/);
- assert.match(save,/fs\.writeFile/);
+ assert.match(save,/fs\.writeFile\(temporaryPath/);
+ assert.match(save,/flag:\s*'wx'/);
+ assert.match(save,/fs\.rename\(temporaryPath,\s*filePath\)/);
+ assert.match(save,/fs\.rm\(temporaryPath,\{\s*force:\s*true\s*\}\)/);
 });
 test('backup open accepts only the Brightdesk backup format with a size limit',()=>{
  const open=handler('workspace-backup:open');
