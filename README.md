@@ -61,7 +61,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Current first-use workflows
 
-- Create, rename and delete local workspaces.
+- Create, rename and delete local workspaces; switching, creating or deleting a workspace clears the previous workspace's project search and filters.
 - Open a Home dashboard with recent pages, workspace summaries and quick actions for the selected Personal or Business context.
 - Switch between separate Personal and Business contexts; new Business workspaces start with local overview, clients, projects, meetings, operations and goals pages.
 - Create, edit, search and delete local Business project records with progress status, priority and due dates.
