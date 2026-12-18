@@ -2,6 +2,45 @@
 (() => {
 'use strict';
 const BLOCK_TYPES=new Set(['paragraph','heading','bullet','callout','divider','checklist']);
+const PAGE_TEMPLATES=new Map([
+ ['blank',[]],
+ ['project-brief',[
+  ['heading','Overview'],['paragraph','Describe the project and the outcome it should deliver.'],
+  ['heading','Objectives'],['bullet','Add the outcomes this project needs to achieve.'],
+  ['heading','Scope and deliverables'],['paragraph','Record what is included and what will be delivered.'],
+  ['heading','Milestones'],['paragraph','Add key dates and checkpoints.'],
+  ['heading','Risks and dependencies'],['paragraph','Record risks, assumptions and dependencies.'],
+  ['heading','Next actions'],['checklist','',[]]
+ ]],
+ ['meeting-notes',[
+  ['heading','Meeting details'],['paragraph','Date: Add the meeting date.'],['paragraph','Attendees: Add names or roles.'],
+  ['heading','Agenda'],['bullet','Add the first discussion topic.'],
+  ['heading','Discussion'],['paragraph','Record the important points discussed.'],
+  ['heading','Decisions'],['paragraph','Record decisions and their rationale.'],
+  ['heading','Follow-up actions'],['checklist','',[]]
+ ]],
+ ['decision-record',[
+  ['heading','Context'],['paragraph','What prompted this decision?'],
+  ['heading','Options considered'],['bullet','List the options and relevant trade-offs.'],
+  ['heading','Decision'],['paragraph','Record the chosen option.'],
+  ['heading','Rationale'],['paragraph','Explain why this option was selected.'],
+  ['heading','Consequences'],['paragraph','Record expected outcomes and follow-up.'],
+  ['heading','Owner and review date'],['paragraph','Add the responsible person or role and a review date.']
+ ]],
+ ['procedure',[
+  ['heading','Purpose'],['paragraph','Describe the purpose and intended outcome.'],
+  ['heading','Owner'],['paragraph','Add the responsible person or role.'],
+  ['heading','Before you begin'],['bullet','List required information, access or materials.'],
+  ['heading','Steps'],['checklist','',[]],
+  ['heading','Review'],['paragraph','Add the review date and any notes.']
+ ]],
+ ['personal-plan',[
+  ['heading','What I want to achieve'],['paragraph','Describe your goal and why it matters.'],
+  ['heading','Steps'],['checklist','',[]],
+  ['heading','Helpful resources'],['bullet','Add a useful link, note or reference.'],
+  ['heading','Review'],['paragraph','Record progress and the next step.']
+ ]]
+]);
 const WORKSPACE_TYPES=new Set(['personal','business']);
 const RESOURCE_EXTENSIONS=new Set(['.docx','.xlsx','.xlsm','.csv','.tsv','.pptx','.txt','.md','.pdf','.png','.jpg','.jpeg','.webp','.gif','.mp3','.wav','.m4a','.mp4','.mov']);
 const RESOURCE_ID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -53,7 +92,13 @@ function migrateWorkspaces(items){
  });
 }
 function renameWorkspace(w,name,opts={}){const n=clone(w);n.name=required(name,'Workspace name');n.updatedAt=stamp(opts.now);return n;}
-function addPage(w,input={},opts={}){const n=clone(w),title=required(input.title,'Page title');if(n.pages.some(p=>p.title.toLowerCase()===title.toLowerCase()))throw new Error('A page with that title already exists.');const now=stamp(opts.now);n.pages.push({id:opts.id||makeId('page'),title,blocks:[],createdAt:now,updatedAt:now});n.updatedAt=now;return n;}
+function addPage(w,input={},opts={}){
+ const n=clone(w),title=required(input.title,'Page title'),template=input.template===undefined?'blank':input.template;
+ if(typeof template!=='string'||!PAGE_TEMPLATES.has(template))throw new Error('Choose a valid page template.');
+ if(n.pages.some(p=>p.title.toLowerCase()===title.toLowerCase()))throw new Error('A page with that title already exists.');
+ const now=stamp(opts.now),blocks=PAGE_TEMPLATES.get(template).map(([type,content,items])=>normalizeBlock({type,content,items:items||[]}));
+ n.pages.push({id:opts.id||makeId('page'),title,blocks,template,createdAt:now,updatedAt:now});n.updatedAt=now;return n;
+}
 function renamePage(w,id,title,opts={}){const n=clone(w),page=findPage(n,id),next=required(title,'Page title');if(n.pages.some(p=>p.id!==id&&p.title.toLowerCase()===next.toLowerCase()))throw new Error('A page with that title already exists.');page.title=next;page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
 function deletePage(w,id,opts={}){const n=clone(w);if(n.pages.length===1)throw new Error('A workspace must keep at least one page.');if(!n.pages.some(p=>p.id===id))throw new Error('Page not found.');n.pages=n.pages.filter(p=>p.id!==id);n.updatedAt=stamp(opts.now);return n;}
 function normalizeBlock(input={},opts={}){const type=input.type||'paragraph';if(!BLOCK_TYPES.has(type))throw new Error('Unsupported block type.');let content=String(input.content??'');if(type!=='divider'&&type!=='checklist')content=required(content,'Block content',10000);if(type==='divider')content='';const items=type==='checklist'?(Array.isArray(input.items)?input.items.map((item,i)=>({id:opts.itemIds?.[i]||makeId('item'),text:required(typeof item==='string'?item:item.text,'Checklist item',500),checked:typeof item==='object'&&item.checked===true})):[]):[];return{id:opts.id||makeId('block'),type,content,items};}
