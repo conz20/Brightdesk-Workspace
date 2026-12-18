@@ -7,7 +7,9 @@
 <p align="center"><img src="assets/branding/icons/workspace.svg" width="112" height="112" alt="Brightdesk Workspace product icon"></p>
 <p align="center"><sub>This original Brightdesk product icon is used by the standalone desktop application and its Windows, macOS and Linux installers. The application can be opened directly or launched from Brightdesk Office Suite.</sub></p>
 
-<p align="center"><strong>Bring project notes, tasks and resources together.</strong></p>
+<p align="center"><strong>Bring personal work and business projects together in one place.</strong></p>
+
+Brightdesk Workspace is designed for both Personal and Business use, with a Microsoft-familiar interface and Brightdesk's own identity. The expanded business experience is being developed in stages; client/contact management, business project records, meeting and decision records, operations and goals must not be described as available until their implementation and tests are complete.
 
 <p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Workspace/main/assets/previews/workspace.svg"><img src="assets/previews/workspace.svg" width="100%" alt="Brightdesk Workspace interface design"></a></p>
 
