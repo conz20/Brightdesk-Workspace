@@ -48,7 +48,7 @@ These areas are a product direction and roadmap, not a claim that every business
 
 ### Pages and content
 
-Pages are flexible, readable canvases inside a workspace. The editor should support a clear hierarchy and familiar document interactions. The current implementation supports headings, paragraphs, bullets, callouts, dividers and checklists. Future additions may include richer tables, reusable templates, page covers, embedded local references and structured business records, provided they remain within Workspace's ownership boundaries.
+Pages are flexible, readable canvases inside a workspace. The editor supports headings, paragraphs, bullets, callouts, dividers and checklists, with an in-app page-creation dialog and built-in blank, project brief, meeting notes, decision record, procedure and personal plan templates. Future additions may include richer tables, reusable local components, page covers, embedded local references and structured business records, provided they remain within Workspace's ownership boundaries.
 
 ### Suite connections
 
