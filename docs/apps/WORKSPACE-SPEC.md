@@ -30,6 +30,8 @@ Business workspaces must be useful to a sole trader, small business owner or ind
 
 ## Current implementation in version 0.1.0
 
+The page editor includes an accessible in-app creation dialog with free, locally bundled templates for blank pages, project briefs, meeting notes, decision records, procedures and personal plans. Templates work offline and are saved as regular Workspace pages.
+
 The existing local Workspace implementation provides:
 
 - Create, rename and delete workspaces, while protecting the final workspace.
