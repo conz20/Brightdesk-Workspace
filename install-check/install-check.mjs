@@ -58,7 +58,7 @@ const system = {
   },
   linux: {
     install: dir => attempt('sudo', ['apt-get', 'install', '-y', '--allow-downgrades', '--reinstall', path.resolve(find(dir, '.deb'))], { timeout: 300000 }),
-    name: () => attempt('dpkg-query', ['-W', '-f', '${Package}\n']).split('\n').find(n => /^brightdesk/.test(n)),
+    name: () => attempt('dpkg-query', ['-W', '-f', '${db:Status-Status} ${Package}\n']).split('\n').filter(n => /^installed brightdesk/.test(n)).map(n => n.split(' ')[1])[0],
     program: () => { const n = system.name(); if (!n) return null; const d = run('dpkg', ['-L', n]).split('\n').find(f => f.endsWith('.desktop')); return d ? (m => m[1] || m[2])(/^Exec=(?:"([^"]+)"|(\S+))/m.exec(fs.readFileSync(d, "utf8"))) : null; },
     details: () => {
       const n = system.name(), files = run('dpkg', ['-L', n]).split('\n');
@@ -96,6 +96,15 @@ async function open(exe, script) {
 const make = title => `(async()=>{document.getElementById('workspace-add-page').click();document.getElementById('workspace-page-title-input').value='${title}';document.getElementById('workspace-page-form').requestSubmit();await new Promise(r=>setTimeout(r,500));return (await window.brightdesk.getVersion?.())+' '+localStorage.getItem('brightdesk-workspaces-v1')})()`;
 
 console.log(`== ${P} ${os.release()} ${os.arch()}`);
+if (P === 'darwin') {
+  console.log('other copies on this computer:', walk('old').concat(walk('new')).filter(p => /Brightdesk[^/]*\.app$/.test(p)).join(' | '));
+  system.install('new');
+  for (const id of run('pkgutil', ['--pkgs']).split('\n').filter(x => /brightdesk/i.test(x))) console.log(attempt('pkgutil', ['--pkg-info', id]).replace(/\n/g, ' | '));
+  ok('the installer puts the app in Applications when another copy exists', !!system.app());
+  for (const p of ['old', 'new']) for (const a of walk(p).filter(x => /Brightdesk[^/]*\.app$/.test(x))) attempt('sudo', ['rm', '-rf', a]);
+  if (system.app()) attempt('sudo', ['rm', '-rf', system.app()]);
+  for (const id of run('pkgutil', ['--pkgs']).split('\n').filter(x => /brightdesk/i.test(x))) attempt('sudo', ['pkgutil', '--forget', id]);
+}
 // An older build first, then the new one over it.
 console.log(system.install('old').slice(-300)); let exe = system.program();
 ok('older build installs', !!exe);
