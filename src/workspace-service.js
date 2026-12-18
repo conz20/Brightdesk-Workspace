@@ -22,14 +22,14 @@ function createWorkspace(input={},opts={}){
  ]:[
   ['Getting started','Welcome to your workspace','Bring notes, checklists and project information together here.']
  ];
- const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:type==='business'&&title==='Meetings and decisions'?{kind:'business-meetings'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
+ const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:type==='business'&&title==='Meetings and decisions'?{kind:'business-meetings'}:type==='business'&&title==='Business overview'?{kind:'business-overview'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
  return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],meetings:[],createdAt:now,updatedAt:now};
 }
 function migrateWorkspaces(items){
  if(!Array.isArray(items))return[];
  return items.filter(w=>w&&w.id&&Array.isArray(w.pages)&&w.pages.length).map(w=>{
   const type=WORKSPACE_TYPES.has(w.type)?w.type:'personal';
-  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:type==='business'&&page.title==='Meetings and decisions'&&!page.kind?{kind:'business-meetings'}:{})}));
+  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:type==='business'&&page.title==='Meetings and decisions'&&!page.kind?{kind:'business-meetings'}:type==='business'&&page.title==='Business overview'&&!page.kind?{kind:'business-overview'}:{})}));
   const projects=Array.isArray(w.projects)?w.projects.filter(project=>project&&project.id&&typeof project.title==='string').map(project=>({...project})):[];
   const projectIds=new Set(projects.map(project=>project.id));
   const clients=Array.isArray(w.clients)?w.clients.filter(client=>client&&client.id&&typeof client.name==='string').map(client=>({...client,projectIds:Array.isArray(client.projectIds)?client.projectIds.filter(id=>projectIds.has(id)):[]})):[];

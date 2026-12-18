@@ -122,6 +122,40 @@ function renderBusinessMeetings(w){
   card.append(details);list.append(card);
  });
 }
+function openBusinessPage(kind){
+ const target=current()?.pages.find(item=>item.kind===kind);
+ if(target){pageId=target.id;render();}
+}
+function renderBusinessOverview(w){
+ const projects=api().searchProjects(w),clients=api().searchClients(w),meetings=api().searchMeetings(w);
+ const active=projects.filter(project=>project.status!=='completed').length;
+ $('business-overview-project-count').textContent=String(active);
+ $('business-overview-client-count').textContent=String(clients.length);
+ $('business-overview-meeting-count').textContent=String(meetings.length);
+ const projectList=$('business-overview-project-list');projectList.innerHTML='';
+ const dated=projects.filter(project=>project.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
+ $('business-overview-project-empty').hidden=dated.length>0;
+ $('business-overview-project-empty').textContent=projects.length?'No project due dates have been added yet.':'Create a project to start tracking business work.';
+ dated.forEach(project=>{
+  const row=document.createElement('div');row.className='business-overview-row';
+  const name=document.createElement('span');name.className='business-overview-row-title';name.textContent=project.title;
+  const meta=document.createElement('span');meta.className='business-overview-row-meta';meta.textContent=project.dueDate+' · '+project.status.replaceAll('-',' ');
+  row.append(name,meta);projectList.append(row);
+ });
+ const meetingList=$('business-overview-meeting-list');meetingList.innerHTML='';
+ const recent=meetings.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,4);
+ $('business-overview-meeting-empty').hidden=recent.length>0;
+ $('business-overview-meeting-empty').textContent='No meetings or decisions have been recorded yet.';
+ recent.forEach(record=>{
+  const row=document.createElement('div');row.className='business-overview-row';
+  const name=document.createElement('span');name.className='business-overview-row-title';name.textContent=record.title;
+  const meta=document.createElement('span');meta.className='business-overview-row-meta';meta.textContent=(record.kind==='decision'?'Decision':'Meeting')+(record.date?' · '+record.date:'');
+  row.append(name,meta);meetingList.append(row);
+ });
+ $('business-overview-open-projects').onclick=()=>openBusinessPage('business-projects');
+ $('business-overview-open-clients').onclick=()=>openBusinessPage('business-clients');
+ $('business-overview-open-meetings').onclick=()=>openBusinessPage('business-meetings');
+}
 function render(){
  const visible=workspaces.filter(item=>item.type===currentContext);
  let w=current();
@@ -155,14 +189,17 @@ function render(){
  const showBusinessProjects=w.type==='business'&&p.kind==='business-projects';
  const showBusinessClients=w.type==='business'&&p.kind==='business-clients';
  const showBusinessMeetings=w.type==='business'&&p.kind==='business-meetings';
+ const showBusinessOverview=w.type==='business'&&p.kind==='business-overview';
  $('business-projects-panel').hidden=!showBusinessProjects;
  $('business-clients-panel').hidden=!showBusinessClients;
  $('business-meetings-panel').hidden=!showBusinessMeetings;
- $('workspace-block-list').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings;
- $('workspace-add-block').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings;
+ $('business-overview-panel').hidden=!showBusinessOverview;
+ $('workspace-block-list').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview;
+ $('workspace-add-block').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview;
  if(showBusinessProjects)renderBusinessProjects(w);
  if(showBusinessClients)renderBusinessClients(w);
  if(showBusinessMeetings)renderBusinessMeetings(w);
+ if(showBusinessOverview)renderBusinessOverview(w);
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
  const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
  p.blocks.forEach(block=>{
