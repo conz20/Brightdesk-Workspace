@@ -99,7 +99,7 @@ test('Business Home provides direct shortcuts to all Business work areas',()=>{
 
 test('Workspace restore rolls back in-memory records when local persistence fails',()=>{
  assert.match(editor,/function save\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(workspaces\)\);status\('Saved on this device'\);return true;\}catch\(e\)\{status\('Could not save workspace: '\+e\.message\);return false;\}\}/);
- assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;\s*render\(\);\s*setBackupStatus\('Restore could not be saved\. Your existing workspaces were kept unchanged\.'\);\s*return;/);
+ assert.ok(editor.includes("if(!save()){workspaces=previousWorkspaces;currentContext=previousContext;render();throw new Error('The restored workspaces could not be saved. Your existing data has been kept.');}"));
 });
 
 test('Workspace page creation rolls back when local persistence fails',()=>{

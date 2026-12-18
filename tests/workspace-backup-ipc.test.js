@@ -25,10 +25,10 @@ test('backup save uses a versioned sanitized payload and a native save dialog',(
  assert.match(main,/require\('\.\/workspace-backup'\)/);
  assert.match(save,/workspaceBackup\.createWorkspaceBackup\(payload\?\.workspaces\)/);
  assert.match(save,/dialog\.showSaveDialog/);
- assert.match(save,/fs\\.writeFile\\(temporaryPath/);
- assert.match(save,/flag:\\s*'wx'/);
- assert.match(save,/fs\\.rename\\(temporaryPath,\\s*filePath\\)/);
- assert.match(save,/fs\\.rm\\(temporaryPath,\\s*\\{\\s*force:\\s*true\\s*\\}\\)/);
+ assert.ok(save.includes('fs.writeFile(temporaryPath'));
+ assert.ok(save.includes("flag: 'wx'"));
+ assert.ok(save.includes('fs.rename(temporaryPath, filePath)'));
+ assert.ok(save.includes('fs.rm(temporaryPath, { force: true })'));
  assert.match(save,/mode:\s*0o600/);
  assert.match(save,/fs\.rename\(temporaryPath,\s*filePath\)/);
  assert.match(save,/\.bdworkspace/);
