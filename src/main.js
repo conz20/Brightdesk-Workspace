@@ -330,7 +330,14 @@ ipcMain.handle('workspace-backup:save', async (event, content) => {
   });
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, 'bdworkspace');
-  await fs.writeFile(filePath, serialised, { encoding: 'utf8', mode: 0o600 });
+  const temporaryPath = `${filePath}.${crypto.randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(temporaryPath, serialised, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    await fs.rename(temporaryPath, filePath);
+  } catch (error) {
+    await fs.rm(temporaryPath, { force: true }).catch(() => {});
+    throw new Error('The Workspace backup could not be saved safely: ' + error.message);
+  }
   return { canceled: false, fileName: path.basename(filePath), workspaceCount: backup.workspaces.length };
 });
 ipcMain.handle('workspace-backup:open', async event => {
