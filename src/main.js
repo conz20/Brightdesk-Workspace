@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
@@ -15,6 +15,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const { WorkspaceResourceStore, ALLOWED_RESOURCE_EXTENSIONS } = require('./workspace-resource-store');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 let mainWindow;
@@ -25,6 +26,7 @@ const updatePublishingConfigured = Array.isArray(packageConfig.build?.publish) &
 let updateCheckInProgress = false;
 let lastUpdateCheckAt = 0;
 let dictionaryService;
+let workspaceResourceStore;
 const productNames = {
   pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes',
   database: 'Database', forms: 'Forms', lists: 'Lists', planner: 'Planner',
@@ -288,6 +290,29 @@ function initUpdater() {
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
 
+ipcMain.handle('workspace-resource:choose', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!workspaceResourceStore) throw new Error('Workspace resource storage is not ready.');
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'Business resources', extensions: ALLOWED_RESOURCE_EXTENSIONS.map(extension => extension.slice(1)) }]
+  });
+  if (result.canceled || !result.filePaths[0]) return null;
+  return workspaceResourceStore.registerFile(result.filePaths[0]);
+});
+ipcMain.handle('workspace-resource:open', async (event, resourceId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!workspaceResourceStore) throw new Error('Workspace resource storage is not ready.');
+  const filePath = await workspaceResourceStore.resolvePath(resourceId);
+  const error = await shell.openPath(filePath);
+  if (error) throw new Error(error);
+  return { opened: true };
+});
+ipcMain.handle('workspace-resource:remove', async (event, resourceId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!workspaceResourceStore) throw new Error('Workspace resource storage is not ready.');
+  return { removed: await workspaceResourceStore.remove(resourceId) };
+});
 ipcMain.handle('file:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -337,5 +362,5 @@ ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });
 
-app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Brightdesk'); dictionaryService = new DictionaryService(app.getPath('userData')); Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
+app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Brightdesk'); dictionaryService = new DictionaryService(app.getPath('userData')); workspaceResourceStore = new WorkspaceResourceStore(app.getPath('userData')); Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
