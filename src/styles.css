@@ -216,3 +216,15 @@
 .workspace-home-local-note{padding:0 2px}
 @media(max-width:900px){.workspace-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-home-columns{grid-template-columns:1fr}}
 @media(max-width:560px){.workspace-home-metrics{grid-template-columns:1fr}.workspace-home-welcome{padding:18px}.workspace-home-mark{display:none}.workspace-home-quick-actions{align-items:stretch}.workspace-home-quick-actions button{flex:1 1 auto}}
+
+.business-overview-attention-section{grid-column:1/-1}
+.business-overview-attention-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.business-overview-attention-heading h4{margin:0}
+.business-overview-attention-heading>span{color:#858da0;font-size:10px}
+.business-overview-attention-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:10px 11px;border:1px solid transparent;border-radius:8px;background:#f8f9fc;color:#384259;text-align:left;cursor:pointer}
+.business-overview-attention-row:hover{border-color:#dfe5f1;background:#f2f4fb}
+.business-overview-attention-row:focus-visible{outline:2px solid #7771e6;outline-offset:2px}
+.business-overview-attention-copy{display:grid;gap:3px;min-width:0}
+.business-overview-attention-copy strong{font-size:11px;overflow-wrap:anywhere}
+.business-overview-attention-copy small{color:#8a7180;font-size:10px}
+.business-overview-metric-note{color:#858da0;font-size:9px;line-height:1.35}

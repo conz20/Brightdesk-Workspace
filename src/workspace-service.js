@@ -108,7 +108,7 @@ function deleteProject(w,projectId,opts={}){
 function searchProjects(w,query=''){
  ensureBusinessWorkspace(w);
  const q=String(query??'').trim().toLowerCase();
- return(Array.isArray(w.projects)?w.projects:[]).filter(project=>!q||[project.title,project.description,project.status,project.priority].some(value=>String(value??'').toLowerCase().includes(q))).map(project=>({...project}));
+ return(Array.isArray(w.projects)?w.projects:[]).filter(project=>!q||[project.title,project.description,project.status,project.priority,project.dueDate].some(value=>String(value??'').toLowerCase().includes(q))).map(project=>({...project}));
 }
 function ensureClientProjectLinks(w,projectIds){
  if(projectIds===undefined)return[];
@@ -238,7 +238,7 @@ function deleteOperation(w,operationId,opts={}){
 function searchOperations(w,query=''){
  ensureBusinessWorkspace(w);
  const q=String(query??'').trim().toLowerCase();
- return(Array.isArray(w.operations)?w.operations:[]).filter(item=>!q||[item.kind,item.status,item.title,item.category,item.owner,item.summary,item.steps].some(value=>String(value??'').toLowerCase().includes(q))).map(item=>({...item}));
+ return(Array.isArray(w.operations)?w.operations:[]).filter(item=>!q||[item.kind,item.status,item.title,item.category,item.owner,item.summary,item.steps,item.reviewDate].some(value=>String(value??'').toLowerCase().includes(q))).map(item=>({...item}));
 }
 const GOAL_STATUSES=new Set(['planned','in-progress','at-risk','completed']);
 function normalizeGoalProgress(value){
@@ -281,7 +281,7 @@ function deleteGoal(w,goalId,opts={}){
 function searchGoals(w,query=''){
  ensureBusinessWorkspace(w);
  const q=String(query??'').trim().toLowerCase();
- return(Array.isArray(w.goals)?w.goals:[]).filter(goal=>!q||[goal.title,goal.description,goal.category,goal.status,goal.successMeasure].some(value=>String(value??'').toLowerCase().includes(q))).map(goal=>({...goal}));
+ return(Array.isArray(w.goals)?w.goals:[]).filter(goal=>!q||[goal.title,goal.description,goal.category,goal.status,goal.successMeasure,goal.targetDate].some(value=>String(value??'').toLowerCase().includes(q))).map(goal=>({...goal}));
 }
 const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,createOperation,updateOperation,deleteOperation,searchOperations,createGoal,updateGoal,deleteGoal,searchGoals,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

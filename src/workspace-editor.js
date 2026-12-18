@@ -213,20 +213,43 @@ function renderBusinessGoals(w){
  });
 }
 function renderBusinessOverview(w){
- const projects=api().searchProjects(w),clients=api().searchClients(w),meetings=api().searchMeetings(w),goals=api().searchGoals(w);
+ const projects=api().searchProjects(w),clients=api().searchClients(w),meetings=api().searchMeetings(w),goals=api().searchGoals(w),operations=api().searchOperations(w);
  const active=projects.filter(project=>project.status!=='completed').length;
+ const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
  $('business-overview-project-count').textContent=String(active);
  $('business-overview-client-count').textContent=String(clients.length);
  $('business-overview-meeting-count').textContent=String(meetings.length);
  $('business-overview-goal-count').textContent=String(goals.length);
+ const overdue=projects.filter(project=>project.status!=='completed'&&project.dueDate&&project.dueDate<today);
+ const reviewDue=operations.filter(item=>item.status!=='retired'&&(item.status==='review'||(item.reviewDate&&item.reviewDate<=today)));
+ const atRisk=goals.filter(goal=>goal.status==='at-risk');
+ const attention=[
+  ...overdue.sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(item=>({kind:'business-projects',type:'Overdue project',title:item.title,detail:'Due '+item.dueDate})),
+  ...reviewDue.sort((a,b)=>String(a.reviewDate||'').localeCompare(String(b.reviewDate||''))).map(item=>({kind:'business-operations',type:'Review required',title:item.title,detail:item.reviewDate?'Review date '+item.reviewDate:'Marked for review'})),
+  ...atRisk.map(item=>({kind:'business-goals',type:'At-risk goal',title:item.title,detail:item.progress+'% complete'}))
+ ];
+ $('business-overview-attention-count').textContent=String(attention.length);
+ const attentionList=$('business-overview-attention-list');attentionList.innerHTML='';
+ $('business-overview-attention-empty').hidden=attention.length>0;
+ attention.forEach(record=>{
+  const row=document.createElement('button');row.type='button';row.className='business-overview-attention-row';row.setAttribute('role','listitem');
+  const left=document.createElement('span');left.className='business-overview-attention-copy';
+  const title=document.createElement('strong');title.textContent=record.title;
+  const type=document.createElement('small');type.textContent=record.type;
+  const detail=document.createElement('span');detail.className='business-overview-row-meta';detail.textContent=record.detail;
+  left.append(title,type);row.append(left,detail);
+  row.addEventListener('click',()=>openBusinessPage(record.kind));
+  attentionList.append(row);
+ });
  const projectList=$('business-overview-project-list');projectList.innerHTML='';
- const dated=projects.filter(project=>project.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
+ const dated=projects.filter(project=>project.status!=='completed'&&project.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
  $('business-overview-project-empty').hidden=dated.length>0;
- $('business-overview-project-empty').textContent=projects.length?'No project due dates have been added yet.':'Create a project to start tracking business work.';
+ $('business-overview-project-empty').textContent=projects.length?'No outstanding project due dates have been added yet.':'Create a project to start tracking business work.';
  dated.forEach(project=>{
   const row=document.createElement('div');row.className='business-overview-row';
   const name=document.createElement('span');name.className='business-overview-row-title';name.textContent=project.title;
-  const meta=document.createElement('span');meta.className='business-overview-row-meta';meta.textContent=project.dueDate+' · '+project.status.replaceAll('-',' ');
+  const dueLabel=project.dueDate<today?'Overdue':'Due';
+  const meta=document.createElement('span');meta.className='business-overview-row-meta';meta.textContent=project.dueDate+' · '+dueLabel+' · '+project.status.replaceAll('-',' ');
   row.append(name,meta);projectList.append(row);
  });
  const meetingList=$('business-overview-meeting-list');meetingList.innerHTML='';
@@ -294,6 +317,7 @@ function render(){
  $('workspace-list-empty').hidden=visible.length>0;
  $('workspace-list-empty').textContent=currentContext==='business'?'No business workspaces yet.':'No personal workspaces yet.';
  $('workspace-pages-section').hidden=!w;
+ $('workspace-home-button').hidden=!w;
  $('workspace-content').hidden=!w;
  $('workspace-empty-state').hidden=!!w;
  if(!w){
