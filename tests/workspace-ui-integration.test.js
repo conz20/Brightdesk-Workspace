@@ -106,3 +106,4 @@ test('new pages use an accessible in-app template dialog',()=>{
  assert.match(css,/\.workspace-page-dialog/);
  assert.doesNotMatch(editor,/title=prompt\('Page title','New page'\)/);
 });
+test('Workspace page creation keeps the original array available for rollback when local save fails',()=>{assert.match(editor,/const previousWorkspaces=workspaces\.slice\(\)/);assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;\s*pageId=previousPageId;/);});
