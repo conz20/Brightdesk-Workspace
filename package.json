@@ -97,7 +97,8 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "Brightdesk-Workspace-Setup-${version}-${arch}.${ext}"
+      "artifactName": "Brightdesk-Workspace-Setup-${version}-${arch}.${ext}",
+      "icon": "assets/branding/icons/workspace.svg"
     },
     "nsis": {
       "oneClick": false,
@@ -113,7 +114,8 @@
         "zip"
       ],
       "category": "public.app-category.productivity",
-      "artifactName": "Brightdesk-Workspace-${version}-${arch}.${ext}"
+      "artifactName": "Brightdesk-Workspace-${version}-${arch}.${ext}",
+      "icon": "assets/branding/icons/workspace.svg"
     },
     "dmg": {
       "sign": false
@@ -124,7 +126,8 @@
         "deb"
       ],
       "category": "Office",
-      "artifactName": "brightdesk-workspace-${version}-${arch}.${ext}"
+      "artifactName": "brightdesk-workspace-${version}-${arch}.${ext}",
+      "icon": "assets/branding/icons/workspace.svg"
     },
     "appImage": {
       "artifactName": "Brightdesk-Workspace-${version}-${arch}.${ext}"
