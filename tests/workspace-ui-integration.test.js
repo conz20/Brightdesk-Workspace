@@ -79,13 +79,15 @@ test('Business Resources page has working local Workspace service CRUD methods',
  for(const method of ['createResource','updateResource','deleteResource','searchResources'])assert.equal(typeof service[method],'function',method);assert.equal(service.createWorkspace({name:'Local Business',type:'business'}).pages.find(page=>page.title==='Resources').kind,'business-resources');
 });
 
-test('Workspace provides local backup and restore controls for both contexts',()=>{
- for(const id of ['workspace-backup-save','workspace-backup-restore','workspace-backup-status'])assert.ok(html.includes('id="'+id+'"'),id);
+test('Workspace Home exposes local backup and non-destructive restore actions',()=>{
+ for(const id of ['workspace-home-backup-button','workspace-home-restore-button','workspace-home-backup-status'])assert.ok(html.includes('id="'+id+'"'),id);
  assert.ok(editor.includes('backupApi().createBackup(workspaces)'));
  assert.ok(editor.includes('backupApi().parseBackup(content)'));
  assert.ok(editor.includes('backupApi().mergeBackupWorkspaces(workspaces,backup.workspaces)'));
  assert.ok(backup.includes('resourceFilesIncluded:false'));
- assert.match(html,/Original files are not copied into a Workspace backup/);
+ assert.match(html,/Backups are unencrypted local data files/);
+ assert.ok(html.indexOf('id="workspace-home-backup-button"')<html.indexOf('id="workspace-home-metrics"'));
+ assert.ok(!html.includes('id="workspace-backup-save"'));
 });
 
 test('Business Home provides direct shortcuts to all Business work areas',()=>{
