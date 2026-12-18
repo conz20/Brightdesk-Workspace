@@ -524,7 +524,7 @@ $('workspace-page-form').addEventListener('submit',event=>{
  event.preventDefault();const w=current();if(!w)return;
  try{
   const next=api().addPage(w,{title:workspacePageTitleInput.value,template:templateSelect.value});
-  const previousWorkspaces=workspaces,previousPageId=pageId,previousHomeView=homeView,previousSearch=search;
+  const previousWorkspaces=workspaces.slice(),previousPageId=pageId,previousHomeView=homeView,previousSearch=search;
   workspaces[workspaces.findIndex(item=>item.id===w.id)]=next;
   pageId=next.pages[next.pages.length-1].id;homeView=false;search='';$('workspace-page-search').value='';
   if(!save()){
