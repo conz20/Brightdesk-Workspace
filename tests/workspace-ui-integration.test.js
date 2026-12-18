@@ -8,6 +8,7 @@ const app=fs.readFileSync(path.join(root,'src','app.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'src','index.html'),'utf8');
 const css=fs.readFileSync(path.join(root,'src','styles.css'),'utf8');
 const editor=fs.readFileSync(path.join(root,'src','workspace-editor.js'),'utf8');
+const backup=fs.readFileSync(path.join(root,'src','workspace-backup.js'),'utf8');
 test('Workspace has its own page, workspace and block interface',()=>{assert.match(html,/id="workspace-app-wrap"/);assert.match(html,/id="workspace-list"/);assert.match(html,/id="workspace-page-list"/);assert.match(html,/id="workspace-block-list"/);assert.ok(html.indexOf('src="workspace-service.js"')<html.indexOf('src="app.js"'));assert.ok(html.indexOf('src="workspace-editor.js"')<html.indexOf('src="app.js"'));});
 test('Workspace is connected to the app shell and available in the integrated catalogue',()=>{assert.match(app,/loop: \{ title: 'My workspace' \}/);assert.match(app,/loop: \{ title: 'Brightdesk Workspace'/);assert.match(app,/window\.BrightdeskWorkspaceUI\.render\(\)/);const catalog=require('../src/app-catalog');assert.equal(catalog.find(item=>item.id==='loop').availability,'available');});
 test('Workspace supports multiple workspaces, pages, content blocks and checklists',()=>{for(const id of ['workspace-add','workspace-add-page','workspace-rename-page','workspace-delete-page','workspace-rename','workspace-delete','workspace-add-block','workspace-page-search'])assert.ok(html.includes('id="'+id+'"'),id);for(const method of ['createWorkspace','addPage','renamePage','addBlock','addChecklistItem','toggleChecklistItem','moveBlock','deleteBlock'])assert.ok(editor.includes(method),method);assert.match(editor,/brightdesk-workspaces-v1/);});
@@ -76,4 +77,13 @@ test('creating or deleting a workspace clears stale Business project search and 
 test('Business Resources page has working local Workspace service CRUD methods',()=>{
  const service=require('../src/workspace-service');
  for(const method of ['createResource','updateResource','deleteResource','searchResources'])assert.equal(typeof service[method],'function',method);assert.equal(service.createWorkspace({name:'Local Business',type:'business'}).pages.find(page=>page.title==='Resources').kind,'business-resources');
+});
+
+test('Workspace provides local backup and restore controls for both contexts',()=>{
+ for(const id of ['workspace-backup-save','workspace-backup-restore','workspace-backup-status'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.ok(editor.includes('backupApi().createBackup(workspaces)'));
+ assert.ok(editor.includes('backupApi().parseBackup(content)'));
+ assert.ok(editor.includes('backupApi().mergeBackupWorkspaces(workspaces,backup.workspaces)'));
+ assert.ok(backup.includes('resourceFilesIncluded:false'));
+ assert.match(html,/Original files are not copied into a Workspace backup/);
 });

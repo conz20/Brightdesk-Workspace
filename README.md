@@ -76,6 +76,8 @@ These are configured build targets, not confirmation that a package has passed i
 - Add, edit, complete and remove checklist items.
 - Search page titles and block content.
 - Keep workspaces and pages saved on this device.
+- Back up all Personal and Business workspace records to a local `.bdworkspace` file and restore by adding the saved workspaces without overwriting current work. Original files referenced under Business Resources are not copied; relink them after restoring on another computer.
+- Back up all Personal and Business workspace records to a local `.bdworkspace` file and restore by adding the saved workspaces without overwriting current work. Original files referenced under Business Resources are not copied; relink them after restoring on another computer.
 - Choose a font family for each page from the approved bundled families or locally installed Aptos family. The choice is saved with that page and applied to its title and content blocks.
 
 The Workspace Home dashboard provides context-aware summaries, recent pages and quick actions for Personal and Business. Business Overview highlights overdue projects, procedures needing review and at-risk goals. Business Resources supports adding, editing, searching, opening and removing approved local document, spreadsheet, presentation, text, PDF, image, audio and video references up to 100 MB each. Resource records store opaque IDs and safe display metadata only; original file paths stay in a private local registry. References can be linked to Business projects, and removing a reference never deletes the source file. Workspace does not convert PDF files.
