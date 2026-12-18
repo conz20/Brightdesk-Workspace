@@ -74,7 +74,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Create and track local Business goals with progress, target dates, status and measurable success criteria.
 - Add local Business file references, categorise them, link them to projects and open the original file with its normal desktop application. Removing a reference never deletes the source file.
 - Upgrade older Business workspaces with a Resources page while preserving existing pages, records and local files.
-- Create, rename and delete pages within a workspace.
+- Create, rename and delete pages within a workspace, using free offline templates for blank pages, project briefs, meeting notes, decision records, procedures and personal plans.
 - Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
 - Add, edit, complete and remove checklist items.
 - Search page titles and block content.
