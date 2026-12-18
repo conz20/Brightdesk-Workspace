@@ -524,13 +524,13 @@ async function restoreWorkspaceBackup(){
   if(!confirm(message)){setBackupStatus('Restore cancelled.');return;}
   const restored=window.BrightdeskWorkspaceBackup.restoreAsCopies(workspaces,backup.workspaces);
   const added=restored.length-workspaces.length;
-  const previousWorkspaces=workspaces;workspaces=restored;currentContext=backup.workspaces[0]?.type||currentContext;
+  const previousWorkspaces=workspaces,previousContext=currentContext;workspaces=restored;currentContext=backup.workspaces[0]?.type||currentContext;
   workspaceId=null;pageId=null;homeView=true;search='';projectSearch='';projectStatusFilter='';projectPriorityFilter='';
   clientSearch='';meetingSearch='';operationSearch='';goalSearch='';resourceSearch='';
   $('workspace-page-search').value='';$('business-project-search').value='';$('business-project-status-filter').value='';
   $('business-project-priority-filter').value='';$('business-client-search').value='';$('business-meeting-search').value='';
   $('business-operation-search').value='';$('business-goal-search').value='';$('business-resource-search').value='';
-  if(!save()){workspaces=previousWorkspaces;render();throw new Error('The restored workspaces could not be saved. Your existing data has been kept.');}
+  if(!save()){workspaces=previousWorkspaces;currentContext=previousContext;render();throw new Error('The restored workspaces could not be saved. Your existing data has been kept.');}
   render();
   setBackupStatus('Restored '+added+' workspace'+(added===1?'':'s')+' as additional copies. Existing workspaces were kept.');
  }catch(error){setBackupStatus('Backup could not be restored: '+error.message);}
