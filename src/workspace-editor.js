@@ -3,27 +3,55 @@
 const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
-let workspaces=[],workspaceId=null,pageId=null,search='';
+let workspaces=[],workspaceId=null,pageId=null,search='',currentContext='personal';
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
 const status=m=>{$('workspace-status').textContent=m;};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');}catch(e){status('Could not save workspace: '+e.message);}}
-function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(data))workspaces=data.filter(w=>w&&Array.isArray(w.pages)&&w.pages.length);}catch{}if(!workspaces.length)workspaces=[api().createWorkspace({name:'My workspace'})];workspaceId=workspaces[0].id;pageId=workspaces[0].pages[0].id;save();}
+function load(){
+ try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(data))workspaces=api().migrateWorkspaces(data);}catch(e){status('Could not load saved workspaces: '+e.message);}
+ if(!workspaces.length)workspaces=[api().createWorkspace({name:'My workspace',type:'personal'})];
+ currentContext='personal';
+ const first=workspaces.find(w=>w.type===currentContext)||workspaces[0];
+ currentContext=first.type==='business'?'business':'personal';
+ workspaceId=first.id;pageId=first.pages[0]?.id||null;
+ save();render();
+}
 function apply(next){const i=workspaces.findIndex(w=>w.id===next.id);if(i>=0)workspaces[i]=next;save();render();}
 function button(text,title,action,cls='workspace-small-action'){const b=document.createElement('button');b.type='button';b.textContent=text;b.title=title;b.setAttribute('aria-label',title);b.className=cls;b.addEventListener('click',action);return b;}
 function render(){
- let w=current();if(!w){workspaceId=workspaces[0]?.id||null;w=current();}if(!w)return;
+ const visible=workspaces.filter(item=>item.type===currentContext);
+ let w=current();
+ if(!w||w.type!==currentContext){w=visible[0]||null;workspaceId=w?.id||null;pageId=w?.pages[0]?.id||null;}
+ const personalButton=$('workspace-context-personal'),businessButton=$('workspace-context-business');
+ personalButton.classList.toggle('active',currentContext==='personal');personalButton.setAttribute('aria-pressed',String(currentContext==='personal'));
+ businessButton.classList.toggle('active',currentContext==='business');businessButton.setAttribute('aria-pressed',String(currentContext==='business'));
+ $('workspace-list-heading').textContent=(currentContext==='business'?'BUSINESS':'PERSONAL')+' WORKSPACES';
+ const workList=$('workspace-list');workList.innerHTML='';
+ visible.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='workspace-list-item'+(item.id===w?.id?' active':'');b.textContent=item.name;b.onclick=()=>{workspaceId=item.id;pageId=item.pages[0]?.id||null;search='';$('workspace-page-search').value='';render();};workList.append(b);});
+ $('workspace-list-empty').hidden=visible.length>0;
+ $('workspace-list-empty').textContent=currentContext==='business'?'No business workspaces yet.':'No personal workspaces yet.';
+ $('workspace-pages-section').hidden=!w;
+ $('workspace-content').hidden=!w;
+ $('workspace-empty-state').hidden=!!w;
+ if(!w){
+  $('workspace-empty-title').textContent=currentContext==='business'?'Set up your business workspace':'Create a personal workspace';
+  $('workspace-empty-description').textContent=currentContext==='business'?'Organise projects, clients, meetings, decisions, procedures and business goals on this device.':'Bring personal projects, plans, notes and checklists together on this device.';
+  $('workspace-empty-create').textContent=currentContext==='business'?'Create a business workspace':'Create a personal workspace';
+  return;
+ }
  if(!w.pages.some(p=>p.id===pageId))pageId=w.pages[0].id;
- const workList=$('workspace-list');workList.innerHTML='';workspaces.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='workspace-list-item'+(item.id===w.id?' active':'');b.textContent=item.name;b.onclick=()=>{workspaceId=item.id;pageId=item.pages[0].id;search='';$('workspace-page-search').value='';render();};workList.append(b);});
+ $('workspace-context-eyebrow').textContent=currentContext==='business'?'BUSINESS WORKSPACE':'PERSONAL WORKSPACE';
  $('workspace-name-label').textContent=w.name;
- const pages=api().searchPages(w,search),pageList=$('workspace-page-list');pageList.innerHTML='';pages.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='workspace-page-item'+(p.id===pageId?' active':'');b.textContent=p.title;b.onclick=()=>{pageId=p.id;render();};pageList.append(b);});
+ const pages=api().searchPages(w,search),pageList=$('workspace-page-list');pageList.innerHTML='';
+ pages.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='workspace-page-item'+(p.id===pageId?' active':'');b.textContent=p.title;b.onclick=()=>{pageId=p.id;render();};pageList.append(b);});
  const p=page();$('workspace-page-title').textContent=p.title;
  const fontStack=workspaceTypography.fontFamilyStack(p.fontFamily);
  $('workspace-page-title').style.fontFamily=fontStack;
  const pageFontSelect=$('workspace-page-font');pageFontSelect.value=workspaceTypography.getPageFontFamily(p)||'';
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
  const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
- p.blocks.forEach((block,index)=>{
+ p.blocks.forEach(block=>{
   const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;
   const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(w,p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(w,p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(w,p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);
   if(block.type==='divider'){const line=document.createElement('hr');card.append(line);}
@@ -38,13 +66,18 @@ function render(){
  });
  $('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value);
 }
-$('workspace-create-form').addEventListener('submit',e=>{e.preventDefault();try{const w=api().createWorkspace({name:$('workspace-create-name').value});workspaces.push(w);workspaceId=w.id;pageId=w.pages[0].id;$('workspace-create-form').reset();$('workspace-create-form').hidden=true;save();render();}catch(err){status(err.message);}});
-$('workspace-add').addEventListener('click',()=>{$('workspace-create-form').hidden=!$('workspace-create-form').hidden;$('workspace-create-name').focus();});
+function setContext(type){currentContext=type;const next=workspaces.find(item=>item.type===type)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;search='';$('workspace-page-search').value='';$('workspace-create-form').hidden=true;render();}
+function openWorkspaceCreate(type=currentContext){currentContext=type;$('workspace-create-type').value=type;$('workspace-create-form').hidden=false;$('workspace-create-name').focus();render();}
+$('workspace-create-form').addEventListener('submit',e=>{e.preventDefault();try{const type=$('workspace-create-type').value;const w=api().createWorkspace({name:$('workspace-create-name').value,type});workspaces.push(w);currentContext=type;workspaceId=w.id;pageId=w.pages[0].id;$('workspace-create-form').reset();$('workspace-create-form').hidden=true;save();render();}catch(err){status(err.message);}});
+$('workspace-add').addEventListener('click',()=>{if($('workspace-create-form').hidden)openWorkspaceCreate(currentContext);else $('workspace-create-form').hidden=true;});
+$('workspace-context-personal').addEventListener('click',()=>setContext('personal'));
+$('workspace-context-business').addEventListener('click',()=>setContext('business'));
+$('workspace-empty-create').addEventListener('click',()=>openWorkspaceCreate(currentContext));
 $('workspace-add-page').addEventListener('click',()=>{const w=current(),title=prompt('Page title','New page');if(title===null)return;try{const next=api().addPage(w,{title});workspaces[workspaces.findIndex(x=>x.id===w.id)]=next;pageId=next.pages[next.pages.length-1].id;save();render();}catch(e){status(e.message);}});
 $('workspace-rename-page').addEventListener('click',()=>{const w=current(),p=page(),title=prompt('Page title',p.title);if(title===null)return;try{apply(api().renamePage(w,p.id,title));}catch(e){status(e.message);}});
 $('workspace-delete-page').addEventListener('click',()=>{const w=current(),p=page();if(!confirm('Delete the '+p.title+' page and all its content?'))return;try{const next=api().deletePage(w,p.id);pageId=next.pages[0].id;apply(next);}catch(e){status(e.message);}});
 $('workspace-rename').addEventListener('click',()=>{const w=current(),name=prompt('Workspace name',w.name);if(name===null)return;try{apply(api().renameWorkspace(w,name));}catch(e){status(e.message);}});
-$('workspace-delete').addEventListener('click',()=>{const w=current();if(!confirm('Delete the '+w.name+' workspace and all its pages?'))return;try{workspaces=api().deleteWorkspace(workspaces,w.id);workspaceId=workspaces[0].id;pageId=workspaces[0].pages[0].id;save();render();}catch(e){status(e.message);}});
+$('workspace-delete').addEventListener('click',()=>{const w=current();if(!confirm('Delete the '+w.name+' workspace and all its pages?'))return;try{workspaces=api().deleteWorkspace(workspaces,w.id);const next=workspaces.find(item=>item.type===currentContext)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;save();render();}catch(e){status(e.message);}});
 function setupPageFontSelector(){
  const select=$('workspace-page-font');
  if(!select)return;
@@ -67,7 +100,7 @@ function setupPageFontSelector(){
  });
 }
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
-$('workspace-block-type').addEventListener('change',()=>{$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value);});
+$('workspace-block-type').addEventListener('change',()=>$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value));
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
 window.BrightdeskWorkspaceUI={render};
 setupPageFontSelector();

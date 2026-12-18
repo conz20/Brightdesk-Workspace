@@ -2,13 +2,33 @@
 (() => {
 'use strict';
 const BLOCK_TYPES=new Set(['paragraph','heading','bullet','callout','divider','checklist']);
+const WORKSPACE_TYPES=new Set(['personal','business']);
 const makeId=p=>globalThis.crypto?.randomUUID?.()||`${p}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const stamp=v=>{const d=v instanceof Date?v:new Date(v||Date.now());if(Number.isNaN(d.getTime()))throw new Error('A valid date and time is required.');return d.toISOString();};
 const required=(v,label,max=120)=>{const s=String(v??'').trim();if(!s)throw new Error(`${label} is required.`);if(s.length>max)throw new Error(`${label} is too long.`);return s;};
 function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:p.blocks.map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))}))};}
 function findPage(w,id){const p=w.pages.find(x=>x.id===id);if(!p)throw new Error('Page not found.');return p;}
 function findBlock(p,id){const b=p.blocks.find(x=>x.id===id);if(!b)throw new Error('Block not found.');return b;}
-function createWorkspace(input={},opts={}){const now=stamp(opts.now),name=required(input.name,'Workspace name');const page={id:opts.pageId||makeId('page'),title:'Getting started',blocks:[{id:makeId('block'),type:'heading',content:'Welcome to your workspace',items:[]},{id:makeId('block'),type:'paragraph',content:'Bring notes, checklists and project information together here.',items:[]}],createdAt:now,updatedAt:now};return{id:opts.id||makeId('workspace'),name,description:String(input.description??''),pages:[page],createdAt:now,updatedAt:now};}
+function createWorkspace(input={},opts={}){
+ const now=stamp(opts.now),name=required(input.name,'Workspace name'),type=input.type??'personal';
+ if(!WORKSPACE_TYPES.has(type))throw new Error('Workspace type must be Personal or Business.');
+ const templates=type==='business'?[
+  ['Business overview','Business overview','Your local home for business priorities, active projects and important decisions.'],
+  ['Clients and contacts','Clients and contacts','Keep local client, organisation and contact notes together. Add structured contact records in a later Business update.'],
+  ['Projects','Projects','Capture project briefs, objectives, milestones, deliverables and next actions.'],
+  ['Meetings and decisions','Meetings and decisions','Record agendas, meeting notes, decisions and follow-up actions.'],
+  ['Operations and procedures','Operations and procedures','Organise business procedures, policies, onboarding notes and repeatable checklists.'],
+  ['Goals and planning','Goals and planning','Set out business objectives, initiatives, review notes and progress.']
+ ]:[
+  ['Getting started','Welcome to your workspace','Bring notes, checklists and project information together here.']
+ ];
+ const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
+ return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,createdAt:now,updatedAt:now};
+}
+function migrateWorkspaces(items){
+ if(!Array.isArray(items))return[];
+ return items.filter(w=>w&&w.id&&Array.isArray(w.pages)&&w.pages.length).map(w=>({...w,type:WORKSPACE_TYPES.has(w.type)?w.type:'personal'}));
+}
 function renameWorkspace(w,name,opts={}){const n=clone(w);n.name=required(name,'Workspace name');n.updatedAt=stamp(opts.now);return n;}
 function addPage(w,input={},opts={}){const n=clone(w),title=required(input.title,'Page title');if(n.pages.some(p=>p.title.toLowerCase()===title.toLowerCase()))throw new Error('A page with that title already exists.');const now=stamp(opts.now);n.pages.push({id:opts.id||makeId('page'),title,blocks:[],createdAt:now,updatedAt:now});n.updatedAt=now;return n;}
 function renamePage(w,id,title,opts={}){const n=clone(w),page=findPage(n,id),next=required(title,'Page title');if(n.pages.some(p=>p.id!==id&&p.title.toLowerCase()===next.toLowerCase()))throw new Error('A page with that title already exists.');page.title=next;page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
@@ -24,5 +44,5 @@ function toggleChecklistItem(w,pageId,blockId,itemId,checked,opts={}){return upd
 function deleteChecklistItem(w,pageId,blockId,itemId,opts={}){const n=clone(w),page=findPage(n,pageId),block=findBlock(page,blockId);if(block.type!=='checklist')throw new Error('That block is not a checklist.');if(!block.items.some(i=>i.id===itemId))throw new Error('Checklist item not found.');block.items=block.items.filter(i=>i.id!==itemId);page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
 function deleteWorkspace(workspaces,id){if(!Array.isArray(workspaces)||workspaces.length<=1)throw new Error('Keep at least one workspace.');if(!workspaces.some(w=>w.id===id))throw new Error('Workspace not found.');return workspaces.filter(w=>w.id!==id);}
 function searchPages(w,query){const q=String(query||'').trim().toLowerCase();return w.pages.filter(p=>!q||p.title.toLowerCase().includes(q)||p.blocks.some(b=>b.content.toLowerCase().includes(q)||b.items.some(i=>i.text.toLowerCase().includes(q)))).map(p=>({...p,blocks:p.blocks.map(b=>({...b,items:b.items.map(i=>({...i}))}))}));}
-const api={createWorkspace,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={createWorkspace,migrateWorkspaces,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();
