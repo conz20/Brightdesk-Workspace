@@ -116,6 +116,10 @@
     <header class="business-projects-heading"><div><div class="eyebrow">BUSINESS WORKSPACE</div><h3>Projects</h3><p>Keep project briefs, progress and important dates together.</p></div><span id="business-project-count" class="business-project-count">0 projects</span></header>
     <label class="business-project-search-label" for="business-project-search">Find a project</label>
     <input id="business-project-search" class="business-project-search" type="search" placeholder="Search project names and descriptions">
+    <div class="business-project-filters" role="group" aria-label="Filter projects">
+     <label class="business-project-filter"><span>Filter by status</span><select id="business-project-status-filter" aria-label="Filter projects by status"><option value="">All statuses</option><option value="not-started">Not started</option><option value="in-progress">In progress</option><option value="on-hold">On hold</option><option value="completed">Completed</option></select></label>
+     <label class="business-project-filter"><span>Filter by priority</span><select id="business-project-priority-filter" aria-label="Filter projects by priority"><option value="">All priorities</option><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
+    </div>
     <form id="business-project-create-form" class="business-project-create-form">
      <h4>New project</h4>
      <label class="business-project-form-field"><span>Project name</span><input id="business-project-title" type="text" maxlength="160" placeholder="e.g. Website refresh" required></label>

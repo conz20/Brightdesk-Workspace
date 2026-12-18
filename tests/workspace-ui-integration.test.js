@@ -49,3 +49,13 @@ test('adding a Workspace page does not run resource cleanup reserved for workspa
  assert.match(editor.slice(deleteStart,deleteEnd),/const removedResourceIds=/);
  assert.match(editor.slice(deleteStart,deleteEnd),/removeWorkspaceResource/);
 });
+
+test('Business Projects supports independent status and priority filters',()=>{
+ for(const id of ['business-project-status-filter','business-project-priority-filter'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.ok(editor.includes("projectStatusFilter='',projectPriorityFilter=''"));
+ assert.ok(editor.includes("project.status===projectStatusFilter"));
+ assert.ok(editor.includes("project.priority===projectPriorityFilter"));
+ assert.ok(editor.includes("addEventListener('change',e=>{projectStatusFilter=e.target.value"));
+ assert.ok(editor.includes("addEventListener('change',e=>{projectPriorityFilter=e.target.value"));
+ assert.match(css,/\.business-project-filters/);
+});
