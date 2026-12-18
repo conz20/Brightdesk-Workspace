@@ -179,6 +179,7 @@
      <article class="business-overview-metric"><span>Active projects</span><strong id="business-overview-project-count">0</strong><button id="business-overview-open-projects" class="secondary" type="button">View projects</button></article>
      <article class="business-overview-metric"><span>Clients and contacts</span><strong id="business-overview-client-count">0</strong><button id="business-overview-open-clients" class="secondary" type="button">View directory</button></article>
      <article class="business-overview-metric"><span>Meetings and decisions</span><strong id="business-overview-meeting-count">0</strong><button id="business-overview-open-meetings" class="secondary" type="button">View records</button></article>
+     <article class="business-overview-metric"><span>Business goals</span><strong id="business-overview-goal-count">0</strong><button id="business-overview-open-goals" class="secondary" type="button">View goals</button></article>
     </div>
     <div class="business-overview-panels">
      <section class="business-overview-section"><h4>Project deadlines</h4><div id="business-overview-project-list" class="business-overview-list"></div><p id="business-overview-project-empty" class="business-overview-empty" hidden></p></section>
@@ -207,6 +208,27 @@
     <div id="business-operation-empty" class="business-operation-empty" hidden></div>
     <div id="business-operation-list" class="business-operation-list" role="list"></div>
     <p id="business-operation-status" class="business-operation-status" role="status" aria-live="polite">Business procedures and references are saved on this device.</p>
+   </section>
+   <section id="business-goals-panel" class="business-goals-panel" aria-label="Business goals and planning" hidden>
+    <header class="business-goals-heading"><div><div class="eyebrow">BUSINESS WORKSPACE</div><h3>Goals and planning</h3><p>Set measurable business objectives and keep progress visible.</p></div><span id="business-goal-count" class="business-goal-count">0 goals</span></header>
+    <label class="business-goal-search-label" for="business-goal-search">Find a goal</label>
+    <input id="business-goal-search" class="business-goal-search" type="search" placeholder="Search goals, categories and success measures">
+    <form id="business-goal-create-form" class="business-goal-create-form">
+     <h4>New business goal</h4>
+     <div class="business-goal-form-grid">
+      <label class="business-goal-form-field"><span>Goal title</span><input id="business-goal-title-input" type="text" maxlength="180" placeholder="e.g. Grow repeat customers" required></label>
+      <label class="business-goal-form-field"><span>Category</span><input id="business-goal-category-input" type="text" maxlength="100" placeholder="e.g. Growth"></label>
+      <label class="business-goal-form-field"><span>Status</span><select id="business-goal-status-input"><option value="planned">Planned</option><option value="in-progress">In progress</option><option value="at-risk">At risk</option><option value="completed">Completed</option></select></label>
+      <label class="business-goal-form-field"><span>Target date</span><input id="business-goal-target-date-input" type="date"></label>
+      <label class="business-goal-form-field"><span>Progress (%)</span><input id="business-goal-progress-input" type="number" min="0" max="100" step="1" value="0"></label>
+     </div>
+     <label class="business-goal-form-field"><span>Description</span><textarea id="business-goal-description-input" rows="2" maxlength="4000" placeholder="What do you want to achieve?"></textarea></label>
+     <label class="business-goal-form-field"><span>How success will be measured</span><textarea id="business-goal-success-input" rows="2" maxlength="2000" placeholder="What will show that this goal has been achieved?"></textarea></label>
+     <button class="primary" type="submit">Create goal</button>
+    </form>
+    <div id="business-goal-empty" class="business-goal-empty" hidden></div>
+    <div id="business-goal-list" class="business-goal-list" role="list"></div>
+    <p id="business-goal-status" class="business-goal-status" role="status" aria-live="polite">Business goals are saved on this device.</p>
    </section>
    <div id="workspace-block-list" class="workspace-block-list"></div>
    <form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="callout">Callout</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form>

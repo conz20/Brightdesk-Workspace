@@ -6,7 +6,7 @@ const WORKSPACE_TYPES=new Set(['personal','business']);
 const makeId=p=>globalThis.crypto?.randomUUID?.()||`${p}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const stamp=v=>{const d=v instanceof Date?v:new Date(v||Date.now());if(Number.isNaN(d.getTime()))throw new Error('A valid date and time is required.');return d.toISOString();};
 const required=(v,label,max=120)=>{const s=String(v??'').trim();if(!s)throw new Error(`${label} is required.`);if(s.length>max)throw new Error(`${label} is too long.`);return s;};
-function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[],clients:Array.isArray(w.clients)?w.clients.map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]})):[],meetings:Array.isArray(w.meetings)?w.meetings.map(meeting=>({...meeting})):[],operations:Array.isArray(w.operations)?w.operations.map(operation=>({...operation})):[]};}
+function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[],clients:Array.isArray(w.clients)?w.clients.map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]})):[],meetings:Array.isArray(w.meetings)?w.meetings.map(meeting=>({...meeting})):[],operations:Array.isArray(w.operations)?w.operations.map(operation=>({...operation})):[],goals:Array.isArray(w.goals)?w.goals.map(goal=>({...goal})):[]};}
 function findPage(w,id){const p=w.pages.find(x=>x.id===id);if(!p)throw new Error('Page not found.');return p;}
 function findBlock(p,id){const b=p.blocks.find(x=>x.id===id);if(!b)throw new Error('Block not found.');return b;}
 function createWorkspace(input={},opts={}){
@@ -22,20 +22,21 @@ function createWorkspace(input={},opts={}){
  ]:[
   ['Getting started','Welcome to your workspace','Bring notes, checklists and project information together here.']
  ];
- const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:type==='business'&&title==='Meetings and decisions'?{kind:'business-meetings'}:type==='business'&&title==='Business overview'?{kind:'business-overview'}:type==='business'&&title==='Operations and procedures'?{kind:'business-operations'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
- return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],meetings:[],operations:[],createdAt:now,updatedAt:now};
+ const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:type==='business'&&title==='Meetings and decisions'?{kind:'business-meetings'}:type==='business'&&title==='Business overview'?{kind:'business-overview'}:type==='business'&&title==='Operations and procedures'?{kind:'business-operations'}:type==='business'&&title==='Goals and planning'?{kind:'business-goals'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
+ return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],meetings:[],operations:[],goals:[],createdAt:now,updatedAt:now};
 }
 function migrateWorkspaces(items){
  if(!Array.isArray(items))return[];
  return items.filter(w=>w&&w.id&&Array.isArray(w.pages)&&w.pages.length).map(w=>{
   const type=WORKSPACE_TYPES.has(w.type)?w.type:'personal';
-  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:type==='business'&&page.title==='Meetings and decisions'&&!page.kind?{kind:'business-meetings'}:type==='business'&&page.title==='Business overview'&&!page.kind?{kind:'business-overview'}:type==='business'&&page.title==='Operations and procedures'&&!page.kind?{kind:'business-operations'}:{})}));
+  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:type==='business'&&page.title==='Meetings and decisions'&&!page.kind?{kind:'business-meetings'}:type==='business'&&page.title==='Business overview'&&!page.kind?{kind:'business-overview'}:type==='business'&&page.title==='Operations and procedures'&&!page.kind?{kind:'business-operations'}:type==='business'&&page.title==='Goals and planning'&&!page.kind?{kind:'business-goals'}:{})}));
   const projects=Array.isArray(w.projects)?w.projects.filter(project=>project&&project.id&&typeof project.title==='string').map(project=>({...project})):[];
   const projectIds=new Set(projects.map(project=>project.id));
   const clients=Array.isArray(w.clients)?w.clients.filter(client=>client&&client.id&&typeof client.name==='string').map(client=>({...client,projectIds:Array.isArray(client.projectIds)?client.projectIds.filter(id=>projectIds.has(id)):[]})):[];
   const meetings=Array.isArray(w.meetings)?w.meetings.filter(meeting=>meeting&&meeting.id&&typeof meeting.title==='string').map(meeting=>({...meeting})):[];
   const operations=Array.isArray(w.operations)?w.operations.filter(operation=>operation&&operation.id&&typeof operation.title==='string').map(operation=>({...operation})):[];
-  return{...w,type,pages,projects,clients,meetings,operations};
+  const goals=Array.isArray(w.goals)?w.goals.filter(goal=>goal&&goal.id&&typeof goal.title==='string').map(goal=>({...goal})):[];
+  return{...w,type,pages,projects,clients,meetings,operations,goals};
  });
 }
 function renameWorkspace(w,name,opts={}){const n=clone(w);n.name=required(name,'Workspace name');n.updatedAt=stamp(opts.now);return n;}
@@ -239,5 +240,48 @@ function searchOperations(w,query=''){
  const q=String(query??'').trim().toLowerCase();
  return(Array.isArray(w.operations)?w.operations:[]).filter(item=>!q||[item.kind,item.status,item.title,item.category,item.owner,item.summary,item.steps].some(value=>String(value??'').toLowerCase().includes(q))).map(item=>({...item}));
 }
-const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,createOperation,updateOperation,deleteOperation,searchOperations,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const GOAL_STATUSES=new Set(['planned','in-progress','at-risk','completed']);
+function normalizeGoalProgress(value){
+ const progress=Number(value??0);
+ if(!Number.isInteger(progress)||progress<0||progress>100)throw new Error('Progress must be a whole number from 0 to 100.');
+ return progress;
+}
+function createGoal(w,input={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),title=required(input.title,'Goal title',180),status=input.status??'planned';
+ if(!GOAL_STATUSES.has(status))throw new Error('Choose a valid goal status.');
+ if(n.goals.some(goal=>goal.title.toLowerCase()===title.toLowerCase()))throw new Error('A goal with that title already exists.');
+ const now=stamp(opts.now);
+ const goal={id:opts.id||makeId('goal'),title,description:String(input.description??'').trim().slice(0,4000),category:String(input.category??'').trim().slice(0,100),status,progress:normalizeGoalProgress(input.progress),targetDate:normalizeMeetingDate(input.targetDate),successMeasure:String(input.successMeasure??'').trim().slice(0,2000),createdAt:now,updatedAt:now};
+ n.goals.push(goal);n.updatedAt=now;return n;
+}
+function updateGoal(w,goalId,patch={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),goal=n.goals.find(item=>item.id===goalId);
+ if(!goal)throw new Error('Goal not found.');
+ if(Object.hasOwn(patch,'title')){
+  const title=required(patch.title,'Goal title',180);
+  if(n.goals.some(item=>item.id!==goalId&&item.title.toLowerCase()===title.toLowerCase()))throw new Error('A goal with that title already exists.');
+  goal.title=title;
+ }
+ if(Object.hasOwn(patch,'description'))goal.description=String(patch.description??'').trim().slice(0,4000);
+ if(Object.hasOwn(patch,'category'))goal.category=String(patch.category??'').trim().slice(0,100);
+ if(Object.hasOwn(patch,'status')){if(!GOAL_STATUSES.has(patch.status))throw new Error('Choose a valid goal status.');goal.status=patch.status;}
+ if(Object.hasOwn(patch,'progress'))goal.progress=normalizeGoalProgress(patch.progress);
+ if(Object.hasOwn(patch,'targetDate'))goal.targetDate=normalizeMeetingDate(patch.targetDate);
+ if(Object.hasOwn(patch,'successMeasure'))goal.successMeasure=String(patch.successMeasure??'').trim().slice(0,2000);
+ goal.updatedAt=stamp(opts.now);n.updatedAt=goal.updatedAt;return n;
+}
+function deleteGoal(w,goalId,opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w);
+ if(!n.goals.some(goal=>goal.id===goalId))throw new Error('Goal not found.');
+ n.goals=n.goals.filter(goal=>goal.id!==goalId);n.updatedAt=stamp(opts.now);return n;
+}
+function searchGoals(w,query=''){
+ ensureBusinessWorkspace(w);
+ const q=String(query??'').trim().toLowerCase();
+ return(Array.isArray(w.goals)?w.goals:[]).filter(goal=>!q||[goal.title,goal.description,goal.category,goal.status,goal.successMeasure].some(value=>String(value??'').toLowerCase().includes(q))).map(goal=>({...goal}));
+}
+const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,createOperation,updateOperation,deleteOperation,searchOperations,createGoal,updateGoal,deleteGoal,searchGoals,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

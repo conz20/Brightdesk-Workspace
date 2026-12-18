@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
-let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',clientSearch='',meetingSearch='',operationSearch='',currentContext='personal';
+let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',clientSearch='',meetingSearch='',operationSearch='',goalSearch='',currentContext='personal';
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
 const status=m=>{$('workspace-status').textContent=m;};
@@ -126,12 +126,53 @@ function openBusinessPage(kind){
  const target=current()?.pages.find(item=>item.kind===kind);
  if(target){pageId=target.id;render();}
 }
+function openBusinessPage(kind){
+ const target=current()?.pages.find(item=>item.kind===kind);
+ if(target){pageId=target.id;render();}
+}
+function renderBusinessGoals(w){
+ const list=$('business-goal-list'),goals=api().searchGoals(w,goalSearch);
+ $('business-goal-count').textContent=goals.length+' goal'+(goals.length===1?'':'s');
+ $('business-goal-search').value=goalSearch;
+ $('business-goal-empty').hidden=goals.length>0;
+ $('business-goal-empty').textContent=goalSearch?'No goals match your search.':'No business goals yet. Add your first objective below.';
+ list.innerHTML='';
+ goals.forEach(goal=>{
+  const card=document.createElement('article');card.className='business-goal-card';card.setAttribute('role','listitem');
+  const heading=document.createElement('div');heading.className='business-goal-card-heading';
+  const title=document.createElement('input');title.type='text';title.maxLength=180;title.value=goal.title;title.className='business-goal-title';title.setAttribute('aria-label','Goal title');
+  const remove=button('Delete','Delete '+goal.title,()=>{if(confirm('Delete the '+goal.title+' goal?')){try{apply(api().deleteGoal(w,goal.id));}catch(error){$('business-goal-status').textContent=error.message;}}},'workspace-small-action workspace-delete-action');
+  heading.append(title,remove);card.append(heading);
+  const change=patch=>{try{apply(api().updateGoal(w,goal.id,patch));$('business-goal-status').textContent='Goal saved on this device.';}catch(error){$('business-goal-status').textContent=error.message;}};
+  title.addEventListener('change',()=>change({title:title.value}));
+  const fields=document.createElement('div');fields.className='business-goal-fields';
+  const addInput=(captionText,field,value,type='text',limits={})=>{
+   const label=document.createElement('label');label.className='business-goal-field';const caption=document.createElement('span');caption.textContent=captionText;const input=document.createElement('input');input.type=type;input.value=value??'';if(limits.min!==undefined)input.min=String(limits.min);if(limits.max!==undefined)input.max=String(limits.max);if(limits.step!==undefined)input.step=String(limits.step);input.setAttribute('aria-label',captionText+' for '+goal.title);input.addEventListener('change',()=>change({[field]:type==='number'?Number(input.value):input.value}));label.append(caption,input);fields.append(label);
+  };
+  const addSelect=(captionText,field,value,options)=>{
+   const label=document.createElement('label');label.className='business-goal-field';const caption=document.createElement('span');caption.textContent=captionText;const select=document.createElement('select');select.setAttribute('aria-label',captionText+' for '+goal.title);options.forEach(([key,name])=>{const option=document.createElement('option');option.value=key;option.textContent=name;select.append(option);});select.value=value;select.addEventListener('change',()=>change({[field]:select.value}));label.append(caption,select);fields.append(label);
+  };
+  addInput('Category','category',goal.category);
+  addSelect('Status','status',goal.status,[['planned','Planned'],['in-progress','In progress'],['at-risk','At risk'],['completed','Completed']]);
+  addInput('Target date','targetDate',goal.targetDate,'date');
+  addInput('Progress (%)','progress',goal.progress,'number',{min:0,max:100,step:1});
+  card.append(fields);
+  const addArea=(captionText,field,value,rows,max)=>{
+   const label=document.createElement('label');label.className='business-goal-field business-goal-area';const caption=document.createElement('span');caption.textContent=captionText;const area=document.createElement('textarea');area.rows=rows;area.maxLength=max;area.value=value||'';area.setAttribute('aria-label',captionText+' for '+goal.title);area.addEventListener('change',()=>change({[field]:area.value}));label.append(caption,area);card.append(label);
+  };
+  addArea('Description','description',goal.description,2,4000);
+  addArea('How success will be measured','successMeasure',goal.successMeasure,2,2000);
+  const progress=document.createElement('progress');progress.className='business-goal-progress';progress.max=100;progress.value=goal.progress;progress.setAttribute('aria-label',goal.title+' progress');card.append(progress);
+  list.append(card);
+ });
+}
 function renderBusinessOverview(w){
- const projects=api().searchProjects(w),clients=api().searchClients(w),meetings=api().searchMeetings(w);
+ const projects=api().searchProjects(w),clients=api().searchClients(w),meetings=api().searchMeetings(w),goals=api().searchGoals(w);
  const active=projects.filter(project=>project.status!=='completed').length;
  $('business-overview-project-count').textContent=String(active);
  $('business-overview-client-count').textContent=String(clients.length);
  $('business-overview-meeting-count').textContent=String(meetings.length);
+ $('business-overview-goal-count').textContent=String(goals.length);
  const projectList=$('business-overview-project-list');projectList.innerHTML='';
  const dated=projects.filter(project=>project.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
  $('business-overview-project-empty').hidden=dated.length>0;
@@ -155,6 +196,7 @@ function renderBusinessOverview(w){
  $('business-overview-open-projects').onclick=()=>openBusinessPage('business-projects');
  $('business-overview-open-clients').onclick=()=>openBusinessPage('business-clients');
  $('business-overview-open-meetings').onclick=()=>openBusinessPage('business-meetings');
+ $('business-overview-open-goals').onclick=()=>openBusinessPage('business-goals');
 }
 function renderBusinessOperations(w){
  const list=$('business-operation-list'),operations=api().searchOperations(w,operationSearch);
@@ -202,7 +244,7 @@ function render(){
  businessButton.classList.toggle('active',currentContext==='business');businessButton.setAttribute('aria-pressed',String(currentContext==='business'));
  $('workspace-list-heading').textContent=(currentContext==='business'?'BUSINESS':'PERSONAL')+' WORKSPACES';
  const workList=$('workspace-list');workList.innerHTML='';
- visible.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='workspace-list-item'+(item.id===w?.id?' active':'');b.textContent=item.name;b.onclick=()=>{workspaceId=item.id;pageId=item.pages[0]?.id||null;search='';projectSearch='';clientSearch='';meetingSearch='';operationSearch='';$('workspace-page-search').value='';$('business-project-search').value='';$('business-client-search').value='';$('business-meeting-search').value='';$('business-operation-search').value='';render();};workList.append(b);});
+ visible.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='workspace-list-item'+(item.id===w?.id?' active':'');b.textContent=item.name;b.onclick=()=>{workspaceId=item.id;pageId=item.pages[0]?.id||null;search='';projectSearch='';clientSearch='';meetingSearch='';operationSearch='';goalSearch='';$('workspace-page-search').value='';$('business-project-search').value='';$('business-client-search').value='';$('business-meeting-search').value='';$('business-operation-search').value='';$('business-goal-search').value='';render();};workList.append(b);});
  $('workspace-list-empty').hidden=visible.length>0;
  $('workspace-list-empty').textContent=currentContext==='business'?'No business workspaces yet.':'No personal workspaces yet.';
  $('workspace-pages-section').hidden=!w;
@@ -228,18 +270,21 @@ function render(){
  const showBusinessMeetings=w.type==='business'&&p.kind==='business-meetings';
  const showBusinessOverview=w.type==='business'&&p.kind==='business-overview';
  const showBusinessOperations=w.type==='business'&&p.kind==='business-operations';
+ const showBusinessGoals=w.type==='business'&&p.kind==='business-goals';
  $('business-projects-panel').hidden=!showBusinessProjects;
  $('business-clients-panel').hidden=!showBusinessClients;
  $('business-meetings-panel').hidden=!showBusinessMeetings;
  $('business-overview-panel').hidden=!showBusinessOverview;
  $('business-operations-panel').hidden=!showBusinessOperations;
- $('workspace-block-list').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview||showBusinessOperations;
- $('workspace-add-block').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview||showBusinessOperations;
+ $('business-goals-panel').hidden=!showBusinessGoals;
+ $('workspace-block-list').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview||showBusinessOperations||showBusinessGoals;
+ $('workspace-add-block').hidden=showBusinessProjects||showBusinessClients||showBusinessMeetings||showBusinessOverview||showBusinessOperations||showBusinessGoals;
  if(showBusinessProjects)renderBusinessProjects(w);
  if(showBusinessClients)renderBusinessClients(w);
  if(showBusinessMeetings)renderBusinessMeetings(w);
  if(showBusinessOverview)renderBusinessOverview(w);
  if(showBusinessOperations)renderBusinessOperations(w);
+ if(showBusinessGoals)renderBusinessGoals(w);
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
  const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
  p.blocks.forEach(block=>{
@@ -257,7 +302,7 @@ function render(){
  });
  $('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value);
 }
-function setContext(type){currentContext=type;const next=workspaces.find(item=>item.type===type)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;search='';projectSearch='';clientSearch='';meetingSearch='';operationSearch='';$('workspace-page-search').value='';$('business-project-search').value='';$('business-client-search').value='';$('business-meeting-search').value='';$('business-operation-search').value='';$('workspace-create-form').hidden=true;render();}
+function setContext(type){currentContext=type;const next=workspaces.find(item=>item.type===type)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;search='';projectSearch='';clientSearch='';meetingSearch='';operationSearch='';goalSearch='';$('workspace-page-search').value='';$('business-project-search').value='';$('business-client-search').value='';$('business-meeting-search').value='';$('business-operation-search').value='';$('business-goal-search').value='';$('workspace-create-form').hidden=true;render();}
 function openWorkspaceCreate(type=currentContext){currentContext=type;$('workspace-create-type').value=type;$('workspace-create-form').hidden=false;$('workspace-create-name').focus();render();}
 $('business-project-create-form').addEventListener('submit',e=>{e.preventDefault();const w=current();if(!w||w.type!=='business')return;try{const next=api().createProject(w,{title:$('business-project-title').value,description:$('business-project-description').value,status:$('business-project-status-input').value,priority:$('business-project-priority-input').value,dueDate:$('business-project-due-date').value});$('business-project-create-form').reset();projectSearch='';$('business-project-search').value='';$('business-project-status').textContent='Project created and saved on this device.';apply(next);}catch(error){$('business-project-status').textContent=error.message;}});
 $('business-project-search').addEventListener('input',e=>{projectSearch=e.target.value;const w=current();if(w&&w.type==='business')renderBusinessProjects(w);});
@@ -267,6 +312,9 @@ $('business-meeting-create-form').addEventListener('submit',e=>{e.preventDefault
 $('business-meeting-search').addEventListener('input',e=>{meetingSearch=e.target.value;const w=current();if(w&&w.type==='business')renderBusinessMeetings(w);});
 $('business-operation-create-form').addEventListener('submit',e=>{e.preventDefault();const w=current();if(!w||w.type!=='business')return;try{const next=api().createOperation(w,{kind:$('business-operation-kind-input').value,status:$('business-operation-status-input').value,title:$('business-operation-title-input').value,category:$('business-operation-category-input').value,owner:$('business-operation-owner-input').value,reviewDate:$('business-operation-review-date-input').value,summary:$('business-operation-summary-input').value,steps:$('business-operation-steps-input').value});$('business-operation-create-form').reset();operationSearch='';$('business-operation-search').value='';$('business-operation-status').textContent='Business procedure or policy saved on this device.';apply(next);}catch(error){$('business-operation-status').textContent=error.message;}});
 $('business-operation-search').addEventListener('input',e=>{operationSearch=e.target.value;const w=current();if(w&&w.type==='business')renderBusinessOperations(w);});
+$('business-goal-create-form').addEventListener('submit',e=>{e.preventDefault();const w=current();if(!w||w.type!=='business')return;try{const next=api().createGoal(w,{title:$('business-goal-title-input').value,description:$('business-goal-description-input').value,category:$('business-goal-category-input').value,status:$('business-goal-status-input').value,progress:Number($('business-goal-progress-input').value),targetDate:$('business-goal-target-date-input').value,successMeasure:$('business-goal-success-input').value});$('business-goal-create-form').reset();goalSearch='';$('business-goal-search').value='';$('business-goal-status').textContent='Business goal saved on this device.';apply(next);}catch(error){$('business-goal-status').textContent=error.message;}});
+$('business-goal-search').addEventListener('input',e=>{goalSearch=e.target.value;const w=current();if(w&&w.type==='business')renderBusinessGoals(w);});
+
 
 
 
