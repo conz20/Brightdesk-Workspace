@@ -1,6 +1,6 @@
 # Local Workspace asset workflow
 
-> **Status:** Partial implementation. The initial local file-reference workflow is implemented; local previews, cache management and archive/restore remain planned.
+> **Status:** Partial implementation. Local file references and versioned Workspace data backup/restore are implemented. Local previews, cache management and portable archives that include the original linked files remain planned.
 
 ## Implemented local file-reference behaviour
 
@@ -20,9 +20,9 @@
 - Inspect file signatures, byte size, dimensions and supported media type before generating previews.
 - Generate local previews asynchronously and keep the preview cache bounded.
 - Preserve source files; deleting a preview must never delete the source asset.
-- Make project archive and restore operations recoverable, with progress and safe cancellation.
+- Add portable project archives that bundle selected source files as well as Workspace metadata, with progress, integrity checks and safe cancellation.
 - Improve handling for moved files, renamed files, unsupported media and cache eviction.
-- Exclude absolute paths, usernames, device IDs and private local resolver keys from all portable exports.
+- Keep absolute paths, usernames, device IDs and private local resolver keys out of all portable exports. Current `.bdworkspace` backups include approved Workspace records and resource metadata only, not source files or local path-registry entries.
 
 ## Ownership
 
