@@ -8,6 +8,7 @@ const FORMAT='brightdesk-workspace-backup';
 const PRODUCT='Brightdesk Workspace';
 const SCHEMA_VERSION=1;
 const BLOCK_TYPES=new Set(['paragraph','heading','bullet','callout','divider','checklist']);
+const PAGE_TEMPLATE_IDS=new Set(['blank','project-brief','meeting-notes','decision-record','procedure','personal-plan']);
 const RESOURCE_EXTENSIONS=new Set(['.docx','.xlsx','.xlsm','.csv','.tsv','.pptx','.txt','.md','.pdf','.png','.jpg','.jpeg','.webp','.gif','.mp3','.wav','.m4a','.mp4','.mov']);
 const RESOURCE_ID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const NOTE='Workspace records and safe resource-reference details are included. Original files are not copied into a Workspace backup. If you restore on another device, select the original files again in Business Resources.';
@@ -57,6 +58,7 @@ function safePage(page,index){
  const pageOut={id,title,blocks,createdAt:safeDate(page.createdAt,'Page created date'),updatedAt:safeDate(page.updatedAt,'Page updated date')};
  if(typeof page.kind==='string'&&page.kind.length<=80)pageOut.kind=page.kind;
  if(typeof page.fontFamily==='string'&&/^[a-z0-9 _-]{1,80}$/i.test(page.fontFamily))pageOut.fontFamily=page.fontFamily;
+ if(page.template!==undefined){if(typeof page.template!=='string'||!PAGE_TEMPLATE_IDS.has(page.template))throw new Error('A backup contains an unsupported page template.');pageOut.template=page.template;}
  return pageOut;
 }
 function safeWorkspace(input){
