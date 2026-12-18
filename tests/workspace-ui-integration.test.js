@@ -77,3 +77,5 @@ test('Business Resources page has working local Workspace service CRUD methods',
  const service=require('../src/workspace-service');
  for(const method of ['createResource','updateResource','deleteResource','searchResources'])assert.equal(typeof service[method],'function',method);assert.equal(service.createWorkspace({name:'Local Business',type:'business'}).pages.find(page=>page.title==='Resources').kind,'business-resources');
 });
+
+test('Workspace Home exposes local backup and non-destructive restore actions',()=>{for(const id of ['workspace-home-backup-button','workspace-home-restore-button','workspace-home-backup-status'])assert.ok(html.includes('id="'+id+'"'),id);assert.ok(editor.includes('saveWorkspaceBackup(workspaces)'));assert.ok(editor.includes('restoreAsCopies(workspaces,backup.workspaces)'));assert.ok(editor.includes('Your existing workspaces will stay unchanged'));assert.ok(html.indexOf('src="workspace-backup.js"')<html.indexOf('src="workspace-editor.js"'));assert.match(css,/\.workspace-home-backup-actions/);});
