@@ -7,7 +7,7 @@ let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',projec
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
 const status=m=>{$('workspace-status').textContent=m;};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');}catch(e){status('Could not save workspace: '+e.message);}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');return true;}catch(e){status('Could not save workspace: '+e.message);return false;}}
 function load(){
  try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(data))workspaces=api().migrateWorkspaces(data);}catch(e){status('Could not load saved workspaces: '+e.message);}
  if(!workspaces.length)workspaces=[api().createWorkspace({name:'My workspace',type:'personal'})];
@@ -524,13 +524,14 @@ async function restoreWorkspaceBackup(){
   if(!confirm(message)){setBackupStatus('Restore cancelled.');return;}
   const restored=window.BrightdeskWorkspaceBackup.restoreAsCopies(workspaces,backup.workspaces);
   const added=restored.length-workspaces.length;
-  workspaces=restored;currentContext=backup.workspaces[0]?.type||currentContext;
+  const previousWorkspaces=workspaces;workspaces=restored;currentContext=backup.workspaces[0]?.type||currentContext;
   workspaceId=null;pageId=null;homeView=true;search='';projectSearch='';projectStatusFilter='';projectPriorityFilter='';
   clientSearch='';meetingSearch='';operationSearch='';goalSearch='';resourceSearch='';
   $('workspace-page-search').value='';$('business-project-search').value='';$('business-project-status-filter').value='';
   $('business-project-priority-filter').value='';$('business-client-search').value='';$('business-meeting-search').value='';
   $('business-operation-search').value='';$('business-goal-search').value='';$('business-resource-search').value='';
-  save();render();
+  if(!save()){workspaces=previousWorkspaces;render();throw new Error('The restored workspaces could not be saved. Your existing data has been kept.');}
+  render();
   setBackupStatus('Restored '+added+' workspace'+(added===1?'':'s')+' as additional copies. Existing workspaces were kept.');
  }catch(error){setBackupStatus('Backup could not be restored: '+error.message);}
  finally{button.disabled=false;}
