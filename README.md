@@ -62,6 +62,7 @@ These are configured build targets, not confirmation that a package has passed i
 ## Current first-use workflows
 
 - Create, rename and delete local workspaces.
+- Switch between separate Personal and Business contexts; new Business workspaces start with local overview, clients, projects, meetings, operations and goals pages.
 - Create, rename and delete pages within a workspace.
 - Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
 - Add, edit, complete and remove checklist items.
