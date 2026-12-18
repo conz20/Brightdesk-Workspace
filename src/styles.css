@@ -197,7 +197,7 @@
 .workspace-home-welcome h3{margin:8px 0;font-size:23px;letter-spacing:-.65px;color:#29334b}
 .workspace-home-welcome p{margin:0;color:#707b91;font-size:12px;line-height:1.6}
 .workspace-home-mark{font-size:46px;color:#7775ce;opacity:.62}
-.workspace-home-quick-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.workspace-home-quick-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.workspace-home-backup-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.workspace-home-backup-status{min-height:14px;margin:0;color:#66728a;font-size:11px;line-height:1.5}
 .workspace-home-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .workspace-home-metric{display:grid;gap:7px;padding:14px 16px;border:1px solid #e0e5ef;border-radius:10px;background:#fff}
 .workspace-home-metric span{color:#747d91;font-size:11px}
