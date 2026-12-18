@@ -8,7 +8,8 @@
 - Accept a bounded allowlist of office documents, spreadsheets, presentations, text, PDF, common image, audio and video files, up to 100 MB per file.
 - Store the canonical path only in a private registry under the application's user-data directory. The registry uses restrictive file permissions and atomic writes.
 - Return only an opaque resource ID and safe display metadata to the renderer. Workspace records and portable exports do not contain absolute paths or private resolver keys.
-- Add a local reference to a Business workspace, give it a title/category/description and link it to related Business projects.
+- Add, edit, search and remove file references in the Business Resources page. Each record stores an opaque ID, filename, extension, size, modification time, title, category, description and related Business project IDs.
+- New Business workspaces include a dedicated Resources page; legacy Business workspaces receive its page kind during migration without changing existing pages or business records.
 - Search, edit and remove references and open the source using its normal desktop application.
 - Removing a resource reference removes only the registry mapping. It never deletes or alters the original file.
 - Broken or moved references report that the original file is unavailable; the file is not recreated, copied or uploaded.

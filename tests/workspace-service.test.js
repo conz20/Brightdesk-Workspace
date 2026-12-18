@@ -5,6 +5,7 @@ const workspace=require('../src/workspace-service');
 const fixed={now:new Date('2026-11-02T10:00:00.000Z')};
 test('creates a workspace with a starter page',()=>{const w=workspace.createWorkspace({name:'Product launch'},{id:'w1',pageId:'p1',...fixed});assert.equal(w.name,'Product launch');assert.equal(w.type,'personal');assert.equal(w.pages[0].id,'p1');assert.equal(w.pages[0].title,'Getting started');assert.equal(w.pages.length,1);});
 test('creates a Business workspace with practical starter areas',()=>{const w=workspace.createWorkspace({name:'Brightdesk Studio',type:'business'},fixed);assert.equal(w.type,'business');assert.deepEqual(w.pages.map(p=>p.title),['Business overview','Clients and contacts','Projects','Meetings and decisions','Operations and procedures','Goals and planning','Resources']);assert.ok(w.pages.every(p=>p.blocks.length===2));assert.equal(w.pages.find(p=>p.title==='Projects').kind,'business-projects');assert.equal(w.pages.find(p=>p.title==='Clients and contacts').kind,'business-clients');assert.equal(w.pages.find(p=>p.title==='Meetings and decisions').kind,'business-meetings');assert.equal(w.pages.find(p=>p.title==='Business overview').kind,'business-overview');assert.equal(w.pages.find(p=>p.title==='Operations and procedures').kind,'business-operations');assert.equal(w.pages.find(p=>p.title==='Goals and planning').kind,'business-goals');});
+test('Business Resources starter page is classified for the local resource manager',()=>{const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);assert.equal(business.pages.find(page=>page.title==='Resources').kind,'business-resources');assert.deepEqual(business.resources,[]);});
 test('migrates legacy workspaces to Personal without changing their pages',()=>{const legacy=workspace.createWorkspace({name:'Existing work'},fixed);delete legacy.type;const pagesBefore=structuredClone(legacy.pages);const migrated=workspace.migrateWorkspaces([legacy]);assert.equal(migrated.length,1);assert.equal(migrated[0].type,'personal');assert.deepEqual(migrated[0].pages,pagesBefore);});
 test('renames a workspace and creates uniquely named pages',()=>{let w=workspace.createWorkspace({name:'Planning'},fixed);w=workspace.renameWorkspace(w,'Roadmap',fixed);w=workspace.addPage(w,{title:'Research'},{id:'p2',...fixed});assert.equal(w.name,'Roadmap');assert.equal(w.pages[1].title,'Research');assert.throws(()=>workspace.addPage(w,{title:'research'}),/already exists/i);});
 test('renames and deletes pages while preserving one page',()=>{let w=workspace.createWorkspace({name:'Notes'},fixed),id=w.pages[0].id;w=workspace.renamePage(w,id,'Project brief',fixed);assert.equal(w.pages[0].title,'Project brief');w=workspace.addPage(w,{title:'Archive'},{id:'archive',...fixed});w=workspace.deletePage(w,'archive',fixed);assert.equal(w.pages.length,1);assert.throws(()=>workspace.deletePage(w,id),/at least one page/i);});
@@ -50,3 +51,56 @@ test('deletes one Business goal without changing other Business records',()=>{co
 test('searches Business projects by due date',()=>{const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);const next=workspace.createProject(business,{title:'Website refresh',dueDate:'2027-02-15'},{id:'project-date',...fixed});assert.deepEqual(workspace.searchProjects(next,'2027-02-15').map(item=>item.id),['project-date']);});
 test('searches Business operations by review date',()=>{const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);const next=workspace.createOperation(business,{title:'Safety procedure',reviewDate:'2027-03-01'},{id:'operation-date',...fixed});assert.deepEqual(workspace.searchOperations(next,'2027-03-01').map(item=>item.id),['operation-date']);});
 test('searches Business goals by target date',()=>{const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);const next=workspace.createGoal(business,{title:'Improve service',targetDate:'2027-04-01'},{id:'goal-date',...fixed});assert.deepEqual(workspace.searchGoals(next,'2027-04-01').map(item=>item.id),['goal-date']);});
+
+test('creates and searches local Business resource references without storing private paths',()=>{
+ const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);
+ let next=workspace.createProject(business,{title:'Website refresh'},{id:'project-resource',...fixed});
+ next=workspace.createResource(next,{id:'11111111-1111-4111-8111-111111111111',title:'Brand guide',fileName:'brand-guide.pdf',extension:'.pdf',size:2048,modifiedAt:'2026-12-01T10:00:00.000Z',category:'Brand',description:'Approved brand reference',projectIds:['project-resource']},fixed);
+ const resource=next.resources[0];
+ assert.equal(resource.title,'Brand guide');
+ assert.deepEqual(resource.projectIds,['project-resource']);
+ assert.equal(Object.hasOwn(resource,'path'),false);
+ assert.equal(Object.hasOwn(resource,'absolutePath'),false);
+ assert.deepEqual(workspace.searchResources(next,'brand-guide').map(item=>item.id),[resource.id]);
+});
+test('updates resource labels and project links while protecting file identity',()=>{
+ const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);
+ let next=workspace.createProject(business,{title:'Launch'},{id:'p1',...fixed});
+ next=workspace.createResource(next,{id:'22222222-2222-4222-8222-222222222222',title:'Launch brief',fileName:'brief.docx',extension:'.docx',size:120,modifiedAt:'2026-12-01T10:00:00.000Z',projectIds:['p1']},fixed);
+ next=workspace.updateResource(next,'22222222-2222-4222-8222-222222222222',{title:'Approved launch brief',category:'Projects',description:'Final version',projectIds:[]},fixed);
+ assert.equal(next.resources[0].title,'Approved launch brief');
+ assert.equal(next.resources[0].category,'Projects');
+ assert.deepEqual(next.resources[0].projectIds,[]);
+ assert.throws(()=>workspace.updateResource(next,'22222222-2222-4222-8222-222222222222',{fileName:'other.docx'},fixed),/cannot be changed/i);
+});
+test('validates resource IDs, file types, sizes and related Business projects',()=>{
+ const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);
+ assert.throws(()=>workspace.createResource(business,{id:'not-an-id',title:'Bad',fileName:'bad.pdf',extension:'.pdf',size:1,modifiedAt:'2026-12-01T10:00:00.000Z'}),/reference is invalid/i);
+ assert.throws(()=>workspace.createResource(business,{id:'33333333-3333-4333-8333-333333333333',title:'Bad',fileName:'script.exe',extension:'.exe',size:1,modifiedAt:'2026-12-01T10:00:00.000Z'}),/not supported/i);
+ assert.throws(()=>workspace.createResource(business,{id:'44444444-4444-4444-8444-444444444444',title:'Bad',fileName:'large.pdf',extension:'.pdf',size:100*1024*1024+1,modifiedAt:'2026-12-01T10:00:00.000Z'}),/100 MB or smaller/i);
+ assert.throws(()=>workspace.createResource(business,{id:'55555555-5555-4555-8555-555555555555',title:'Bad',fileName:'orphan.pdf',extension:'.pdf',size:1,modifiedAt:'2026-12-01T10:00:00.000Z',projectIds:['missing']}),/Choose projects from this Business workspace/i);
+ const personal=workspace.createWorkspace({name:'Personal'},fixed);
+ assert.throws(()=>workspace.createResource(personal,{id:'66666666-6666-4666-8666-666666666666',title:'Bad',fileName:'private.pdf',extension:'.pdf',size:1,modifiedAt:'2026-12-01T10:00:00.000Z'}),/Business workspace/i);
+});
+test('deletes one Business resource reference without touching another workspace record',()=>{
+ const id='77777777-7777-4777-8777-777777777777';
+ const first=workspace.createWorkspace({name:'Studio A',type:'business'},fixed);
+ const second=workspace.createWorkspace({name:'Studio B',type:'business'},fixed);
+ const record={id,title:'Policy',fileName:'policy.pdf',extension:'.pdf',size:10,modifiedAt:'2026-12-01T10:00:00.000Z',category:'Operations',description:'Local reference',projectIds:[],createdAt:fixed.now.toISOString(),updatedAt:fixed.now.toISOString()};
+ const a={...first,resources:[record]},b={...second,resources:[record]};
+ const withoutA=workspace.deleteResource(a,id,fixed);
+ assert.equal(withoutA.resources.length,0);
+ assert.equal(b.resources.length,1);
+ assert.throws(()=>workspace.deleteResource(withoutA,id,fixed),/not found/i);
+});
+test('migrates Business resource metadata without retaining absolute file paths',()=>{
+ const business=workspace.createWorkspace({name:'Studio',type:'business'},fixed);
+ business.resources=[{id:'88888888-8888-4888-8888-888888888888',title:'Handbook',fileName:'handbook.pdf',extension:'.pdf',size:20,modifiedAt:'2026-12-01T10:00:00.000Z',category:'People',description:'Staff reference',path:'/private/customer/handbook.pdf',projectIds:[]}];
+ const migrated=workspace.migrateWorkspaces([business])[0];
+ assert.equal(migrated.resources.length,1);
+ assert.equal(Object.hasOwn(migrated.resources[0],'path'),false);
+ assert.equal(Object.hasOwn(migrated.resources[0],'absolutePath'),false);
+ assert.equal(migrated.pages.find(page=>page.title==='Resources').kind,'business-resources');
+});
+
+test('migrates existing Business workspaces by adding one Resources page without changing other pages',()=>{const business=workspace.createWorkspace({name:'Existing Studio',type:'business'},fixed);business.pages=business.pages.filter(page=>page.title!=='Resources');const before=structuredClone(business.pages);const migrated=workspace.migrateWorkspaces([business])[0];assert.equal(migrated.pages.length,before.length+1);assert.deepEqual(migrated.pages.filter(page=>page.title!=='Resources'),before);assert.equal(migrated.pages.filter(page=>page.kind==='business-resources').length,1);const repeated=workspace.migrateWorkspaces([migrated])[0];assert.equal(repeated.pages.filter(page=>page.kind==='business-resources').length,1);});

@@ -3,10 +3,13 @@
 'use strict';
 const BLOCK_TYPES=new Set(['paragraph','heading','bullet','callout','divider','checklist']);
 const WORKSPACE_TYPES=new Set(['personal','business']);
+const RESOURCE_EXTENSIONS=new Set(['.docx','.xlsx','.xlsm','.csv','.tsv','.pptx','.txt','.md','.pdf','.png','.jpg','.jpeg','.webp','.gif','.mp3','.wav','.m4a','.mp4','.mov']);
+const RESOURCE_ID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MAX_RESOURCE_BYTES=100*1024*1024;
 const makeId=p=>globalThis.crypto?.randomUUID?.()||`${p}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const stamp=v=>{const d=v instanceof Date?v:new Date(v||Date.now());if(Number.isNaN(d.getTime()))throw new Error('A valid date and time is required.');return d.toISOString();};
 const required=(v,label,max=120)=>{const s=String(v??'').trim();if(!s)throw new Error(`${label} is required.`);if(s.length>max)throw new Error(`${label} is too long.`);return s;};
-function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[],clients:Array.isArray(w.clients)?w.clients.map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]})):[],meetings:Array.isArray(w.meetings)?w.meetings.map(meeting=>({...meeting})):[],operations:Array.isArray(w.operations)?w.operations.map(operation=>({...operation})):[],goals:Array.isArray(w.goals)?w.goals.map(goal=>({...goal})):[]};}
+function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[],clients:Array.isArray(w.clients)?w.clients.map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]})):[],meetings:Array.isArray(w.meetings)?w.meetings.map(meeting=>({...meeting})):[],operations:Array.isArray(w.operations)?w.operations.map(operation=>({...operation})):[],goals:Array.isArray(w.goals)?w.goals.map(goal=>({...goal})):[],resources:Array.isArray(w.resources)?w.resources.map(resource=>({id:resource.id,title:resource.title,fileName:resource.fileName,extension:resource.extension,size:resource.size,modifiedAt:resource.modifiedAt,category:resource.category,description:resource.description,projectIds:Array.isArray(resource.projectIds)?[...resource.projectIds]:[],createdAt:resource.createdAt,updatedAt:resource.updatedAt})):[]};}
 function findPage(w,id){const p=w.pages.find(x=>x.id===id);if(!p)throw new Error('Page not found.');return p;}
 function findBlock(p,id){const b=p.blocks.find(x=>x.id===id);if(!b)throw new Error('Block not found.');return b;}
 function createWorkspace(input={},opts={}){
@@ -18,25 +21,35 @@ function createWorkspace(input={},opts={}){
   ['Projects','Projects','Capture project briefs, objectives, milestones, deliverables and next actions.'],
   ['Meetings and decisions','Meetings and decisions','Record agendas, meeting notes, decisions and follow-up actions.'],
   ['Operations and procedures','Operations and procedures','Organise business procedures, policies, onboarding notes and repeatable checklists.'],
-  ['Goals and planning','Goals and planning','Set out business objectives, initiatives, review notes and progress.']
+  ['Goals and planning','Goals and planning','Set out business objectives, initiatives, review notes and progress.'],
+  ['Resources','Resources','Keep local business files linked to the projects they support. Files stay on this device.']
  ]:[
   ['Getting started','Welcome to your workspace','Bring notes, checklists and project information together here.']
  ];
- const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:type==='business'&&title==='Meetings and decisions'?{kind:'business-meetings'}:type==='business'&&title==='Business overview'?{kind:'business-overview'}:type==='business'&&title==='Operations and procedures'?{kind:'business-operations'}:type==='business'&&title==='Goals and planning'?{kind:'business-goals'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
- return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],meetings:[],operations:[],goals:[],createdAt:now,updatedAt:now};
+ const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:type==='business'&&title==='Meetings and decisions'?{kind:'business-meetings'}:type==='business'&&title==='Business overview'?{kind:'business-overview'}:type==='business'&&title==='Operations and procedures'?{kind:'business-operations'}:type==='business'&&title==='Goals and planning'?{kind:'business-goals'}:type==='business'&&title==='Resources'?{kind:'business-resources'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
+ return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],meetings:[],operations:[],goals:[],resources:[],createdAt:now,updatedAt:now};
 }
 function migrateWorkspaces(items){
  if(!Array.isArray(items))return[];
  return items.filter(w=>w&&w.id&&Array.isArray(w.pages)&&w.pages.length).map(w=>{
   const type=WORKSPACE_TYPES.has(w.type)?w.type:'personal';
-  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:type==='business'&&page.title==='Meetings and decisions'&&!page.kind?{kind:'business-meetings'}:type==='business'&&page.title==='Business overview'&&!page.kind?{kind:'business-overview'}:type==='business'&&page.title==='Operations and procedures'&&!page.kind?{kind:'business-operations'}:type==='business'&&page.title==='Goals and planning'&&!page.kind?{kind:'business-goals'}:{})}));
+  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:type==='business'&&page.title==='Meetings and decisions'&&!page.kind?{kind:'business-meetings'}:type==='business'&&page.title==='Business overview'&&!page.kind?{kind:'business-overview'}:type==='business'&&page.title==='Operations and procedures'&&!page.kind?{kind:'business-operations'}:type==='business'&&page.title==='Goals and planning'&&!page.kind?{kind:'business-goals'}:type==='business'&&page.title==='Resources'&&!page.kind?{kind:'business-resources'}:{})}));
+  if(type==='business'&&!pages.some(page=>page.kind==='business-resources'||page.title==='Resources')){
+   const createdAt=stamp(w.updatedAt||Date.now());
+   pages.push({id:makeId('page'),title:'Resources',kind:'business-resources',blocks:[{id:makeId('block'),type:'heading',content:'Resources',items:[]},{id:makeId('block'),type:'paragraph',content:'Keep local business files linked to the projects they support. Files stay on this device.',items:[]}],createdAt,updatedAt:createdAt});
+  }
   const projects=Array.isArray(w.projects)?w.projects.filter(project=>project&&project.id&&typeof project.title==='string').map(project=>({...project})):[];
   const projectIds=new Set(projects.map(project=>project.id));
   const clients=Array.isArray(w.clients)?w.clients.filter(client=>client&&client.id&&typeof client.name==='string').map(client=>({...client,projectIds:Array.isArray(client.projectIds)?client.projectIds.filter(id=>projectIds.has(id)):[]})):[];
   const meetings=Array.isArray(w.meetings)?w.meetings.filter(meeting=>meeting&&meeting.id&&typeof meeting.title==='string').map(meeting=>({...meeting})):[];
   const operations=Array.isArray(w.operations)?w.operations.filter(operation=>operation&&operation.id&&typeof operation.title==='string').map(operation=>({...operation})):[];
   const goals=Array.isArray(w.goals)?w.goals.filter(goal=>goal&&goal.id&&typeof goal.title==='string').map(goal=>({...goal})):[];
-  return{...w,type,pages,projects,clients,meetings,operations,goals};
+  const resources=Array.isArray(w.resources)?w.resources.filter(resource=>resource&&typeof resource.id==='string'&&RESOURCE_ID_PATTERN.test(resource.id)&&typeof resource.title==='string'&&String(resource.title).trim()&&typeof resource.fileName==='string'&&!/[\\/\\u0000-\\u001f]/.test(resource.fileName)&&!resource.fileName.includes('/')&&!resource.fileName.includes(String.fromCharCode(92))&&typeof resource.extension==='string'&&RESOURCE_EXTENSIONS.has(resource.extension)&&resource.fileName.toLowerCase().endsWith(resource.extension)&&Number.isSafeInteger(resource.size)&&resource.size>=0&&resource.size<=MAX_RESOURCE_BYTES).map(resource=>({
+   id:resource.id,title:String(resource.title).trim().slice(0,180),fileName:String(resource.fileName).slice(0,255),extension:resource.extension,size:resource.size,
+   modifiedAt:typeof resource.modifiedAt==='string'?resource.modifiedAt:'',category:String(resource.category??'').trim().slice(0,100),description:String(resource.description??'').trim().slice(0,2000),
+   projectIds:Array.isArray(resource.projectIds)?resource.projectIds.filter(id=>projectIds.has(id)):[],createdAt:typeof resource.createdAt==='string'?resource.createdAt:'',updatedAt:typeof resource.updatedAt==='string'?resource.updatedAt:''
+  })):[];
+  return{...w,type,pages,projects,clients,meetings,operations,goals,resources};
  });
 }
 function renameWorkspace(w,name,opts={}){const n=clone(w);n.name=required(name,'Workspace name');n.updatedAt=stamp(opts.now);return n;}
@@ -283,5 +296,55 @@ function searchGoals(w,query=''){
  const q=String(query??'').trim().toLowerCase();
  return(Array.isArray(w.goals)?w.goals:[]).filter(goal=>!q||[goal.title,goal.description,goal.category,goal.status,goal.successMeasure,goal.targetDate].some(value=>String(value??'').toLowerCase().includes(q))).map(goal=>({...goal}));
 }
-const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,createOperation,updateOperation,deleteOperation,searchOperations,createGoal,updateGoal,deleteGoal,searchGoals,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+function normalizeResourceId(value){
+ const id=String(value??'').trim();
+ if(!RESOURCE_ID_PATTERN.test(id))throw new Error('The selected file reference is invalid.');
+ return id;
+}
+function normalizeResourceFileName(value,extension){
+ const fileName=required(value,'File name',255);
+ if(fileName.includes('/')||fileName.includes(String.fromCharCode(92))||Array.from(fileName).some(character=>character.charCodeAt(0)<32)||fileName==='.'||fileName==='..')throw new Error('The selected file name is invalid.');
+ if(!RESOURCE_EXTENSIONS.has(extension)||!fileName.toLowerCase().endsWith(extension))throw new Error('The selected file type is not supported.');
+ return fileName;
+}
+function createResource(w,input={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),id=normalizeResourceId(input.id);
+ if(n.resources.some(resource=>resource.id===id))throw new Error('This file is already linked to the current Business workspace.');
+ const extension=String(input.extension??'').trim().toLowerCase();
+ const fileName=normalizeResourceFileName(input.fileName,extension);
+ const size=Number(input.size);
+ if(!Number.isSafeInteger(size)||size<0||size>MAX_RESOURCE_BYTES)throw new Error('Workspace resources must be 100 MB or smaller.');
+ const now=stamp(opts.now),modifiedAt=stamp(input.modifiedAt);
+ const resource={
+  id,title:required(input.title,'Resource title',180),fileName,extension,size,modifiedAt,
+  category:String(input.category??'').trim().slice(0,100),description:String(input.description??'').trim().slice(0,2000),
+  projectIds:ensureClientProjectLinks(n,input.projectIds),createdAt:now,updatedAt:now
+ };
+ n.resources.push(resource);n.updatedAt=now;return n;
+}
+function updateResource(w,resourceId,patch={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),id=normalizeResourceId(resourceId),resource=n.resources.find(item=>item.id===id);
+ if(!resource)throw new Error('Workspace resource reference not found.');
+ const allowed=new Set(['title','category','description','projectIds']);
+ for(const key of Object.keys(patch))if(!allowed.has(key))throw new Error('This resource field cannot be changed.');
+ if(Object.hasOwn(patch,'title'))resource.title=required(patch.title,'Resource title',180);
+ if(Object.hasOwn(patch,'category'))resource.category=String(patch.category??'').trim().slice(0,100);
+ if(Object.hasOwn(patch,'description'))resource.description=String(patch.description??'').trim().slice(0,2000);
+ if(Object.hasOwn(patch,'projectIds'))resource.projectIds=ensureClientProjectLinks(n,patch.projectIds);
+ resource.updatedAt=stamp(opts.now);n.updatedAt=resource.updatedAt;return n;
+}
+function deleteResource(w,resourceId,opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),id=normalizeResourceId(resourceId);
+ if(!n.resources.some(resource=>resource.id===id))throw new Error('Workspace resource reference not found.');
+ n.resources=n.resources.filter(resource=>resource.id!==id);n.updatedAt=stamp(opts.now);return n;
+}
+function searchResources(w,query=''){
+ ensureBusinessWorkspace(w);
+ const q=String(query??'').trim().toLowerCase();
+ return(Array.isArray(w.resources)?w.resources:[]).filter(resource=>!q||[resource.title,resource.fileName,resource.extension,resource.category,resource.description].some(value=>String(value??'').toLowerCase().includes(q))).map(resource=>({...resource,projectIds:Array.isArray(resource.projectIds)?[...resource.projectIds]:[]}));
+}
+const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,createOperation,updateOperation,deleteOperation,searchOperations,createGoal,updateGoal,deleteGoal,searchGoals,createResource,updateResource,deleteResource,searchResources,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

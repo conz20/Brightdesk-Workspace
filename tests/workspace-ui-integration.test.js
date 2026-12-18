@@ -72,3 +72,8 @@ test('creating or deleting a workspace clears stale Business project search and 
  assert.ok(deleteHandler.includes("$('business-project-status-filter').value=''"));
  assert.ok(deleteHandler.includes("$('business-project-priority-filter').value=''"));
 });
+
+test('Business Resources page has working local Workspace service CRUD methods',()=>{
+ const service=require('../src/workspace-service');
+ for(const method of ['createResource','updateResource','deleteResource','searchResources'])assert.equal(typeof service[method],'function',method);assert.equal(service.createWorkspace({name:'Local Business',type:'business'}).pages.find(page=>page.title==='Resources').kind,'business-resources');
+});
