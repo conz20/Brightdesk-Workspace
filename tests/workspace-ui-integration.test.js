@@ -37,3 +37,15 @@ test('Business Overview surfaces overdue projects, due reviews and at-risk goals
 test('Business search includes important project, review and goal dates',()=>{const service=require('../src/workspace-service');const business=service.createWorkspace({name:'Business',type:'business'});const project=service.createProject(business,{title:'Deadline lookup',dueDate:'2027-01-12'});assert.equal(service.searchProjects(project,'2027-01-12').length,1);});
 
 test('Business Resources UI uses opaque references and never handles absolute file paths',()=>{for(const id of ['business-resources-panel','business-resource-create-form','business-resource-select-file','business-resource-picked-file','business-resource-clear-file','business-resource-title-input','business-resource-category-input','business-resource-description-input','business-resource-projects-input','business-resource-search','business-resource-list','business-resource-status'])assert.ok(html.includes('id="'+id+'"'),id);assert.ok(editor.includes("api().createResource("));assert.ok(editor.includes("api().updateResource("));assert.ok(editor.includes("api().deleteResource("));assert.ok(editor.includes("p.kind==='business-resources'"));assert.ok(editor.includes("window.brightdesk.openWorkspaceResource(resource.id)"));assert.ok(editor.includes("window.brightdesk.chooseWorkspaceResource()"));assert.doesNotMatch(editor,/absolutePath|workspace-resource-registry\\.json/);assert.ok(css.includes('.business-resources-panel[hidden]'));});
+
+test('adding a Workspace page does not run resource cleanup reserved for workspace deletion',()=>{
+ const addStart=editor.indexOf("$('workspace-add-page').addEventListener");
+ const addEnd=editor.indexOf("$('workspace-rename-page')",addStart);
+ const deleteStart=editor.indexOf("$('workspace-delete').addEventListener");
+ const deleteEnd=editor.indexOf("function setupPageFontSelector",deleteStart);
+ assert.ok(addStart>=0&&addEnd>addStart);
+ assert.ok(deleteStart>=0&&deleteEnd>deleteStart);
+ assert.doesNotMatch(editor.slice(addStart,addEnd),/removedResourceIds|removeWorkspaceResource/);
+ assert.match(editor.slice(deleteStart,deleteEnd),/const removedResourceIds=/);
+ assert.match(editor.slice(deleteStart,deleteEnd),/removeWorkspaceResource/);
+});
