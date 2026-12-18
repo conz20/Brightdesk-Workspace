@@ -524,7 +524,34 @@ function setupPageFontSelector(){
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('workspace-block-type').addEventListener('change',()=>$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value));
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
+function setupWorkspaceBackup(){
+ const message=$('workspace-backup-status');
+ const setMessage=value=>{message.textContent=value;};
+ $('workspace-backup-save').addEventListener('click',async()=>{
+  try{
+   const backup=api().createBackup(workspaces);
+   const result=await window.brightdesk.saveWorkspaceBackup(JSON.stringify(backup));
+   if(result?.canceled){setMessage('Backup cancelled. No data was changed.');return;}
+   setMessage('Saved '+backup.workspaces.length+' workspace(s) to '+result.fileName+'. Original files are not copied into the backup.');
+  }catch(error){setMessage('Backup could not be saved: '+error.message);}
+ });
+ $('workspace-backup-restore').addEventListener('click',async()=>{
+  try{
+   const content=await window.brightdesk.openWorkspaceBackup();
+   if(!content)return;
+   const backup=api().parseBackup(content);
+   const count=backup.workspaces.length;
+   if(!confirm('Add '+count+' workspace(s) from this backup? Your existing Personal and Business workspaces will be kept. Original files are not copied; reselect them if you restore on another computer.')){setMessage('Restore cancelled. Your current workspaces were not changed.');return;}
+   const restored=api().mergeBackupWorkspaces(workspaces,backup.workspaces);
+   const added=restored.length-workspaces.length;
+   workspaces=restored;
+   save();render();
+   setMessage('Restored '+added+' workspace(s). Existing workspaces were kept. Original files were not copied; reselect them if needed.');
+  }catch(error){setMessage('Backup could not be restored: '+error.message);}
+ });
+}
 window.BrightdeskWorkspaceUI={render};
 setupPageFontSelector();
+setupWorkspaceBackup();
 load();
 })();
