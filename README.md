@@ -69,12 +69,15 @@ These are configured build targets, not confirmation that a package has passed i
 - Record and search local Business meetings and decisions, including agendas, attendees, outcomes and follow-up actions.
 - Maintain local procedures, policies, onboarding and reference records with owners, statuses and review dates.
 - Create and track local Business goals with progress, target dates, status and measurable success criteria.
+- Add local Business file references, categorise them, link them to projects and open the original file with its normal desktop application. Removing a reference never deletes the source file.
 - Create, rename and delete pages within a workspace.
 - Add, edit, delete and reorder paragraph, heading, bullet, callout, divider and checklist blocks.
 - Add, edit, complete and remove checklist items.
 - Search page titles and block content.
 - Keep workspaces and pages saved on this device.
 - Choose a font family for each page from the approved bundled families or locally installed Aptos family. The choice is saved with that page and applied to its title and content blocks.
+
+Business Resources accepts approved document, spreadsheet, presentation, text, PDF, image, audio and video references up to 100 MB each. File paths stay in a private local registry; Workspace does not convert PDF files.
 
 Aptos is local-system only. Aptos font files are not bundled or installed by Brightdesk; selections work only when the corresponding licensed family is already installed on the device.
 

@@ -83,6 +83,7 @@ Workspace may present summaries and local references to other products. It must 
 - Do not add accounts, sign-in, profiles, invitations, online permissions or customer portals.
 - Do not add cloud sync, real-time coauthoring, remote collaboration, external CRM/office integrations or hosted storage.
 - Do not upload client, contact, staff, project, meeting or other customer data.
+- Do not expose absolute file paths in Workspace records or portable exports. File references use opaque local IDs; the private path registry remains in the device's application data.
 - Do not add telemetry, analytics, advertising, behavioural tracking or crash-report uploads.
 - Do not add paid tiers, subscriptions, trials, upgrade prompts, in-app purchases, billing or feature locks. All Personal and Business functions are free forever.
 - Do not add a PDF conversion feature or dependency.
