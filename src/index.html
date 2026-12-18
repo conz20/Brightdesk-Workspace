@@ -76,6 +76,7 @@
    <button id="workspace-context-personal" class="workspace-context-button active" type="button" aria-pressed="true">Personal</button>
    <button id="workspace-context-business" class="workspace-context-button" type="button" aria-pressed="false">Business</button>
   </div>
+  <button id="workspace-home-button" class="workspace-home-button active" type="button" aria-current="page"><span aria-hidden="true">⌂</span> Home</button>
   <div class="workspace-brand-row"><b id="workspace-list-heading">PERSONAL WORKSPACES</b><button id="workspace-add" type="button" title="Create workspace" aria-label="Create workspace">＋</button></div>
   <div id="workspace-list" class="workspace-list"></div>
   <p id="workspace-list-empty" class="workspace-list-empty" hidden></p>
@@ -103,7 +104,7 @@
   <div id="workspace-content" class="workspace-content">
    <header class="workspace-main-heading">
     <div><div id="workspace-context-eyebrow" class="eyebrow">PERSONAL WORKSPACE</div><h2 id="workspace-page-title">Getting started</h2><p id="workspace-name-label">Your workspace</p></div>
-    <div class="workspace-heading-actions">
+    <div id="workspace-heading-actions" class="workspace-heading-actions">
      <label class="workspace-font-setting"><span>Font family</span><select id="workspace-page-font" aria-label="Page font family"><option value="">Theme default (Inter)</option></select></label>
      <button id="workspace-rename-page" class="secondary" type="button">Rename page</button>
      <button id="workspace-delete-page" class="secondary" type="button">Delete page</button>
@@ -111,6 +112,24 @@
      <button id="workspace-delete" class="secondary" type="button">Delete workspace</button>
     </div>
    </header>
+   <section id="workspace-home-panel" class="workspace-home-panel" aria-label="Workspace home" hidden>
+    <header class="workspace-home-welcome">
+     <div><div class="eyebrow" id="workspace-home-eyebrow">YOUR WORK</div><h3 id="workspace-home-title">Welcome to your workspace</h3><p id="workspace-home-description">Pick up where you left off or open a workspace.</p></div>
+     <div class="workspace-home-mark" aria-hidden="true">✳</div>
+    </header>
+    <div class="workspace-home-quick-actions">
+     <button id="workspace-home-new-page" class="secondary" type="button">New page</button>
+     <button id="workspace-home-new-workspace" class="primary" type="button">New workspace</button>
+     <button id="workspace-home-open-overview" class="secondary" type="button" hidden>Business overview</button>
+     <button id="workspace-home-open-projects" class="secondary" type="button" hidden>Open projects</button>
+    </div>
+    <div id="workspace-home-metrics" class="workspace-home-metrics" aria-label="Workspace summary"></div>
+    <div class="workspace-home-columns">
+     <section class="workspace-home-section"><div class="workspace-home-section-heading"><h4>Recent pages</h4><span>On this device</span></div><div id="workspace-home-recent-pages" class="workspace-home-recent-pages" role="list"></div><p id="workspace-home-recent-empty" class="workspace-home-empty" hidden>No pages to show yet. Create a page to get started.</p></section>
+     <section class="workspace-home-section"><div class="workspace-home-section-heading"><h4>Your workspaces</h4><span id="workspace-home-workspace-count">0 workspaces</span></div><div id="workspace-home-workspaces" class="workspace-home-workspaces" role="list"></div></section>
+    </div>
+    <p class="workspace-home-local-note">Your workspace information is saved on this device. Personal and Business content stays separate.</p>
+   </section>
    <div id="workspace-page-search-results" class="workspace-search-results" hidden></div>
    <section id="business-projects-panel" class="business-projects-panel" aria-label="Business project register" hidden>
     <header class="business-projects-heading"><div><div class="eyebrow">BUSINESS WORKSPACE</div><h3>Projects</h3><p>Keep project briefs, progress and important dates together.</p></div><span id="business-project-count" class="business-project-count">0 projects</span></header>
