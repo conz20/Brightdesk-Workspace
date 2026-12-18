@@ -6,7 +6,7 @@ const WORKSPACE_TYPES=new Set(['personal','business']);
 const makeId=p=>globalThis.crypto?.randomUUID?.()||`${p}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const stamp=v=>{const d=v instanceof Date?v:new Date(v||Date.now());if(Number.isNaN(d.getTime()))throw new Error('A valid date and time is required.');return d.toISOString();};
 const required=(v,label,max=120)=>{const s=String(v??'').trim();if(!s)throw new Error(`${label} is required.`);if(s.length>max)throw new Error(`${label} is too long.`);return s;};
-function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[],clients:Array.isArray(w.clients)?w.clients.map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]})):[]};}
+function clone(w){if(!w||!w.id||!Array.isArray(w.pages))throw new Error('A valid workspace is required.');return{...w,pages:w.pages.map(p=>({...p,blocks:(Array.isArray(p.blocks)?p.blocks:[]).map(b=>({...b,items:b.items?.map(i=>({...i}))||[]}))})),projects:Array.isArray(w.projects)?w.projects.map(project=>({...project})):[],clients:Array.isArray(w.clients)?w.clients.map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]})):[],meetings:Array.isArray(w.meetings)?w.meetings.map(meeting=>({...meeting})):[]};}
 function findPage(w,id){const p=w.pages.find(x=>x.id===id);if(!p)throw new Error('Page not found.');return p;}
 function findBlock(p,id){const b=p.blocks.find(x=>x.id===id);if(!b)throw new Error('Block not found.');return b;}
 function createWorkspace(input={},opts={}){
@@ -22,18 +22,19 @@ function createWorkspace(input={},opts={}){
  ]:[
   ['Getting started','Welcome to your workspace','Bring notes, checklists and project information together here.']
  ];
- const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
- return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],createdAt:now,updatedAt:now};
+ const pages=templates.map(([title,heading,body],index)=>({id:index===0?(opts.pageId||makeId('page')):makeId('page'),title,...(type==='business'&&title==='Projects'?{kind:'business-projects'}:type==='business'&&title==='Clients and contacts'?{kind:'business-clients'}:type==='business'&&title==='Meetings and decisions'?{kind:'business-meetings'}:{}),blocks:[{id:makeId('block'),type:'heading',content:heading,items:[]},{id:makeId('block'),type:'paragraph',content:body,items:[]}],createdAt:now,updatedAt:now}));
+ return{id:opts.id||makeId('workspace'),name,type,description:String(input.description??''),pages,projects:[],clients:[],meetings:[],createdAt:now,updatedAt:now};
 }
 function migrateWorkspaces(items){
  if(!Array.isArray(items))return[];
  return items.filter(w=>w&&w.id&&Array.isArray(w.pages)&&w.pages.length).map(w=>{
   const type=WORKSPACE_TYPES.has(w.type)?w.type:'personal';
-  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:{})}));
+  const pages=w.pages.map(page=>({...page,...(type==='business'&&page.title==='Projects'&&!page.kind?{kind:'business-projects'}:type==='business'&&page.title==='Clients and contacts'&&!page.kind?{kind:'business-clients'}:type==='business'&&page.title==='Meetings and decisions'&&!page.kind?{kind:'business-meetings'}:{})}));
   const projects=Array.isArray(w.projects)?w.projects.filter(project=>project&&project.id&&typeof project.title==='string').map(project=>({...project})):[];
   const projectIds=new Set(projects.map(project=>project.id));
   const clients=Array.isArray(w.clients)?w.clients.filter(client=>client&&client.id&&typeof client.name==='string').map(client=>({...client,projectIds:Array.isArray(client.projectIds)?client.projectIds.filter(id=>projectIds.has(id)):[]})):[];
-  return{...w,type,pages,projects,clients};
+  const meetings=Array.isArray(w.meetings)?w.meetings.filter(meeting=>meeting&&meeting.id&&typeof meeting.title==='string').map(meeting=>({...meeting})):[];
+  return{...w,type,pages,projects,clients,meetings};
  });
 }
 function renameWorkspace(w,name,opts={}){const n=clone(w);n.name=required(name,'Workspace name');n.updatedAt=stamp(opts.now);return n;}
@@ -153,5 +154,47 @@ function searchClients(w,query=''){
  const q=String(query??'').trim().toLowerCase();
  return(Array.isArray(w.clients)?w.clients:[]).filter(client=>!q||[client.name,client.contactName,client.email,client.phone,client.notes].some(value=>String(value??'').toLowerCase().includes(q))).map(client=>({...client,projectIds:Array.isArray(client.projectIds)?[...client.projectIds]:[]}));
 }
-const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const MEETING_KINDS=new Set(['meeting','decision']);
+function normalizeMeetingDate(value){
+ if(value===undefined||value===null||value==='')return'';
+ const date=String(value).trim(),parts=date.split('-');
+ if(parts.length!==3||parts[0].length!==4||parts[1].length!==2||parts[2].length!==2)throw new Error('Date must use YYYY-MM-DD.');
+ const parsed=new Date(date+'T00:00:00.000Z');
+ if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)throw new Error('Date must be a valid calendar date.');
+ return date;
+}
+function createMeeting(w,input={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),kind=input.kind??'meeting',title=required(input.title,'Meeting or decision title',160);
+ if(!MEETING_KINDS.has(kind))throw new Error('Choose Meeting or Decision.');
+ const now=stamp(opts.now);
+ const record={id:opts.id||makeId('meeting'),kind,title,date:normalizeMeetingDate(input.date),attendees:String(input.attendees??'').trim().slice(0,2000),agenda:String(input.agenda??'').trim().slice(0,4000),notes:String(input.notes??'').trim().slice(0,8000),decision:String(input.decision??'').trim().slice(0,4000),actions:String(input.actions??'').trim().slice(0,4000),createdAt:now,updatedAt:now};
+ n.meetings.push(record);n.updatedAt=now;return n;
+}
+function updateMeeting(w,meetingId,patch={},opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w),record=n.meetings.find(item=>item.id===meetingId);
+ if(!record)throw new Error('Meeting or decision record not found.');
+ if(Object.hasOwn(patch,'kind')){if(!MEETING_KINDS.has(patch.kind))throw new Error('Choose Meeting or Decision.');record.kind=patch.kind;}
+ if(Object.hasOwn(patch,'title'))record.title=required(patch.title,'Meeting or decision title',160);
+ if(Object.hasOwn(patch,'date'))record.date=normalizeMeetingDate(patch.date);
+ if(Object.hasOwn(patch,'attendees'))record.attendees=String(patch.attendees??'').trim().slice(0,2000);
+ if(Object.hasOwn(patch,'agenda'))record.agenda=String(patch.agenda??'').trim().slice(0,4000);
+ if(Object.hasOwn(patch,'notes'))record.notes=String(patch.notes??'').trim().slice(0,8000);
+ if(Object.hasOwn(patch,'decision'))record.decision=String(patch.decision??'').trim().slice(0,4000);
+ if(Object.hasOwn(patch,'actions'))record.actions=String(patch.actions??'').trim().slice(0,4000);
+ record.updatedAt=stamp(opts.now);n.updatedAt=record.updatedAt;return n;
+}
+function deleteMeeting(w,meetingId,opts={}){
+ ensureBusinessWorkspace(w);
+ const n=clone(w);
+ if(!n.meetings.some(record=>record.id===meetingId))throw new Error('Meeting or decision record not found.');
+ n.meetings=n.meetings.filter(record=>record.id!==meetingId);n.updatedAt=stamp(opts.now);return n;
+}
+function searchMeetings(w,query=''){
+ ensureBusinessWorkspace(w);
+ const q=String(query??'').trim().toLowerCase();
+ return(Array.isArray(w.meetings)?w.meetings:[]).filter(record=>!q||[record.title,record.kind,record.date,record.attendees,record.agenda,record.notes,record.decision,record.actions].some(value=>String(value??'').toLowerCase().includes(q))).map(record=>({...record}));
+}
+const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,renameWorkspace,addPage,renamePage,deletePage,addBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

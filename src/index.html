@@ -151,6 +151,28 @@
     <div id="business-client-list" class="business-client-list" role="list"></div>
     <p id="business-client-status" class="business-client-status" role="status" aria-live="polite">Client details are saved on this device.</p>
    </section>
+   <section id="business-meetings-panel" class="business-meetings-panel" aria-label="Business meetings and decisions" hidden>
+    <header class="business-meetings-heading"><div><div class="eyebrow">BUSINESS WORKSPACE</div><h3>Meetings and decisions</h3><p>Keep agendas, discussion notes, decisions and follow-up actions together.</p></div><span id="business-meeting-count" class="business-meeting-count">0 records</span></header>
+    <label class="business-meeting-search-label" for="business-meeting-search">Find a meeting or decision</label>
+    <input id="business-meeting-search" class="business-meeting-search" type="search" placeholder="Search titles, people, notes and decisions">
+    <form id="business-meeting-create-form" class="business-meeting-create-form">
+     <h4>New meeting or decision</h4>
+     <div class="business-meeting-form-grid">
+      <label class="business-meeting-form-field"><span>Record type</span><select id="business-meeting-kind-input"><option value="meeting">Meeting</option><option value="decision">Decision</option></select></label>
+      <label class="business-meeting-form-field"><span>Title</span><input id="business-meeting-title-input" type="text" maxlength="160" placeholder="e.g. Monthly business review" required></label>
+      <label class="business-meeting-form-field"><span>Date</span><input id="business-meeting-date-input" type="date"></label>
+      <label class="business-meeting-form-field"><span>Attendees or stakeholders</span><input id="business-meeting-attendees-input" type="text" maxlength="2000" placeholder="Names or roles"></label>
+     </div>
+     <label class="business-meeting-form-field"><span>Agenda</span><textarea id="business-meeting-agenda-input" rows="2" maxlength="4000" placeholder="Topics to cover"></textarea></label>
+     <label class="business-meeting-form-field"><span>Meeting notes or context</span><textarea id="business-meeting-notes-input" rows="3" maxlength="8000" placeholder="Record the discussion"></textarea></label>
+     <label class="business-meeting-form-field"><span>Decision or outcome</span><textarea id="business-meeting-decision-input" rows="2" maxlength="4000" placeholder="What was agreed?"></textarea></label>
+     <label class="business-meeting-form-field"><span>Follow-up actions</span><textarea id="business-meeting-actions-input" rows="2" maxlength="4000" placeholder="What happens next?"></textarea></label>
+     <button class="primary" type="submit">Save record</button>
+    </form>
+    <div id="business-meeting-empty" class="business-meeting-empty" hidden></div>
+    <div id="business-meeting-list" class="business-meeting-list" role="list"></div>
+    <p id="business-meeting-status" class="business-meeting-status" role="status" aria-live="polite">Meeting records are saved on this device.</p>
+   </section>
    <div id="workspace-block-list" class="workspace-block-list"></div>
    <form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="callout">Callout</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form>
    <p id="workspace-status" class="workspace-status" role="status" aria-live="polite">Your workspace saves on this device.</p>
