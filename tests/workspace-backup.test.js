@@ -45,6 +45,7 @@ test('round-trips all Business records and preserves relationships and file-refe
  assert.equal(restored.operations[0].title,'Client onboarding');
  assert.equal(restored.goals[0].successMeasure,'90% on-time delivery');
  assert.equal(restored.resources[0].fileName,'project-brief.docx');
+ assert.equal(restored.pages[0].template,'project-brief');
  assert.deepEqual(restored.resources[0].projectIds,['project-1']);
  assert.equal(Object.hasOwn(restored.resources[0],'absolutePath'),false);
 });
@@ -87,4 +88,10 @@ test('adds restored workspaces without overwriting current work and remaps colli
 test('rejects oversized backup files before parsing',()=>{
  const tooLarge=' '.repeat(backup.MAX_WORKSPACE_BACKUP_BYTES+1);
  assert.throws(()=>backup.parseBackup(tooLarge),/too large/i);
+});
+
+test('rejects an unsupported page template in a backup rather than silently discarding it',()=>{
+ const base=backup.createBackup([businessWorkspace()],fixed);
+ base.workspaces[0].pages[0].template='remote-template';
+ assert.throws(()=>backup.parseBackup(base),/unsupported page template/i);
 });
