@@ -6,6 +6,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const main=fs.readFileSync(path.join(root,'src','main.js'),'utf8');
 const preload=fs.readFileSync(path.join(root,'src','preload.js'),'utf8');
+
 function handler(name){
  const marker="ipcMain.handle('"+name+"'";
  const start=main.indexOf(marker);
@@ -14,30 +15,35 @@ function handler(name){
  assert.notEqual(end,-1,'unterminated IPC handler '+name);
  return main.slice(start,end+4);
 }
-test('workspace backup IPC handlers validate the main-window sender',()=>{
+
+test('Workspace backup IPC handlers validate the main-window sender',()=>{
  for(const name of ['workspace-backup:save','workspace-backup:open'])assert.match(handler(name),/if\s*\(!senderIsMain\(event\)\)/);
 });
-test('renderer can save and select a backup without receiving any absolute file path',()=>{
- assert.match(preload,/saveWorkspaceBackup:\s*\(content\)\s*=>\s*ipcRenderer\.invoke\('workspace-backup:save',\s*content\)/);
- assert.match(preload,/openWorkspaceBackup:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('workspace-backup:open'\)/);
- assert.match(handler('workspace-backup:save'),/workspaceBackup\.parseBackup\(content\)/);
- assert.match(handler('workspace-backup:open'),/workspaceBackup\.parseBackup\(content\)/);
- assert.doesNotMatch(handler('workspace-backup:open'),/return\s+filePath/);
- assert.doesNotMatch(preload,/workspace-backup-registry|absolutePath/);
-});
-test('backup save uses a native .bdworkspace save dialog and bounded local write',()=>{
+
+test('backup save uses a versioned sanitized payload and a native save dialog',()=>{
  const save=handler('workspace-backup:save');
+ assert.match(main,/require\('\.\/workspace-backup'\)/);
+ assert.match(save,/workspaceBackup\.createWorkspaceBackup\(payload\?\.workspaces\)/);
  assert.match(save,/dialog\.showSaveDialog/);
- assert.match(save,/bdworkspace/);
- assert.match(save,/MAX_WORKSPACE_BACKUP_BYTES/);
- assert.match(save,/fs\.writeFile\(temporaryPath/);
- assert.match(save,/flag:\s*'wx'/);
+ assert.ok(save.includes('fs.writeFile(temporaryPath'));
+ assert.ok(save.includes("flag: 'wx'"));
+ assert.ok(save.includes('fs.rename(temporaryPath, filePath)'));
+ assert.ok(save.includes('fs.rm(temporaryPath, { force: true })'));
+ assert.match(save,/mode:\s*0o600/);
  assert.match(save,/fs\.rename\(temporaryPath,\s*filePath\)/);
- assert.match(save,/fs\.rm\(temporaryPath,\s*\{\s*force:\s*true\s*\}\)/);
+ assert.match(save,/\.bdworkspace/);
 });
-test('backup open accepts only the Brightdesk backup format with a size limit',()=>{
+
+test('backup restore validates file size and parses the backup before returning it',()=>{
  const open=handler('workspace-backup:open');
  assert.match(open,/dialog\.showOpenDialog/);
- assert.match(open,/stat\.size\s*>\s*MAX_WORKSPACE_BACKUP_BYTES/);
- assert.match(open,/fs\.readFile/);
+ assert.match(open,/workspaceBackup\.MAX_BACKUP_BYTES/);
+ assert.match(open,/workspaceBackup\.parseWorkspaceBackup\(contents\)/);
+ assert.doesNotMatch(open,/return\s+filePath/);
+});
+
+test('preload exposes backup operations without exposing local file paths',()=>{
+ assert.match(preload,/saveWorkspaceBackup:\s*\(workspaces\)\s*=>\s*ipcRenderer\.invoke\('workspace-backup:save'/);
+ assert.match(preload,/openWorkspaceBackup:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('workspace-backup:open'/);
+ assert.doesNotMatch(preload,/workspace-resource-registry|absolutePath/);
 });

@@ -1,6 +1,9 @@
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService,backupApi=()=>window.BrightdeskWorkspaceBackup;
+const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
+const workspacePageDialog=$('workspace-page-dialog'),workspacePageTitleInput=$('workspace-page-title-input'),templateSelect=$('workspace-page-template');
+const workspacePageTemplateTitles={blank:'New page','project-brief':'Project brief','meeting-notes':'Meeting notes','decision-record':'Decision record',procedure:'Procedure','personal-plan':'Personal plan'};
+let lastSuggestedPageTitle='New page';
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
 let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',projectStatusFilter='',projectPriorityFilter='',clientSearch='',meetingSearch='',operationSearch='',goalSearch='',resourceSearch='',selectedWorkspaceResource=null,currentContext='personal',homeView=true;
@@ -504,12 +507,76 @@ $('workspace-home-open-meetings').addEventListener('click',()=>openBusinessPage(
 $('workspace-home-open-operations').addEventListener('click',()=>openBusinessPage('business-operations'));
 $('workspace-home-open-goals').addEventListener('click',()=>openBusinessPage('business-goals'));
 $('workspace-home-open-resources').addEventListener('click',()=>openBusinessPage('business-resources'));
+$('workspace-home-backup-button').addEventListener('click',()=>{void saveWorkspaceBackup();});
+$('workspace-home-restore-button').addEventListener('click',()=>{void restoreWorkspaceBackup();});
 $('workspace-empty-create').addEventListener('click',()=>openWorkspaceCreate(currentContext));
-$('workspace-add-page').addEventListener('click',()=>{const w=current(),title=prompt('Page title','New page');if(title===null)return;try{const next=api().addPage(w,{title});workspaces[workspaces.findIndex(x=>x.id===w.id)]=next;pageId=next.pages[next.pages.length-1].id;homeView=false;save();render();}catch(e){status(e.message);}});
+$('workspace-add-page').addEventListener('click',()=>{
+ const w=current();if(!w)return;
+ if(typeof workspacePageDialog.showModal!=='function'){status('This desktop runtime does not support the page dialog.');return;}
+ lastSuggestedPageTitle='New page';workspacePageTitleInput.value=lastSuggestedPageTitle;templateSelect.value='blank';
+ workspacePageDialog.showModal();workspacePageTitleInput.focus();
+});
+templateSelect.addEventListener('change',()=>{
+ const suggested=workspacePageTemplateTitles[templateSelect.value]||'New page';
+ if(!workspacePageTitleInput.value.trim()||workspacePageTitleInput.value===lastSuggestedPageTitle)workspacePageTitleInput.value=suggested;
+ lastSuggestedPageTitle=suggested;
+});
+$('workspace-page-cancel').addEventListener('click',()=>workspacePageDialog.close());
+$('workspace-page-form').addEventListener('submit',event=>{
+ event.preventDefault();const w=current();if(!w)return;
+ try{
+  const previousWorkspaces=workspaces.slice(),previousPageId=pageId,previousHomeView=homeView;
+  const next=api().addPage(w,{title:workspacePageTitleInput.value,template: templateSelect.value});
+  const workspaceIndex=workspaces.findIndex(item=>item.id===w.id);
+  if(workspaceIndex<0)throw new Error('The selected workspace is no longer available.');
+  workspaces[workspaceIndex]=next;pageId=next.pages[next.pages.length-1].id;homeView=false;
+  if(!save()){
+   workspaces=previousWorkspaces;pageId=previousPageId;homeView=previousHomeView;
+   render();status('Page could not be saved. Your existing workspace was kept unchanged.');
+   return;
+  }
+  search='';$('workspace-page-search').value='';
+  workspacePageDialog.close();render();status('Page created and saved on this device.');
+ }catch(error){status(error.message);}
+});
 $('workspace-rename-page').addEventListener('click',()=>{const w=current(),p=page(),title=prompt('Page title',p.title);if(title===null)return;try{apply(api().renamePage(w,p.id,title));}catch(e){status(e.message);}});
 $('workspace-delete-page').addEventListener('click',()=>{const w=current(),p=page();if(!confirm('Delete the '+p.title+' page and all its content?'))return;try{const next=api().deletePage(w,p.id);pageId=next.pages[0].id;apply(next);}catch(e){status(e.message);}});
 $('workspace-rename').addEventListener('click',()=>{const w=current(),name=prompt('Workspace name',w.name);if(name===null)return;try{apply(api().renameWorkspace(w,name));}catch(e){status(e.message);}});
 $('workspace-delete').addEventListener('click',()=>{const w=current();if(!confirm('Delete the '+w.name+' workspace and all its pages?'))return;try{void clearPendingWorkspaceResource();const removedResourceIds=(w.resources||[]).map(resource=>resource.id);workspaces=api().deleteWorkspace(workspaces,w.id);const next=workspaces.find(item=>item.type===currentContext)||null;workspaceId=next?.id||null;pageId=next?.pages[0]?.id||null;homeView=true;search='';projectSearch='';projectStatusFilter='';projectPriorityFilter='';clientSearch='';meetingSearch='';operationSearch='';goalSearch='';resourceSearch='';$('workspace-page-search').value='';$('business-project-search').value='';$('business-project-status-filter').value='';$('business-project-priority-filter').value='';$('business-client-search').value='';$('business-meeting-search').value='';$('business-operation-search').value='';$('business-goal-search').value='';$('business-resource-search').value='';save();for(const resourceId of removedResourceIds){if(!workspaces.some(item=>(item.resources||[]).some(resource=>resource.id===resourceId))){void window.brightdesk.removeWorkspaceResource(resourceId).catch(()=>{});}}render();}catch(e){status(e.message);}});
+function setBackupStatus(message){
+ $('workspace-home-backup-status').textContent=message;
+}
+async function saveWorkspaceBackup(){
+ const button=$('workspace-home-backup-button');button.disabled=true;setBackupStatus('Preparing your local backup…');
+ try{
+  const result=await window.brightdesk.saveWorkspaceBackup(workspaces);
+  if(result?.canceled){setBackupStatus('Backup cancelled.');return;}
+  setBackupStatus('Backup saved: '+(result?.fileName||'Brightdesk Workspace backup')+'. Keep this file somewhere safe.');
+ }catch(error){setBackupStatus('Backup could not be saved: '+error.message);}
+ finally{button.disabled=false;}
+}
+async function restoreWorkspaceBackup(){
+ const button=$('workspace-home-restore-button');button.disabled=true;setBackupStatus('Opening a local backup…');
+ try{
+  const backup=await window.brightdesk.openWorkspaceBackup();
+  if(!backup){setBackupStatus('Restore cancelled.');return;}
+  const count=backup.workspaces.length;
+  const message='Restore '+count+' workspace'+(count===1?'':'s')+' as additional copies? Your existing workspaces will stay unchanged. The backup does not contain original linked files; on another device, select those files again.';
+  if(!confirm(message)){setBackupStatus('Restore cancelled.');return;}
+  const restored=window.BrightdeskWorkspaceBackup.restoreAsCopies(workspaces,backup.workspaces);
+  const added=restored.length-workspaces.length;
+  const previousWorkspaces=workspaces,previousContext=currentContext;workspaces=restored;currentContext=backup.workspaces[0]?.type||currentContext;
+  workspaceId=null;pageId=null;homeView=true;search='';projectSearch='';projectStatusFilter='';projectPriorityFilter='';
+  clientSearch='';meetingSearch='';operationSearch='';goalSearch='';resourceSearch='';
+  $('workspace-page-search').value='';$('business-project-search').value='';$('business-project-status-filter').value='';
+  $('business-project-priority-filter').value='';$('business-client-search').value='';$('business-meeting-search').value='';
+  $('business-operation-search').value='';$('business-goal-search').value='';$('business-resource-search').value='';
+  if(!save()){workspaces=previousWorkspaces;currentContext=previousContext;render();throw new Error('The restored workspaces could not be saved. Your existing data has been kept.');}
+  render();
+  setBackupStatus('Restored '+added+' workspace'+(added===1?'':'s')+' as additional copies. Existing workspaces were kept.');
+ }catch(error){setBackupStatus('Backup could not be restored: '+error.message);}
+ finally{button.disabled=false;}
+}
 function setupPageFontSelector(){
  const select=$('workspace-page-font');
  if(!select)return;
@@ -534,41 +601,7 @@ function setupPageFontSelector(){
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('workspace-block-type').addEventListener('change',()=>$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value));
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
-function setupWorkspaceBackup(){
- const message=$('workspace-backup-status');
- const setMessage=value=>{message.textContent=value;};
- $('workspace-backup-save').addEventListener('click',async()=>{
-  try{
-   const backup=backupApi().createBackup(workspaces);
-   const result=await window.brightdesk.saveWorkspaceBackup(JSON.stringify(backup));
-   if(result?.canceled){setMessage('Backup cancelled. No data was changed.');return;}
-   setMessage('Saved '+backup.workspaces.length+' workspace(s) to '+result.fileName+'. Original files are not copied into the backup.');
-  }catch(error){setMessage('Backup could not be saved: '+error.message);}
- });
- $('workspace-backup-restore').addEventListener('click',async()=>{
-  try{
-   const content=await window.brightdesk.openWorkspaceBackup();
-   if(!content)return;
-   const backup=backupApi().parseBackup(content);
-   const count=backup.workspaces.length;
-   if(!confirm('Add '+count+' workspace(s) from this backup? Your existing Personal and Business workspaces will be kept. Original files are not copied; reselect them if you restore on another computer.')){setMessage('Restore cancelled. Your current workspaces were not changed.');return;}
-   const restored=backupApi().mergeBackupWorkspaces(workspaces,backup.workspaces);
-   const added=restored.length-workspaces.length;
-   const previousWorkspaces=workspaces;
-   workspaces=restored;
-   if(!save()){
-    workspaces=previousWorkspaces;
-    render();
-    setMessage('Restore could not be saved. Your existing workspaces were kept unchanged.');
-    return;
-   }
-   render();
-   setMessage('Restored '+added+' workspace(s). Existing workspaces were kept. Original files were not copied; reselect them if needed.');
-  }catch(error){setMessage('Backup could not be restored: '+error.message);}
- });
-}
 window.BrightdeskWorkspaceUI={render};
 setupPageFontSelector();
-setupWorkspaceBackup();
 load();
 })();
