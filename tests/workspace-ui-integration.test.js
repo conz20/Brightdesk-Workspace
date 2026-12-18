@@ -106,3 +106,16 @@ test('Workspace page creation rolls back when local persistence fails',()=>{
  assert.match(editor,/const previousWorkspaces=workspaces\.slice\(\)/);
  assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;pageId=previousPageId;homeView=previousHomeView;\s*render\(\);status\('Page could not be saved\. Your existing workspace was kept unchanged\.'\);\s*return;/);
 });
+
+test('page and workspace rename use an accessible in-app dialog instead of browser prompts',()=>{
+ for(const id of ['workspace-rename-dialog','workspace-rename-form','workspace-rename-title-input','workspace-rename-cancel'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/<dialog[^>]*id="workspace-rename-dialog"/);
+ assert.ok(editor.includes("openWorkspaceRename('page')"));
+ assert.ok(editor.includes("openWorkspaceRename('workspace')"));
+ assert.match(editor,/workspaceRenameDialog\.showModal\(\)/);
+ assert.doesNotMatch(editor,/prompt\('Page title'/);
+ assert.doesNotMatch(editor,/prompt\('Workspace name'/);
+});
+test('shared Workspace updates roll back when local persistence fails',()=>{
+ assert.match(editor,/const previous=workspaces\.slice\(\);\s*workspaces\[i\]=next;\s*if\(!save\(\)\)\{workspaces=previous;render\(\);return false;\}/);
+});
