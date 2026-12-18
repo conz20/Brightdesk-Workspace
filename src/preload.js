@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('brightdesk', {
   chooseWorkspaceResource: () => ipcRenderer.invoke('workspace-resource:choose'),
   openWorkspaceResource: (resourceId) => ipcRenderer.invoke('workspace-resource:open', resourceId),
   removeWorkspaceResource: (resourceId) => ipcRenderer.invoke('workspace-resource:remove', resourceId),
+  saveWorkspaceBackup: (content) => ipcRenderer.invoke('workspace-backup:save', content),
+  openWorkspaceBackup: () => ipcRenderer.invoke('workspace-backup:open'),
   exportFile: (payload) => ipcRenderer.invoke('file:export', payload),
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   loadProject: () => ipcRenderer.invoke('project:open'),
