@@ -1,8 +1,11 @@
 # Local Workspace asset workflow
 
-> **Status:** Partial implementation. The initial local file-reference workflow is implemented; local previews, cache management and archive/restore remain planned.
+> **Status:** Partial implementation. Local file references and versioned Workspace data backup/restore are implemented. Local previews, cache management and portable archives that include the original linked files remain planned.
 
 ## Implemented local file-reference behaviour
+
+- Save Personal and Business Workspace records to an unencrypted, versioned `.bdworkspace` file. Backup files contain approved record data and safe resource metadata only; they do not include original linked files, absolute paths or the private resolver registry.
+- Restore a backup by adding its workspaces without overwriting current work. Workspace and related record links are validated before the restore is applied.
 
 - Choose a local file from the operating-system file picker.
 - Accept a bounded allowlist of office documents, spreadsheets, presentations, text, PDF, common image, audio and video files, up to 100 MB per file.
@@ -14,6 +17,8 @@
 - Removing a resource reference removes only the registry mapping. It never deletes or alters the original file.
 - Broken or moved references report that the original file is unavailable; the file is not recreated, copied or uploaded.
 - Resource files stay on the device and are never uploaded or synchronised. PDF files can be referenced and opened as local files; Workspace does not convert PDFs.
+
+Keep `.bdworkspace` backups in a secure location because they are not password-protected. After restoring on a different device, reselect original files as new local resource references.
 
 ## Planned resource improvements
 
