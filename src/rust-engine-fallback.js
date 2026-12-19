@@ -169,7 +169,7 @@ function searchTextMatchesPacked(query, candidates) {
   if (typeof candidates !== 'string' || Buffer.byteLength(candidates, 'utf8') > MAX_SOURCE_BYTES || /[^\\x00-\\x7F]/.test(candidates)) {
     throw new TypeError('The packed local page-search text must be ASCII and no larger than 8 MiB.');
   }
-  const fields = candidates.split('\\0');
+  const fields = candidates.split('\0');
   if (fields.length > MAX_CANDIDATES) throw new RangeError('The packed local page-search request contains too many fields.');
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
