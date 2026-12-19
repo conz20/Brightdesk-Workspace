@@ -11,6 +11,8 @@
   const links = window.BrightdeskWorkspaceLinks;
   const pictures = window.BrightdeskWorkspacePictures;
   const mentions = window.BrightdeskWorkspaceMentions;
+  const comments = window.BrightdeskWorkspaceComments;
+  const parts = window.BrightdeskWorkspaceParts;
   const DRAGGED = 'application/x-brightdesk-page';
   let add = null;
   let path = null;
@@ -207,6 +209,7 @@
     document.querySelectorAll('#workspace-app-wrap :is(.workspace-list-item, .workspace-page-item)').forEach(item => item.classList.add('bd-side-item'));
     arrangePages();
     document.querySelectorAll('#workspace-block-list .workspace-block').forEach(arrangeBlock);
+    comments.arrange(pageOpen() && !$('workspace-add-block').hidden ? ui().page() : null);
     arrangeAround();
     add.hidden = !pageOpen() || $('workspace-add-block').hidden;
     renderToolbar();
@@ -227,6 +230,11 @@
         if (block.type === 'divider') return '----------';
         if (block.type === 'picture') return `[Picture: ${block.content || block.picture.name}]`;
         if (block.type === 'table') return block.rows.map(row => row.join('\t')).join('\n');
+        if (parts.isTable(block.type))
+          return parts
+            .table(block)
+            .map(row => row.join('\t'))
+            .join('\n');
         if (block.type === 'numbered') return `${lineNumber(page.blocks, block)}. ${block.content}`;
         if (block.type === 'quote') return `"${block.content}"`;
         if (block.type === 'checklist') return block.items.map(item => `${item.checked ? '[x]' : '[ ]'} ${item.text}`).join('\n');
@@ -253,6 +261,11 @@
           return make('figure', {}, [image, make('figcaption', { text: block.content })]);
         }
         if (block.type === 'table') return frame.printTable(block.rows[0], block.rows.slice(1));
+        if (parts.isTable(block.type)) {
+          const [names, ...rows] = parts.table(block);
+          return frame.printTable(names, rows);
+        }
+        if (block.type === 'code') return make('pre', { text: block.content });
         if (block.type === 'numbered') return make('p', { text: `${lineNumber(page.blocks, block)}.  ${block.content}` });
         if (block.type === 'quote') return make('blockquote', { text: block.content });
         if (block.type === 'checklist')
@@ -270,6 +283,9 @@
     pageBlocks.addStyles();
     const panel = $('workspace-app-wrap');
     panel.classList.add('bd-panel');
+    comments.setUp(panel, ui);
+    // Closing the pane also lets go of its button.
+    new MutationObserver(() => renderToolbar()).observe(panel, { attributes: true, attributeFilter: ['class'] });
     panel.querySelector('.workspace-sidebar').classList.add('bd-side');
     $('workspace-home-button').classList.add('bd-side-item');
     $('workspace-home-button').replaceChildren(frame.icon('home', 17), 'Home');
@@ -388,6 +404,32 @@
           ]),
         { menu: true }
       );
+      const open = page && !$('workspace-add-block').hidden ? ui().page() : null;
+      if (open) {
+        const count = comments.count(open);
+        bar(
+          toolbar,
+          'comment',
+          count ? `Comments ${count}` : 'Comments',
+          () => {
+            comments.toggle();
+            renderToolbar();
+          },
+          { pressed: comments.isOpen() }
+        );
+        if (open.blocks.some(block => block.type === 'heading'))
+          bar(
+            toolbar,
+            'fold',
+            'Sections',
+            button =>
+              frame.menu(button, 'Sections', [
+                { caption: 'Fold every section', pick: () => ui().change((api, workspace, pageId) => api.foldSections(workspace, pageId, true)) },
+                { caption: 'Open every section', pick: () => ui().change((api, workspace, pageId) => api.foldSections(workspace, pageId, false)) }
+              ]),
+            { menu: true, hint: 'Fold or open the lines under the headings' }
+          );
+      }
       const font = $('workspace-page-font');
       if (page) {
         frame.choice(toolbar, {

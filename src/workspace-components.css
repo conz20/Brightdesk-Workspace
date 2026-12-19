@@ -1,0 +1,100 @@
+/* Brightdesk Workspace: voting tables, progress trackers, boards, code, folded sections and comments */
+@media screen {
+html.bd-loop { --code-keyword: #8a2bb8; --code-string: #1a7f37; --code-number: #b35900; --code-comment: #6a7280; --code-call: #1b5fc1; }
+html.bd-loop.bd-dark { --code-keyword: #d7a3ff; --code-string: #8edb9c; --code-number: #ffb870; --code-comment: #a0a7b4; --code-call: #8cc2ff; }
+html.bd-loop .workspace-tiny { display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; box-shadow: none; cursor: pointer; }
+html.bd-loop .workspace-tiny:hover:not(:disabled) { color: var(--bd-ink2); background: var(--bd-hover); }
+html.bd-loop .workspace-tiny:disabled { opacity: .3; cursor: default; }
+html.bd-loop .workspace-tiny.is-back svg { rotate: 180deg; }
+html.bd-loop .workspace-part { margin: 12px 0; padding-top: 22px; }
+html.bd-loop .workspace-part table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+html.bd-loop .workspace-part :is(th, td) { height: 36px; padding: 0; border: 1px solid var(--bd-rule); }
+html.bd-loop .workspace-part th { padding: 0 10px; color: var(--bd-ink2); background: var(--bd-bar); font-size: 13px; font-weight: 600; text-align: left; }
+html.bd-loop .workspace-part :is(th, td):last-child { width: 30px; background: none; border: 0; text-align: center; }
+html.bd-loop .workspace-part tr:not(:hover, :focus-within) > td:last-child > button { opacity: 0; }
+html.bd-loop .bd-panel .workspace-part td > input { box-sizing: border-box; width: 100%; height: 34px; min-height: 0; margin: 0; padding: 0 10px; color: var(--bd-ink2); background: none; border: 0; border-radius: 0; box-shadow: none; font: inherit; font-size: 13.5px; }
+html.bd-loop .workspace-part :is(td > input, textarea):focus { outline: 2px solid var(--bd-accent2); outline-offset: -2px; }
+html.bd-loop .workspace-part > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+html.bd-loop .workspace-part > footer label { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-loop .bd-panel .workspace-part > footer input { width: 130px; height: 28px; min-height: 0; padding: 0 8px; font-size: 12.5px; }
+html.bd-loop .workspace-add-row { display: flex; align-items: center; gap: 6px; height: 28px; min-height: 0; margin: 0; padding: 0 9px; color: var(--bd-accent2); background: none; border: 0; border-radius: 4px; box-shadow: none; font: inherit; font-size: 13px; cursor: pointer; }
+html.bd-loop .workspace-add-row:hover { background: var(--bd-tint); }
+
+html.bd-loop .is-voting :is(th, td):nth-child(4) { width: 84px; text-align: center; }
+html.bd-loop .is-voting th:nth-child(1) { width: 30%; }
+html.bd-loop .workspace-vote { display: inline-flex; align-items: center; gap: 6px; height: 27px; min-height: 0; margin: 0; padding: 0 11px; color: var(--bd-ink2); background: var(--bd-bar); border: 1px solid var(--bd-rule); border-radius: 14px; box-shadow: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+html.bd-loop .workspace-vote:hover { border-color: var(--bd-accent2); }
+html.bd-loop .workspace-vote[aria-pressed="true"] { color: #fff; background: var(--bd-fill); border-color: var(--bd-fill); }
+html.bd-loop .workspace-vote[aria-pressed="true"] svg * { stroke: #fff; }
+html.bd-loop .is-voting tr.is-best td:not(:last-child) { background: var(--bd-tint); }
+
+html.bd-loop .is-tracker > header { display: flex; align-items: center; gap: 12px; margin: 0 30px 8px 0; color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-loop .workspace-progress { flex: 1; height: 7px; background: var(--bd-hover); border-radius: 4px; overflow: hidden; }
+html.bd-loop .workspace-progress i { display: block; height: 100%; background: #2e8b4a; }
+html.bd-loop .is-tracker :is(th, td):nth-child(2) { width: 20%; }
+html.bd-loop .is-tracker :is(th, td):nth-child(3) { width: 138px; }
+html.bd-loop .is-tracker :is(th, td):nth-child(4) { width: 132px; }
+html.bd-loop .is-tracker tr.is-done td:first-child input { color: var(--bd-quiet); text-decoration: line-through; }
+html.bd-loop .bd-panel .is-tracker td > input.is-late { color: #b3261e; font-weight: 600; }
+html.bd-loop.bd-dark .bd-panel .is-tracker td > input.is-late { color: #ff9c93; }
+html.bd-loop .bd-panel td > .workspace-state.workspace-state { --state: #7d828b; box-sizing: border-box; width: calc(100% - 12px); height: 26px; min-height: 0; margin: 0 6px; padding: 0 8px; color: var(--bd-ink2); background-color: color-mix(in srgb, var(--state) 24%, var(--bd-field)); border: 1px solid var(--state); border-radius: 13px; font-size: 12.5px; }
+html.bd-loop .bd-panel td > .workspace-state.workspace-state.is-in-progress { --state: #2f6fdb; }
+html.bd-loop .bd-panel td > .workspace-state.workspace-state.is-blocked { --state: #d13438; }
+html.bd-loop .bd-panel td > .workspace-state.workspace-state.is-done { --state: #2e8b4a; }
+
+html.bd-loop .workspace-part.is-board { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 8px; overflow-x: auto; }
+html.bd-loop .workspace-column { flex: 1 0 190px; box-sizing: border-box; min-width: 0; margin: 0; padding: 8px; background: var(--bd-bar); border: 1px solid var(--bd-rule); border-radius: 8px; }
+html.bd-loop :is(.workspace-column, .workspace-card).is-over { border-color: var(--bd-accent2); box-shadow: 0 0 0 1px var(--bd-accent2); }
+html.bd-loop .workspace-column > header { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; padding: 0; background: none; border: 0; }
+html.bd-loop .workspace-column > header span { color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-loop .bd-panel .workspace-column > header input { flex: 1; width: 0; height: 28px; min-height: 0; padding: 0 6px; color: var(--bd-ink2); background: none; border-color: transparent; box-shadow: none; font-size: 13.5px; font-weight: 600; }
+html.bd-loop .bd-panel .workspace-column > header input:is(:hover, :focus) { border-color: var(--bd-rule); }
+html.bd-loop .workspace-card { margin: 0 0 7px; padding: 5px 5px 3px; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); cursor: grab; }
+html.bd-loop .bd-panel .workspace-card textarea { box-sizing: border-box; display: block; width: 100%; min-height: 28px; margin: 0; padding: 4px 6px; field-sizing: content; color: var(--bd-ink2); background: none; border: 0; border-radius: 4px; box-shadow: none; font: inherit; font-size: 13.5px; line-height: 1.4; resize: none; }
+html.bd-loop .workspace-card > div { display: flex; align-items: center; }
+html.bd-loop .bd-panel .workspace-card > div input { flex: 1; width: 0; height: 24px; min-height: 0; padding: 0 6px; color: var(--bd-quiet); background: none; border: 0; box-shadow: none; font-size: 12.5px; }
+html.bd-loop .workspace-card:not(:hover, :focus-within) > div button { opacity: 0; }
+html.bd-loop .workspace-add-column { width: 32px; height: 36px; border: 1px dashed var(--bd-track); }
+
+html.bd-loop .workspace-part.is-code { padding-top: 0; background: var(--bd-bar); border: 1px solid var(--bd-rule); border-radius: 8px; overflow: hidden; }
+html.bd-loop .is-code > header { display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--bd-rule); }
+html.bd-loop .bd-panel .is-code > header select { width: auto; height: 26px; min-height: 0; padding: 0 6px; background-color: transparent; border-color: transparent; font-size: 12.5px; }
+html.bd-loop .is-code > div { display: grid; overflow: auto; max-height: 560px; }
+html.bd-loop .bd-panel .is-code > div > :is(pre, textarea) { grid-area: 1 / 1; box-sizing: border-box; min-width: 100%; min-height: 60px; margin: 0; padding: 11px 13px; color: var(--bd-ink2); background: none; border: 0; border-radius: 0; box-shadow: none; font: 13px/1.6 "JetBrains Mono", "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace; tab-size: 2; white-space: pre; overflow: hidden; }
+html.bd-loop .bd-panel .is-code > div > textarea { color: transparent; caret-color: var(--bd-ink2); resize: none; }
+html.bd-loop .bd-panel .is-code textarea::placeholder { color: var(--bd-quiet); }
+html.bd-loop .bd-panel .is-code textarea::selection { color: transparent; background: color-mix(in srgb, var(--bd-accent2) 35%, transparent); }
+html.bd-loop .is-code pre { pointer-events: none; }
+html.bd-loop .is-code i { font-style: normal; }
+html.bd-loop .is-code .is-keyword { color: var(--code-keyword); font-weight: 600; }
+html.bd-loop .is-code .is-string { color: var(--code-string); }
+html.bd-loop .is-code .is-number { color: var(--code-number); }
+html.bd-loop .is-code .is-comment { color: var(--code-comment); font-style: italic; }
+html.bd-loop .is-code .is-call { color: var(--code-call); }
+
+html.bd-loop .workspace-block[hidden] { display: none; }
+html.bd-loop .workspace-fold { position: absolute; top: 18px; left: -22px; opacity: 0; }
+html.bd-loop .workspace-block:is(:hover, :focus-within) > .workspace-fold, html.bd-loop .workspace-fold[aria-expanded="false"] { opacity: 1; }
+html.bd-loop .workspace-folded { display: block; padding: 0 0 4px 7px; color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-loop .workspace-block-tools > .workspace-tiny { height: auto; }
+html.bd-loop .workspace-comment-mark { position: absolute; top: 5px; right: -44px; display: flex; align-items: center; gap: 4px; height: 24px; min-height: 0; margin: 0; padding: 0 7px; color: var(--bd-accent2); background: var(--bd-tint); border: 0; border-radius: 12px; box-shadow: none; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+html.bd-loop .workspace-block.is-shown { background: var(--bd-tint); }
+html.bd-loop .workspace-comments { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+html.bd-loop .bd-pane .workspace-show-done { display: flex; align-items: center; gap: 7px; }
+html.bd-loop .workspace-comments section { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--bd-rule); }
+html.bd-loop .workspace-comment-about { justify-self: start; max-width: 100%; min-height: 0; margin: 0; padding: 2px 0 2px 9px; overflow: hidden; color: var(--bd-quiet); background: none; border: 0; border-left: 3px solid var(--bd-accent2); border-radius: 0; box-shadow: none; font: inherit; font-size: 12.5px; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+html.bd-loop .workspace-comment-about:hover { color: var(--bd-ink2); }
+html.bd-loop .workspace-thread { position: relative; display: grid; gap: 8px; padding: 9px 10px; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 7px; }
+html.bd-loop .workspace-thread.is-done { opacity: .75; }
+html.bd-loop .workspace-thread > .workspace-tiny { position: absolute; top: 5px; right: 32px; }
+html.bd-loop .workspace-said { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; padding-right: 48px; }
+html.bd-loop .workspace-said + .workspace-said { padding-left: 11px; border-left: 2px solid var(--bd-rule); }
+html.bd-loop .workspace-said .workspace-tiny { position: absolute; top: -4px; right: -5px; }
+html.bd-loop .workspace-said small { font-size: 11.5px; }
+html.bd-loop .bd-panel .workspace-said p { flex: 1 0 100%; margin: 3px 0 0; color: var(--bd-ink2); overflow-wrap: anywhere; white-space: pre-line; }
+html.bd-loop .workspace-comment-box { display: grid; gap: 6px; }
+html.bd-loop .bd-pane .workspace-comment-box textarea { box-sizing: border-box; width: 100%; min-height: 36px; field-sizing: content; max-height: 180px; resize: none; font: inherit; }
+html.bd-loop .workspace-comment-box .secondary { justify-self: end; }
+html.bd-loop .workspace-comment-box:not(:focus-within):has(textarea:placeholder-shown) .secondary { display: none; }
+}
+@media print { #bd-print pre { margin: 0 0 12px; padding: 10px 12px; background: #f3f3f5; border-radius: 5px; font: 11.5px/1.55 "JetBrains Mono", Consolas, Menlo, "Liberation Mono", monospace; overflow-wrap: anywhere; white-space: pre-wrap; } }

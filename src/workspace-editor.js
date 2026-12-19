@@ -36,6 +36,14 @@ function apply(next){
  if(!save()){workspaces=previous;render();return false;}
  render();return true;
 }
+// Keeps a change that is already on the screen, without drawing the page again.
+function quiet(action){
+ try{
+  const next=action(api(),current(),page().id);
+  workspaces[workspaces.findIndex(w=>w.id===next.id)]=next;
+  return save();
+ }catch(e){status(e.message);return false;}
+}
 function button(text,title,action,cls='workspace-small-action'){const b=document.createElement('button');b.type='button';b.textContent=text;b.title=title;b.setAttribute('aria-label',title);b.className=cls;b.addEventListener('click',action);return b;}
 function renderBusinessProjects(w){
  const list=$('business-project-list'),allProjects=api().searchProjects(w,projectSearch);
@@ -463,16 +471,17 @@ function draw(){
  const host=$('workspace-block-list');host.innerHTML='';window.BrightdeskDocumentText.paint(host,{...p,fontFamily:workspaceTypography.getPageFontFamily(p)},{font:'Page font',size:'Font size'});window.BrightdeskDocumentText.showChoice($('workspace-page-size'),p.fontSize);
  p.blocks.forEach(block=>{
   const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;card.dataset.blockId=block.id;
-  const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(w,p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(w,p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(w,p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);
-  if(block.type==='table')card.append(window.BrightdeskPageBlocks.drawTable(block,(rows,place)=>{try{apply(api().updateBlock(w,p.id,block.id,{rows}));if(place)document.querySelector('#workspace-block-list [data-block-id="'+block.id+'"] table')?.rows[place[0]]?.cells[place[1]]?.querySelector('input')?.focus();}catch(e){status(e.message);}}));
-  else if(block.type==='picture')card.append(window.BrightdeskWorkspacePictures.draw(block,patch=>{try{apply(api().updateBlock(w,p.id,block.id,patch));}catch(e){status(e.message);}}));
+  const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(current(),p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(current(),p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(current(),p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);
+  if(block.type==='table')card.append(window.BrightdeskPageBlocks.drawTable(block,(rows,place)=>{try{apply(api().updateBlock(current(),p.id,block.id,{rows}));if(place)document.querySelector('#workspace-block-list [data-block-id="'+block.id+'"] table')?.rows[place[0]]?.cells[place[1]]?.querySelector('input')?.focus();}catch(e){status(e.message);}}));
+  else if(block.type==='picture')card.append(window.BrightdeskWorkspacePictures.draw(block,patch=>{try{apply(api().updateBlock(current(),p.id,block.id,patch));}catch(e){status(e.message);}}));
+  else if(window.BrightdeskWorkspaceParts.TYPES.includes(block.type))card.append(window.BrightdeskWorkspaceComponents.draw(block,()=>window.BrightdeskWorkspaceUI));
   else if(block.type==='divider'){const line=document.createElement('hr');card.append(line);}
   else if(block.type==='checklist'){
    const title=document.createElement('b');title.textContent='Checklist';card.append(title);
-   block.items.forEach(item=>{const row=document.createElement('div');row.className='workspace-check-item';const check=document.createElement('input');check.type='checkbox';check.checked=item.checked;check.setAttribute('aria-label','Mark '+item.text+' complete');check.addEventListener('change',()=>apply(api().toggleChecklistItem(w,p.id,block.id,item.id,check.checked)));const input=document.createElement('input');input.type='text';input.value=item.text;input.setAttribute('aria-label','Checklist item');input.className='workspace-check-text'+(item.checked?' completed':'');input.addEventListener('change',()=>{try{apply(api().updateChecklistItem(w,p.id,block.id,item.id,{text:input.value}));}catch(e){status(e.message);}});row.append(check,input,button('×','Remove checklist item',()=>apply(api().deleteChecklistItem(w,p.id,block.id,item.id)),'workspace-small-action workspace-delete-action'));card.append(row);});
-   const form=document.createElement('form');form.className='workspace-check-add';const input=document.createElement('input');input.placeholder='Add a checklist item';input.setAttribute('aria-label','New checklist item');input.required=true;const add=document.createElement('button');add.type='submit';add.textContent='Add item';add.className='secondary';form.append(input,add);form.addEventListener('submit',e=>{e.preventDefault();try{apply(api().addChecklistItem(w,p.id,block.id,input.value));}catch(err){status(err.message);}});card.append(form);
+   block.items.forEach(item=>{const row=document.createElement('div');row.className='workspace-check-item';const check=document.createElement('input');check.type='checkbox';check.checked=item.checked;check.setAttribute('aria-label','Mark '+item.text+' complete');check.addEventListener('change',()=>apply(api().toggleChecklistItem(current(),p.id,block.id,item.id,check.checked)));const input=document.createElement('input');input.type='text';input.value=item.text;input.setAttribute('aria-label','Checklist item');input.className='workspace-check-text'+(item.checked?' completed':'');input.addEventListener('change',()=>{try{apply(api().updateChecklistItem(current(),p.id,block.id,item.id,{text:input.value}));}catch(e){status(e.message);}});row.append(check,input,button('×','Remove checklist item',()=>apply(api().deleteChecklistItem(current(),p.id,block.id,item.id)),'workspace-small-action workspace-delete-action'));card.append(row);});
+   const form=document.createElement('form');form.className='workspace-check-add';const input=document.createElement('input');input.placeholder='Add a checklist item';input.setAttribute('aria-label','New checklist item');input.required=true;const add=document.createElement('button');add.type='submit';add.textContent='Add item';add.className='secondary';form.append(input,add);form.addEventListener('submit',e=>{e.preventDefault();try{apply(api().addChecklistItem(current(),p.id,block.id,input.value));}catch(err){status(err.message);}});card.append(form);
   }else{
-   const input=document.createElement(block.type==='heading'?'input':'textarea');if(input.tagName==='INPUT')input.type='text';input.value=block.content;input.setAttribute('aria-label',block.type==='heading'?'Heading content':'Text content');input.className='workspace-block-content';if(block.type!=='heading')input.rows=block.type==='callout'?3:2;input.addEventListener('change',()=>{try{apply(api().updateBlock(w,p.id,block.id,{content:input.value}));}catch(e){status(e.message);}});card.append(input);
+   const input=document.createElement(block.type==='heading'?'input':'textarea');if(input.tagName==='INPUT')input.type='text';input.value=block.content;input.setAttribute('aria-label',block.type==='heading'?'Heading content':'Text content');input.className='workspace-block-content';if(block.type!=='heading')input.rows=block.type==='callout'?3:2;input.addEventListener('change',()=>{try{apply(api().updateBlock(current(),p.id,block.id,{content:input.value}));}catch(e){status(e.message);}});card.append(input);
   }
   host.append(card);
  });
@@ -672,7 +681,7 @@ function setupPageFontSelector(){
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('workspace-block-type').addEventListener('change',()=>$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value));
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
-window.BrightdeskWorkspaceUI={render,write,page,workspace:current,openPage,togglePage,newPage,change:action=>{try{apply(action(api(),current(),page().id));return true;}catch(e){status(e.message);return false;}},read:()=>JSON.stringify(workspaces),restore:text=>{workspaces=JSON.parse(text);render();}};
+window.BrightdeskWorkspaceUI={render,write,page,workspace:current,openPage,togglePage,newPage,quiet,change:action=>{try{apply(action(api(),current(),page().id));return true;}catch(e){status(e.message);return false;}},read:()=>JSON.stringify(workspaces),restore:text=>{workspaces=JSON.parse(text);render();}};
 setupPageFontSelector();
 load();
 })();
