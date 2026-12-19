@@ -282,7 +282,7 @@ mod tests {
     fn packed_local_text_search_returns_stable_field_indexes() {
         let matches = search_text_matches_packed(
             "FORECAST".to_owned(),
-            "Quarterly forecast\\0meeting notes\\0FORECAST review".to_owned(),
+            "Quarterly forecast\0meeting notes\0FORECAST review".to_owned(),
         )
         .unwrap();
         assert_eq!(matches, vec![0, 2]);
@@ -290,7 +290,7 @@ mod tests {
         assert!(search_text_matches_packed("forecast".to_owned(), "é".to_owned()).is_err());
         assert!(search_text_matches_packed("x".repeat(257), String::new()).is_err());
         assert!(
-            search_text_matches_packed("x".to_owned(), "\\0".repeat(MAX_SEARCH_CANDIDATES))
+            search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_CANDIDATES))
                 .is_err()
         );
     }
