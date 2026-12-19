@@ -141,6 +141,10 @@
       files: false,
       searchBox: 'workspace-page-search',
       statusFrom: 'workspace-status',
+      create: [
+        { caption: 'New page', pick: () => $('workspace-add-page').click() },
+        { caption: 'New workspace', drawing: 'pages', pick: () => $('workspace-add').click() }
+      ],
       exportCaption: 'Back up all workspaces…',
       exportFile: () => $('workspace-home-backup-button').click(),
       read: () => ui().read(),
