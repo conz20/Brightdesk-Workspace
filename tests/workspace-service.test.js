@@ -127,3 +127,22 @@ test('Business client starter content describes the implemented local directory'
  assert.match(content,/local.*organisation.*contact/i);
  assert.doesNotMatch(content,/later Business update/i);
 });
+
+test('searchPages exposes the exact local title, block and checklist text fields', () => {
+ let w = workspace.createWorkspace({name:'Project launch'}, {id:'workspace-1',pageId:'page-1',...fixed});
+ w = workspace.addBlock(w,'page-1',{type:'paragraph',content:'Prepare the release notes'}, {id:'block-1',...fixed});
+ w = workspace.addBlock(w,'page-1',{type:'checklist',content:'',items:[{text:'Review the customer launch plan'}]}, {id:'block-2',...fixed});
+ const fields = workspace.searchFields(w,w.pages[0]);
+ assert.deepEqual(fields.slice(0,3),['Getting started','Prepare the release notes','Review the customer launch plan']);
+ assert.ok(fields.every(value => typeof value === 'string'));
+});
+
+test('searchPages accepts precomputed native page ids and preserves copied page results', () => {
+ let w = workspace.createWorkspace({name:'Project launch'}, {id:'workspace-1',pageId:'page-1',...fixed});
+ w = workspace.addPage(w,{title:'Meeting notes'},{id:'page-2',...fixed});
+ w = workspace.addBlock(w,'page-1',{type:'paragraph',content:'Customer launch checklist'},{id:'block-1',...fixed});
+ const results = workspace.searchPages(w,'launch',['page-1']);
+ assert.deepEqual(results.map(page=>page.id),['page-1']);
+ assert.notEqual(results[0],w.pages[0]);
+ assert.notEqual(results[0].blocks[0],w.pages[0].blocks[0]);
+});
