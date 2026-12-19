@@ -13,9 +13,10 @@ Brightdesk builds the shared Rust engine as a Node-API 8 native library in each 
   - `normalizeEmbedding(values)`
   - `cosineSimilarity(left, right)`
   - `rankEmbeddings(query, candidates, limit?)`
+  - `searchTextMatches(query, candidates)` — bounded ASCII case-insensitive local text-field matching for large Workspace page searches
 - The native library is packaged outside Electron ASAR. The generated binary is not committed.
 
-Rust enforces bounded source input, valid finite vector values, vector-dimension limits, candidate limits, and stable ranking. UI code can use these methods through the preload without receiving Node.js or native-module access.
+Rust enforces bounded source input, valid finite vector values, vector-dimension limits, candidate limits, stable ranking, and bounded local-search input (10,000 text fields / 8 MiB). The Workspace page-search adapter sends only local page/block/checklist text over the trusted IPC bridge. It is used only for large ASCII-only search sets; small or non-ASCII searches retain the existing JavaScript search path. Rust has no network access and returns matching field indices; the editor maps them back to local page IDs. UI code can use these methods through the preload without receiving Node.js or native-module access.
 
 ## Model and code-embedding collaboration
 
