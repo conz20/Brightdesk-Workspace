@@ -185,14 +185,17 @@ pub fn analyze_source(source: String) -> Result<SourceStats> {
     })
 }
 
-
 #[napi(js_name = "searchTextMatches")]
 pub fn search_text_matches(query: String, candidates: Vec<String>) -> Result<Vec<u32>> {
     if query.len() > 256 || !query.is_ascii() {
-        return Err(invalid("The native local-search query must be ASCII and no longer than 256 bytes."));
+        return Err(invalid(
+            "The native local-search query must be ASCII and no longer than 256 bytes.",
+        ));
     }
     if candidates.len() > MAX_SEARCH_CANDIDATES {
-        return Err(invalid("The local-search request contains too many text fields."));
+        return Err(invalid(
+            "The local-search request contains too many text fields.",
+        ));
     }
 
     let needle = query.trim().as_bytes();
@@ -205,10 +208,14 @@ pub fn search_text_matches(query: String, candidates: Vec<String>) -> Result<Vec
     for (index, candidate) in candidates.iter().enumerate() {
         total_bytes = total_bytes.saturating_add(candidate.len());
         if total_bytes > MAX_SOURCE_BYTES {
-            return Err(invalid("The local-search request exceeds the 8 MiB processing limit."));
+            return Err(invalid(
+                "The local-search request exceeds the 8 MiB processing limit.",
+            ));
         }
         if !candidate.is_ascii() {
-            return Err(invalid("The native local-search request only accepts ASCII text."));
+            return Err(invalid(
+                "The native local-search request only accepts ASCII text.",
+            ));
         }
         if candidate
             .as_bytes()
@@ -246,7 +253,9 @@ mod tests {
         assert!(search_text_matches("🦀".to_owned(), vec!["crab".to_owned()]).is_err());
         assert!(search_text_matches("x".repeat(257), vec!["x".to_owned()]).is_err());
         assert!(search_text_matches("x".to_owned(), vec!["é".to_owned()]).is_err());
-        assert!(search_text_matches("x".to_owned(), vec!["x".repeat(MAX_SOURCE_BYTES + 1)]).is_err());
+        assert!(
+            search_text_matches("x".to_owned(), vec!["x".repeat(MAX_SOURCE_BYTES + 1)]).is_err()
+        );
     }
 
     #[test]
