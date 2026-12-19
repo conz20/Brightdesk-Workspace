@@ -163,13 +163,13 @@ function searchTextMatches(query, candidates) {
 }
 
 function searchTextMatchesPacked(query, candidates) {
-  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256 || /[^\x00-\x7F]/.test(query)) {
+  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256 || Array.from(query).some(character => character.codePointAt(0) > 127)) {
     throw new TypeError('The local page-search query must be ASCII and no longer than 256 bytes.');
   }
-  if (typeof candidates !== 'string' || Buffer.byteLength(candidates, 'utf8') > MAX_SOURCE_BYTES || /[^\x00-\x7F]/.test(candidates)) {
+  if (typeof candidates !== 'string' || Buffer.byteLength(candidates, 'utf8') > MAX_SOURCE_BYTES || Array.from(candidates).some(character => character.codePointAt(0) > 127)) {
     throw new TypeError('The packed local page-search text must be ASCII and no larger than 8 MiB.');
-  const fields = candidates.split('\0');
-  const fields = candidates.split('\0');
+  }
+  const fields = candidates.split(String.fromCharCode(0));
   if (fields.length > MAX_CANDIDATES) throw new RangeError('The packed local page-search request contains too many fields.');
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
@@ -179,7 +179,6 @@ function searchTextMatchesPacked(query, candidates) {
   });
   return matches;
 }
-
 function createJavaScriptFallback() {
   return Object.freeze({
     engineInfo() {
