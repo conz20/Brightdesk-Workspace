@@ -138,7 +138,7 @@ function analyzeSource(source) {
 
 
 function searchTextMatches(query, candidates) {
-  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256 || !/^[\\x00-\\x7f]*$/.test(query)) {
+  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256 || Array.from(query).some(character => character.charCodeAt(0) > 127)) {
     throw new TypeError('The local-search query must be ASCII and no longer than 256 bytes.');
   }
   if (!Array.isArray(candidates) || candidates.length > 10_000) {
@@ -149,7 +149,7 @@ function searchTextMatches(query, candidates) {
   let totalBytes = 0;
   const matches = [];
   candidates.forEach((candidate, index) => {
-    if (typeof candidate !== 'string' || !/^[\\x00-\\x7f]*$/.test(candidate)) {
+    if (typeof candidate !== 'string' || Array.from(candidate).some(character => character.charCodeAt(0) > 127)) {
       throw new TypeError('The native local-search request only accepts ASCII text.');
     }
     totalBytes += Buffer.byteLength(candidate, 'utf8');
