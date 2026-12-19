@@ -120,3 +120,14 @@ test('page and workspace rename use an accessible in-app dialog instead of brows
 test('shared Workspace updates roll back when local persistence fails',()=>{
  assert.match(editor,/const previous=workspaces\.slice\(\);\s*workspaces\[i\]=next;\s*if\(!save\(\)\)\{workspaces=previous;render\(\);return false;\}/);
 });
+
+test('large Workspace page searches use bounded Rust locally and preserve the JavaScript fallback',()=>{
+ assert.ok(editor.includes('window.brightdesk.getNativeEngineInfo()'));
+ assert.ok(editor.includes('window.brightdesk.searchTextMatches(query.trim(), candidateTexts)'));
+ assert.ok(editor.includes('nativeWorkspaceSearchCache'));
+ assert.ok(editor.includes('nativeWorkspaceSearchPending'));
+ assert.ok(editor.includes('api().searchFields(w, page)'));
+ assert.ok(editor.includes('w.pages.length < 100'));
+ assert.ok(editor.includes('totalBytes < 64 * 1024'));
+ assert.ok(editor.includes('Searching pages locally…'));
+});
