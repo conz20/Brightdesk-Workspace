@@ -652,7 +652,7 @@ async function runNativeWorkspacePageSearch(token,w,query) {
  try {
   const engineInfo=await window.brightdesk.getNativeEngineInfo();
   if(token!==nativePageSearchToken||current()?.id!==w.id||search!==nativePageSearchPending?.query)return;
-  if(engineInfo?.native!==true||!/^[\\x00-\\x7f]+$/.test(query)||query.length>256)return;
+  if(engineInfo?.native!==true||Array.from(query).some(character=>character.charCodeAt(0)>127)||query.length>256)return;
   const candidateTexts=[],candidatePageIds=[];
   let totalBytes=0;
   for(const item of w.pages){
@@ -663,7 +663,7 @@ async function runNativeWorkspacePageSearch(token,w,query) {
    }
    for(const raw of fields){
     const value=String(raw??'');
-    if(!/^[\\x00-\\x7f]*$/.test(value))return;
+    if(Array.from(value).some(character=>character.charCodeAt(0)>127))return;
     totalBytes+=value.length;
     if(candidateTexts.length>=10_000||totalBytes>8*1024*1024)return;
     candidateTexts.push(value);
@@ -688,7 +688,7 @@ $('workspace-page-search').addEventListener('input',e=>{
  search=e.target.value;
  invalidateNativePageSearch();
  const w=current(),query=search.trim();
- if(!w||!query||w.pages.length<100||!/^[\\x00-\\x7f]+$/.test(query)||query.length>256){render();return;}
+ if(!w||!query||w.pages.length<100||Array.from(query).some(character=>character.charCodeAt(0)>127)||query.length>256){render();return;}
  const token=++nativePageSearchToken;
  nativePageSearchPending={workspaceId:w.id,query:search};
  render();
