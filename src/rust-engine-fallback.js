@@ -11,7 +11,8 @@ const CAPABILITIES = Object.freeze([
   'cosine-similarity',
   'vector-ranking',
   'provider-neutral',
-  'local-page-search'
+  'local-page-search',
+  'local-page-search-packed'
 ]);
 
 function assertSource(source) {
@@ -161,6 +162,24 @@ function searchTextMatches(query, candidates) {
   return matches;
 }
 
+function searchTextMatchesPacked(query, candidates) {
+  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256 || /[^\\x00-\\x7F]/.test(query)) {
+    throw new TypeError('The local page-search query must be ASCII and no longer than 256 bytes.');
+  }
+  if (typeof candidates !== 'string' || Buffer.byteLength(candidates, 'utf8') > MAX_SOURCE_BYTES || /[^\\x00-\\x7F]/.test(candidates)) {
+    throw new TypeError('The packed local page-search text must be ASCII and no larger than 8 MiB.');
+  }
+  const fields = candidates.split('\\0');
+  if (fields.length > MAX_CANDIDATES) throw new RangeError('The packed local page-search request contains too many fields.');
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  const matches = [];
+  fields.forEach((candidate, index) => {
+    if (candidate.toLowerCase().includes(needle)) matches.push(index);
+  });
+  return matches;
+}
+
 function createJavaScriptFallback() {
   return Object.freeze({
     engineInfo() {
@@ -178,7 +197,8 @@ function createJavaScriptFallback() {
     rankEmbeddings,
     chunkSource,
     analyzeSource,
-    searchTextMatches
+    searchTextMatches,
+    searchTextMatchesPacked
   });
 }
 
