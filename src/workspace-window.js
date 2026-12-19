@@ -8,17 +8,51 @@
   const ui = () => window.BrightdeskWorkspaceUI;
   const pageBlocks = window.BrightdeskPageBlocks;
   const startOf = type => pageBlocks.BLOCKS.find(block => block.type === type).start;
+  const links = window.BrightdeskWorkspaceLinks;
+  const pictures = window.BrightdeskWorkspacePictures;
+  const mentions = window.BrightdeskWorkspaceMentions;
+  const comments = window.BrightdeskWorkspaceComments;
+  const parts = window.BrightdeskWorkspaceParts;
+  const DRAGGED = 'application/x-brightdesk-page';
   let add = null;
+  let path = null;
+  let around = null;
 
   const pageOpen = () => !$('workspace-content').hidden;
 
+  // New pictures go under a line, or in the place of the empty line that asked for them.
+  async function addPictures(chosen, { afterId, insteadOf } = {}) {
+    const page = ui().page();
+    const kept = [];
+    for (const file of chosen) {
+      try {
+        kept.push(await pictures.keep(file));
+      } catch (error) {
+        frame.showMessage(error.message);
+      }
+    }
+    if (!kept.length) return;
+    ui().change((api, workspace) => {
+      let last = insteadOf || afterId;
+      let next = workspace;
+      for (const picture of kept) {
+        const id = crypto.randomUUID();
+        next = api.addBlock(next, page.id, { type: 'picture', picture }, { id, afterId: last });
+        last = id;
+      }
+      return insteadOf ? api.deleteBlock(next, page.id, insteadOf) : next;
+    });
+  }
+
   function addBlock(type) {
+    if (type === 'picture') return pictures.choose(files => void addPictures(files));
     $('workspace-block-type').value = type;
     $('workspace-block-type').dispatchEvent(new Event('change'));
     $('workspace-block-content').value = startOf(type);
     $('workspace-add-block').requestSubmit();
     const blocks = document.querySelectorAll('#workspace-block-list .workspace-block');
     writeIn(blocks[blocks.length - 1]);
+    return undefined;
   }
 
   // The first words are only a start, so they are chosen and the next letter replaces them.
@@ -30,12 +64,15 @@
   const cardOf = id => document.querySelector(`#workspace-block-list [data-block-id="${CSS.escape(id)}"]`);
 
   function convert(field, id, type) {
+    const unused = field.defaultValue === '' || pageBlocks.BLOCKS.some(block => block.start === field.defaultValue);
     field.value = field.defaultValue;
+    if (type === 'picture') return pictures.choose(files => void addPictures(files, unused ? { insteadOf: id } : { afterId: id }));
     ui().change((api, workspace, pageId) => {
       const changed = api.convertBlock(workspace, pageId, id, { type, content: startOf(type) });
       return type === 'divider' ? api.addBlock(changed, pageId, { type: 'paragraph', content: startOf('paragraph') }, { afterId: id }) : changed;
     });
     writeIn(type === 'divider' ? cardOf(id)?.nextElementSibling : cardOf(id));
+    return undefined;
   }
 
   function arrangeBlock(card) {
@@ -45,7 +82,30 @@
     const { type } = ui()
       .page()
       .blocks.find(block => block.id === id);
-    field.title = 'Type / to add something else';
+    field.title = 'Type / to add something else, or @ to mention a page, a person or a date';
+    const workspace = ui().workspace();
+    mentions.listen(field, {
+      workspace,
+      pageId: ui().page().id,
+      pick({ content, caret, person }) {
+        // The old field speaks up once more when it is drawn anew, and must not bring the half-written name back.
+        field.value = field.defaultValue;
+        ui().change((api, now, pageId) => api.updateBlock(person ? api.addPerson(now, person) : now, pageId, id, { content }));
+        const next = cardOf(id)?.querySelector('.workspace-block-content');
+        if (!next) return;
+        // What is kept has no space at its end, but the next word needs one.
+        next.value = content;
+        next.focus();
+        next.setSelectionRange(caret, caret);
+      }
+    });
+    mentions.colour(field, { workspace, openPage: ui().openPage });
+    field.addEventListener('paste', event => {
+      const files = pictures.among(event.clipboardData.files);
+      if (!files.length || event.clipboardData.getData('text/plain')) return;
+      event.preventDefault();
+      void addPictures(files, { afterId: id });
+    });
     field.addEventListener('input', () => {
       if (field.value === '/') return pageBlocks.openSlashMenu({ field, drawIcon: frame.icon, pick: picked => convert(field, id, picked) });
       const marked = pageBlocks.markBlock(field.value);
@@ -64,9 +124,93 @@
     });
   }
 
+  const movePage = (id, holder) => ui().change((api, workspace) => api.movePage(workspace, id, holder));
+  function takePages(place, holder) {
+    place.addEventListener('dragover', event => {
+      if (!event.dataTransfer.types.includes(DRAGGED)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      place.classList.add('is-over');
+    });
+    place.addEventListener('dragleave', () => place.classList.remove('is-over'));
+    place.addEventListener('drop', event => {
+      const id = event.dataTransfer.getData(DRAGGED);
+      place.classList.remove('is-over');
+      if (!id) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (id !== holder) movePage(id, holder);
+    });
+  }
+
+  // Each page at the side can open, take a page inside it, and be dragged into another page.
+  function arrangePages() {
+    const closed = new Set();
+    const shown = new Set([...document.querySelectorAll('#workspace-page-list .workspace-page-item')].map(item => item.dataset.pageId));
+    ui()
+      .workspace()
+      ?.pages.forEach(page => page.parentId && !shown.has(page.id) && closed.add(page.parentId));
+    document.querySelectorAll('#workspace-page-list .workspace-page-item').forEach(item => {
+      const { pageId, kids } = item.dataset;
+      const title = item.textContent;
+      const row = make('div', { className: 'workspace-page-row' });
+      row.style.setProperty('--depth', item.style.getPropertyValue('--depth'));
+      item.replaceWith(row);
+      const small = (caption, drawing, className, action) => {
+        const button = make('button', { type: 'button', className, title: caption }, [frame.icon(drawing, 13)]);
+        button.setAttribute('aria-label', caption);
+        button.addEventListener('click', action);
+        return button;
+      };
+      const open = !closed.has(pageId);
+      const toggle = Number(kids)
+        ? small(`${open ? 'Close' : 'Open'} ${title}`, open ? 'down' : 'forward', 'workspace-page-toggle', () => ui().togglePage(pageId))
+        : make('i');
+      if (Number(kids)) toggle.setAttribute('aria-expanded', String(open));
+      row.append(
+        toggle,
+        item,
+        small(`New page inside ${title}`, 'plus', 'workspace-page-more', () => ui().newPage(pageId))
+      );
+      item.title = title;
+      item.draggable = true;
+      item.addEventListener('dragstart', event => event.dataTransfer.setData(DRAGGED, pageId));
+      takePages(row, pageId);
+    });
+  }
+
+  function arrangeAround() {
+    const page = pageOpen() && ui().page();
+    const workspace = ui().workspace();
+    const toPage = item => {
+      const button = make('button', { type: 'button', text: item.title });
+      button.addEventListener('click', () => ui().openPage(item.id));
+      return button;
+    };
+    const holders = page ? links.pathTo(workspace.pages, page.id) : [];
+    path.hidden = !holders.length;
+    path.replaceChildren(...holders.flatMap(item => [toPage(item), make('span', { text: '/' })]));
+    const group = (caption, pages) => (pages.length ? [make('div', {}, [make('b', { text: caption }), ...pages.map(toPage)])] : []);
+    around.replaceChildren(
+      ...(page
+        ? [
+            ...group(
+              'Pages inside',
+              workspace.pages.filter(item => item.parentId === page.id)
+            ),
+            ...group('Mentioned in', links.mentioning(workspace, page.id))
+          ]
+        : [])
+    );
+    around.hidden = !around.childElementCount;
+  }
+
   function arrange() {
     document.querySelectorAll('#workspace-app-wrap :is(.workspace-list-item, .workspace-page-item)').forEach(item => item.classList.add('bd-side-item'));
+    arrangePages();
     document.querySelectorAll('#workspace-block-list .workspace-block').forEach(arrangeBlock);
+    comments.arrange(pageOpen() && !$('workspace-add-block').hidden ? ui().page() : null);
+    arrangeAround();
     add.hidden = !pageOpen() || $('workspace-add-block').hidden;
     renderToolbar();
   }
@@ -84,7 +228,13 @@
     return page.blocks
       .map(block => {
         if (block.type === 'divider') return '----------';
+        if (block.type === 'picture') return `[Picture: ${block.content || block.picture.name}]`;
         if (block.type === 'table') return block.rows.map(row => row.join('\t')).join('\n');
+        if (parts.isTable(block.type))
+          return parts
+            .table(block)
+            .map(row => row.join('\t'))
+            .join('\n');
         if (block.type === 'numbered') return `${lineNumber(page.blocks, block)}. ${block.content}`;
         if (block.type === 'quote') return `"${block.content}"`;
         if (block.type === 'checklist') return block.items.map(item => `${item.checked ? '[x]' : '[ ]'} ${item.text}`).join('\n');
@@ -105,7 +255,17 @@
       ...page.blocks.map(block => {
         if (block.type === 'heading') return make('h2', { text: block.content });
         if (block.type === 'divider') return make('hr');
+        if (block.type === 'picture') {
+          const image = make('img', { src: pictures.shown(block.picture.id), alt: block.content || block.picture.name });
+          image.style.width = `${block.picture.width}%`;
+          return make('figure', {}, [image, make('figcaption', { text: block.content })]);
+        }
         if (block.type === 'table') return frame.printTable(block.rows[0], block.rows.slice(1));
+        if (parts.isTable(block.type)) {
+          const [names, ...rows] = parts.table(block);
+          return frame.printTable(names, rows);
+        }
+        if (block.type === 'code') return make('pre', { text: block.content });
         if (block.type === 'numbered') return make('p', { text: `${lineNumber(page.blocks, block)}.  ${block.content}` });
         if (block.type === 'quote') return make('blockquote', { text: block.content });
         if (block.type === 'checklist')
@@ -123,6 +283,9 @@
     pageBlocks.addStyles();
     const panel = $('workspace-app-wrap');
     panel.classList.add('bd-panel');
+    comments.setUp(panel, ui);
+    // Closing the pane also lets go of its button.
+    new MutationObserver(() => renderToolbar()).observe(panel, { attributes: true, attributeFilter: ['class'] });
     panel.querySelector('.workspace-sidebar').classList.add('bd-side');
     $('workspace-home-button').classList.add('bd-side-item');
     $('workspace-home-button').replaceChildren(frame.icon('home', 17), 'Home');
@@ -133,7 +296,20 @@
       button.addEventListener('click', () => addBlock(type));
       add.append(button);
     });
-    $('workspace-block-list').after(add);
+    const list = $('workspace-block-list');
+    around = make('div', { className: 'workspace-around', hidden: true });
+    path = make('nav', { className: 'workspace-path', hidden: true });
+    path.setAttribute('aria-label', 'Pages that hold this page');
+    list.after(add, around);
+    $('workspace-page-title').before(path);
+    takePages($('workspace-pages-section').querySelector('.workspace-pages-heading'), '');
+    list.addEventListener('dragover', event => event.dataTransfer.types.includes('Files') && event.preventDefault());
+    list.addEventListener('drop', event => {
+      const files = pictures.among(event.dataTransfer.files);
+      if (!files.length) return;
+      event.preventDefault();
+      void addPictures(files, { afterId: event.target.closest('[data-block-id]')?.dataset.blockId });
+    });
     frame.start({
       id: 'loop',
       layout: 'bar',
@@ -189,6 +365,24 @@
           ]),
         { menu: true }
       );
+      if (page)
+        bar(
+          toolbar,
+          'contents',
+          'Move',
+          button => {
+            const { pages } = ui().workspace();
+            const { id, parentId } = ui().page();
+            frame.menu(button, 'Move this page into', [
+              ...(parentId ? [{ caption: 'No other page', pick: () => movePage(id, '') }] : []),
+              ...links
+                .pageTree(pages)
+                .filter(row => row.page.id !== id && row.page.id !== parentId && !links.isInside(pages, row.page.id, id))
+                .map(row => ({ caption: '\u2003'.repeat(row.depth) + row.page.title, pick: () => movePage(id, row.page.id) }))
+            ]);
+          },
+          { menu: true, hint: 'Put this page inside another page' }
+        );
       bar(
         toolbar,
         'trash',
@@ -210,6 +404,32 @@
           ]),
         { menu: true }
       );
+      const open = page && !$('workspace-add-block').hidden ? ui().page() : null;
+      if (open) {
+        const count = comments.count(open);
+        bar(
+          toolbar,
+          'comment',
+          count ? `Comments ${count}` : 'Comments',
+          () => {
+            comments.toggle();
+            renderToolbar();
+          },
+          { pressed: comments.isOpen() }
+        );
+        if (open.blocks.some(block => block.type === 'heading'))
+          bar(
+            toolbar,
+            'fold',
+            'Sections',
+            button =>
+              frame.menu(button, 'Sections', [
+                { caption: 'Fold every section', pick: () => ui().change((api, workspace, pageId) => api.foldSections(workspace, pageId, true)) },
+                { caption: 'Open every section', pick: () => ui().change((api, workspace, pageId) => api.foldSections(workspace, pageId, false)) }
+              ]),
+            { menu: true, hint: 'Fold or open the lines under the headings' }
+          );
+      }
       const font = $('workspace-page-font');
       if (page) {
         frame.choice(toolbar, {
@@ -218,11 +438,23 @@
           value: font.value,
           choices: [...font.options].map(option => [option.value, option.text]),
           pick: value => {
-            font.value = value;
+            window.BrightdeskWorkspaceTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
         });
       }
+      const size = $('workspace-page-size');
+      if (size && page)
+        frame.choice(toolbar, {
+          caption: 'Font size',
+          width: 62,
+          value: size.value,
+          choices: [...size.options].map(option => [option.value, option.text]),
+          pick: value => {
+            window.BrightdeskDocumentText.showChoice(size, value);
+            size.dispatchEvent(new Event('change'));
+          }
+        });
       window.BrightdeskDictation.addTool(toolbar, undefined, 'small');
       frame.addAppearanceMenu(toolbar);
     }

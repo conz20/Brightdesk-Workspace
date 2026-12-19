@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self' brightdesk-font:; connect-src 'none'; object-src 'none'; base-uri 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <title>Brightdesk</title>
@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="vendor/brightdesk-design-system/placeholder.css" />
   <link rel="stylesheet" href="frame/frame-window.css" media="screen" />
   <link rel="stylesheet" href="workspace-window.css" media="screen" />
+  <link rel="stylesheet" href="workspace-more.css" media="screen" />
+  <link rel="stylesheet" href="workspace-components.css" />
   <link rel="stylesheet" href="frame/frame-print.css" media="print" />
 </head>
 <body>
@@ -137,7 +139,7 @@
    <header class="workspace-main-heading">
     <div><div id="workspace-context-eyebrow" class="eyebrow">PERSONAL WORKSPACE</div><h2 id="workspace-page-title">Getting started</h2><p id="workspace-name-label">Your workspace</p></div>
     <div id="workspace-heading-actions" class="workspace-heading-actions">
-     <label class="workspace-font-setting"><span>Font family</span><select id="workspace-page-font" aria-label="Page font family"><option value="">Theme default (Inter)</option></select></label>
+     <label class="workspace-font-setting"><span>Font family</span><select id="workspace-page-font" aria-label="Page font family"><option value="">Theme default (Inter)</option></select></label><label class="workspace-font-setting"><span>Font size</span><select id="workspace-page-size" aria-label="Page font size"></select></label>
      <button id="workspace-rename-page" class="secondary" type="button">Rename page</button>
      <button id="workspace-delete-page" class="secondary" type="button">Delete page</button>
      <button id="workspace-rename" class="secondary" type="button">Rename workspace</button>
@@ -289,13 +291,14 @@
     <p id="business-resource-status" class="business-resource-status" role="status" aria-live="polite">File references are stored locally. Removing a reference never deletes the original file.</p>
    </section>
    <div id="workspace-block-list" class="workspace-block-list"></div>
-   <form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="numbered">Numbered point</option><option value="callout">Callout</option><option value="quote">Quote</option><option value="table">Table</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form>
+   <form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="numbered">Numbered point</option><option value="callout">Callout</option><option value="quote">Quote</option><option value="table">Table</option><option value="voting">Voting table</option><option value="tracker">Progress tracker</option><option value="board">Board</option><option value="code">Code</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form>
    <p id="workspace-status" class="workspace-status" role="status" aria-live="polite">Your workspace saves on this device.</p>
   </div>
   <dialog id="workspace-page-dialog" class="workspace-page-dialog" aria-labelledby="workspace-page-dialog-title">
    <form id="workspace-page-form" class="workspace-page-dialog-form">
     <header class="workspace-page-dialog-heading"><div class="eyebrow">BRIGHTDESK WORKSPACE</div><h3 id="workspace-page-dialog-title">Create a page</h3><p>Start with a useful layout, then make it your own. Your page is saved on this device.</p></header>
     <label class="workspace-page-dialog-field" for="workspace-page-title-input"><span>Page name</span><input id="workspace-page-title-input" name="title" type="text" maxlength="120" value="New page" required autocomplete="off"></label>
+    <label class="workspace-page-dialog-field" for="workspace-page-parent"><span>Inside</span><select id="workspace-page-parent" name="parent"><option value="">No other page</option></select></label>
     <label class="workspace-page-dialog-field" for="workspace-page-template"><span>Start with</span><select id="workspace-page-template" name="template">
      <option value="blank">Blank page</option><option value="project-brief">Project brief — scope, milestones and next actions</option><option value="meeting-notes">Meeting notes — agenda, decisions and follow-ups</option><option value="decision-record">Decision record — context and rationale</option><option value="procedure">Procedure — purpose and steps</option><option value="personal-plan">Personal plan — goals and next steps</option>
     </select></label>
@@ -363,9 +366,14 @@
   <script src="planner-workspace.js"></script>
   <script src="database-service.js"></script>
   <script src="database-workspace.js"></script>
+  <script src="workspace-links.js"></script>
+  <script src="workspace-components.js"></script>
   <script src="workspace-service.js"></script>
   <script src="workspace-backup.js"></script>
+  <script src="vendor/brightdesk-type-preview/ui/document-text.js"></script>
   <script src="workspace-typography.js"></script>
+  <script src="workspace-files.js"></script>
+  <script src="workspace-pictures.js"></script>
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
@@ -380,9 +388,13 @@
   <script src="frame/speech-segmenter.js"></script>
   <script src="frame/frame-dictation.js"></script>
   <script src="page-blocks.js"></script>
+  <script src="workspace-mentions.js"></script>
+  <script src="workspace-components-view.js"></script>
+  <script src="workspace-comments.js"></script>
   <script src="workspace-window.js"></script>
   <script src="frame/shortcuts.js"></script>
   <script src="workspace-shortcuts.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="vendor/brightdesk-type-preview/ui/font-menu.mjs" data-font-menus="select[aria-label='Page font'], #workspace-page-font" data-size-menus="select[aria-label='Font size'], #workspace-page-size"></script>
 </body>
 </html>

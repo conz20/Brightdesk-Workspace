@@ -290,8 +290,7 @@ mod tests {
         assert!(search_text_matches_packed("forecast".to_owned(), "é".to_owned()).is_err());
         assert!(search_text_matches_packed("x".repeat(257), String::new()).is_err());
         assert!(
-            search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_CANDIDATES))
-                .is_err()
+            search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_CANDIDATES)).is_err()
         );
     }
 

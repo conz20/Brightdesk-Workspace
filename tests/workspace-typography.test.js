@@ -26,8 +26,12 @@ test('accepts the eight bundled font families and five local-system Aptos names'
   }
 });
 
-test('rejects unapproved or unsafe CSS font-family input', () => {
-  for (const value of ['Unknown Font', 'url(javascript:alert(1))', 'Inter; background:url(x)', '', null, 42]) {
+test('accepts any font on the computer or in the Brightdesk font list, in any language', () => {
+  for (const family of ['Calibri', 'Noto Sans JP', 'Khmer Busra', 'M PLUS 1p', 'メイリオ']) assert.equal(normalizeFontFamily(family), family);
+});
+
+test('rejects unsafe CSS font-family input', () => {
+  for (const value of ['Inter"; color: red', 'url(javascript:alert(1))', 'Inter; background:url(x)', '', null, 42]) {
     assert.equal(normalizeFontFamily(value), null);
   }
 });
@@ -35,7 +39,7 @@ test('rejects unapproved or unsafe CSS font-family input', () => {
 test('builds safe local font stacks with Inter fallback', () => {
   assert.equal(fontFamilyStack('Roboto'), '"Roboto", "Inter", system-ui, sans-serif');
   assert.equal(fontFamilyStack('Aptos Display'), '"Aptos Display", "Inter", system-ui, sans-serif');
-  assert.equal(fontFamilyStack('bad value'), '"Inter", system-ui, sans-serif');
+  assert.equal(fontFamilyStack('bad;value'), '"Inter", system-ui, sans-serif');
 });
 
 test('stores a page font family without changing the page title or content blocks', () => {
@@ -73,8 +77,7 @@ test('Workspace loads the typography helper and applies a page font to block con
   assert.ok(html.indexOf('workspace-typography.js') < html.indexOf('workspace-editor.js'));
   assert.ok(html.includes('id="workspace-page-font"'));
   assert.ok(editor.includes('workspaceTypography.setPageFontFamily('));
-  assert.ok(editor.includes('workspaceTypography.fontFamilyStack('));
-  assert.ok(editor.includes('host.style.fontFamily'));
+  assert.ok(editor.includes('BrightdeskDocumentText.paint('));
 });
 
 test('Workspace README explains page-level typography and local-only Aptos', () => {

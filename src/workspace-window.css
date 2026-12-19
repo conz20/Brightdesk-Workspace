@@ -67,3 +67,7 @@ html.bd-loop .workspace-empty-state:not([hidden]) { max-width: 520px; margin: 14
 html.bd-loop dialog { color: var(--bd-ink2); background: var(--bd-ribbon); border: 1px solid var(--bd-rule); }
 html.bd-loop dialog :is(h2, h3, label, p) { color: var(--bd-ink2); }
 html.bd-loop dialog :is(input, select) { color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-track); }
+
+/* Text size chosen for the whole document. Headings keep their proportion to it. */
+html.bd-loop #workspace-block-list[data-text-size] :is(.workspace-block-content, .workspace-check-item input:not([type="checkbox"]), td, td *) { height: auto; font-size: var(--text-size) !important; }
+html.bd-loop #workspace-block-list[data-text-size] .workspace-block-heading .workspace-block-content { font-size: calc(var(--text-size) * 1.4) !important; }
