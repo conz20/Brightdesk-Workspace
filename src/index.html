@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self' brightdesk-font:; connect-src 'none'; object-src 'none'; base-uri 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <title>Brightdesk</title>
@@ -138,7 +138,7 @@
    <header class="workspace-main-heading">
     <div><div id="workspace-context-eyebrow" class="eyebrow">PERSONAL WORKSPACE</div><h2 id="workspace-page-title">Getting started</h2><p id="workspace-name-label">Your workspace</p></div>
     <div id="workspace-heading-actions" class="workspace-heading-actions">
-     <label class="workspace-font-setting"><span>Font family</span><select id="workspace-page-font" aria-label="Page font family"><option value="">Theme default (Inter)</option></select></label>
+     <label class="workspace-font-setting"><span>Font family</span><select id="workspace-page-font" aria-label="Page font family"><option value="">Theme default (Inter)</option></select></label><label class="workspace-font-setting"><span>Font size</span><select id="workspace-page-size" aria-label="Page font size"></select></label>
      <button id="workspace-rename-page" class="secondary" type="button">Rename page</button>
      <button id="workspace-delete-page" class="secondary" type="button">Delete page</button>
      <button id="workspace-rename" class="secondary" type="button">Rename workspace</button>
@@ -368,6 +368,7 @@
   <script src="workspace-links.js"></script>
   <script src="workspace-service.js"></script>
   <script src="workspace-backup.js"></script>
+  <script src="vendor/brightdesk-type-preview/ui/document-text.js"></script>
   <script src="workspace-typography.js"></script>
   <script src="workspace-files.js"></script>
   <script src="workspace-pictures.js"></script>
@@ -390,5 +391,6 @@
   <script src="frame/shortcuts.js"></script>
   <script src="workspace-shortcuts.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="vendor/brightdesk-type-preview/ui/font-menu.mjs" data-font-menus="select[aria-label='Page font'], #workspace-page-font" data-size-menus="select[aria-label='Font size'], #workspace-page-size"></script>
 </body>
 </html>

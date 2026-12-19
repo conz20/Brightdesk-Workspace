@@ -396,11 +396,23 @@
           value: font.value,
           choices: [...font.options].map(option => [option.value, option.text]),
           pick: value => {
-            font.value = value;
+            window.BrightdeskWorkspaceTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
         });
       }
+      const size = $('workspace-page-size');
+      if (size && page)
+        frame.choice(toolbar, {
+          caption: 'Font size',
+          width: 62,
+          value: size.value,
+          choices: [...size.options].map(option => [option.value, option.text]),
+          pick: value => {
+            window.BrightdeskDocumentText.showChoice(size, value);
+            size.dispatchEvent(new Event('change'));
+          }
+        });
       window.BrightdeskDictation.addTool(toolbar, undefined, 'small');
       frame.addAppearanceMenu(toolbar);
     }

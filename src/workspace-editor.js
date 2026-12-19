@@ -435,7 +435,7 @@ function draw(){
  const p=page();$('workspace-page-title').textContent=p.title;
  const fontStack=workspaceTypography.fontFamilyStack(p.fontFamily);
  $('workspace-page-title').style.fontFamily=fontStack;
- const pageFontSelect=$('workspace-page-font');pageFontSelect.value=workspaceTypography.getPageFontFamily(p)||'';
+ const pageFontSelect=$('workspace-page-font');workspaceTypography.showFont(pageFontSelect,p.fontFamily);
  const showBusinessProjects=w.type==='business'&&p.kind==='business-projects';
  const showBusinessClients=w.type==='business'&&p.kind==='business-clients';
  const showBusinessMeetings=w.type==='business'&&p.kind==='business-meetings';
@@ -460,7 +460,7 @@ function draw(){
  if(showBusinessGoals)renderBusinessGoals(w);
  if(showBusinessResources)renderBusinessResources(w);
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
- const host=$('workspace-block-list');host.innerHTML='';host.style.fontFamily=fontStack;
+ const host=$('workspace-block-list');host.innerHTML='';window.BrightdeskDocumentText.paint(host,{...p,fontFamily:workspaceTypography.getPageFontFamily(p)},{font:'Page font',size:'Font size'});window.BrightdeskDocumentText.showChoice($('workspace-page-size'),p.fontSize);
  p.blocks.forEach(block=>{
   const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;card.dataset.blockId=block.id;
   const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(w,p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(w,p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(w,p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);
@@ -642,6 +642,13 @@ async function restoreWorkspaceBackup(){
  finally{button.disabled=false;}
 }
 function setupPageFontSelector(){
+ window.BrightdeskDocumentText.setupSizeMenu($('workspace-page-size'),11,size=>{
+  const w=current(),p=page(),index=w?.pages.findIndex(item=>item.id===p?.id)??-1;
+  if(index<0)return;
+  w.pages[index]={...p,fontSize:size};
+  save();
+  render();
+ });
  const select=$('workspace-page-font');
  if(!select)return;
  workspaceTypography.FONT_FAMILIES.forEach(family=>{
