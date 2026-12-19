@@ -671,7 +671,7 @@ async function runNativeWorkspacePageSearch(token,w,query) {
     candidatePageIds.push(item.id);
    }
   }
-  if(totalBytes<64*1024||candidateTexts.length<100){useJavaScriptFallback();return;}
+  if(totalBytes<5*1024*1024||candidateTexts.length<100){useJavaScriptFallback();return;}
   const separator=String.fromCharCode(0);
   if(candidateTexts.some(field=>field.includes(separator))){useJavaScriptFallback();return;}
   const packedCandidates=candidateTexts.join(separator);
