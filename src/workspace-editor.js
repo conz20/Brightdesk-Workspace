@@ -649,10 +649,11 @@ function setupPageFontSelector(){
  });
 }
 async function runNativeWorkspacePageSearch(token,w,query) {
+ const useJavaScriptFallback=()=>{if(token===nativePageSearchToken&&nativePageSearchPending?.workspaceId===w.id){nativePageSearchPending=null;render();}};
  try {
   const engineInfo=await window.brightdesk.getNativeEngineInfo();
   if(token!==nativePageSearchToken||current()?.id!==w.id||search!==nativePageSearchPending?.query)return;
-  if(engineInfo?.native!==true||Array.from(query).some(character=>character.charCodeAt(0)>127)||query.length>256)return;
+  if(engineInfo?.native!==true||Array.from(query).some(character=>character.charCodeAt(0)>127)||query.length>256){useJavaScriptFallback();return;}
   const candidateTexts=[],candidatePageIds=[];
   let totalBytes=0;
   for(const item of w.pages){
@@ -663,14 +664,14 @@ async function runNativeWorkspacePageSearch(token,w,query) {
    }
    for(const raw of fields){
     const value=String(raw??'');
-    if(Array.from(value).some(character=>character.charCodeAt(0)>127))return;
+    if(Array.from(value).some(character=>character.charCodeAt(0)>127)){useJavaScriptFallback();return;}
     totalBytes+=value.length;
-    if(candidateTexts.length>=10_000||totalBytes>8*1024*1024)return;
+    if(candidateTexts.length>=10_000||totalBytes>8*1024*1024){useJavaScriptFallback();return;}
     candidateTexts.push(value);
     candidatePageIds.push(item.id);
    }
   }
-  if(totalBytes<64*1024||candidateTexts.length<100)return;
+  if(totalBytes<64*1024||candidateTexts.length<100){useJavaScriptFallback();return;}
   const matches=await window.brightdesk.searchTextMatches(query.trim(),candidateTexts);
   if(token!==nativePageSearchToken||current()?.id!==w.id||search!==nativePageSearchPending?.query)return;
   const pageIds=[...new Set(matches.map(index=>candidatePageIds[index]).filter(Boolean))];
