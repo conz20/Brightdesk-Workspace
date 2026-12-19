@@ -11,15 +11,15 @@
 
 Brightdesk Workspace opens to a Microsoft-familiar Home dashboard with recent local pages, workspace shortcuts and context-aware summaries. It supports separate Personal and Business workspace contexts. New Business workspaces include local starter pages for business overview, clients and contacts, projects, meetings and decisions, operations and procedures, goals and planning, and Resources. The Business Projects page includes a local project register for creating, editing, searching and tracking projects by status, priority and due date, with independent status and priority filters. The project register and its records are stored locally and remain available offline. The Clients and contacts page also provides a local directory for organisation names, contact people, email, phone, notes and related Business projects. The Meetings and decisions page provides local, searchable meeting and decision records with dates, attendees, agendas, notes, outcomes and follow-up actions. Business Overview summarises active projects, clients/contacts, meetings/decisions and goals, highlights outstanding project deadlines, overdue projects, procedures needing review and at-risk goals, and provides direct shortcuts to each section. The Operations and procedures page supports local procedures, policies, onboarding and reference records, including owner, status and review date. The Goals and planning page supports local objectives, categories, progress, status, target dates and measurable success criteria. Business Overview also flags overdue projects, procedures needing review and at-risk goals with direct navigation to the relevant Business area.
 
-<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Workspace/main/assets/previews/workspace.svg"><img src="assets/previews/workspace.svg" width="100%" alt="Brightdesk Workspace interface design"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Workspace/main/assets/previews/workspace.svg"><img src="assets/previews/workspace.svg" width="100%" alt="Brightdesk Workspace window with sample content"></a></p>
 
-<p align="center"><sub>Select the interface image to open the full-size design.</sub></p>
+<p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Interface design artwork — not a screenshot.** This image shows the intended Brightdesk interface. It is not a capture from the running desktop build. A genuine product screenshot will be added after the current desktop build has been launched and its primary workflow verified.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Workspace window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 ## Desktop implementation
 
-This repository contains the desktop source for Brightdesk Workspace. Electron hosts the desktop interface, the product module is maintained in `src/workspace-editor.js`, and the professional visual system is loaded from `src/design-system.css`. The image above is interface design artwork rather than a captured product screenshot.
+This repository contains the desktop source for Brightdesk Workspace. Electron hosts the desktop interface, the product module is maintained in `src/workspace-editor.js`, and the professional visual system is loaded from `src/design-system.css`. The image above is a vector drawing of the real window.
 
 - [Desktop interface](src/index.html)
 - [Brightdesk Workspace feature module](src/workspace-editor.js)
