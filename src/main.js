@@ -111,6 +111,16 @@ ipcMain.handle('native:search-text-matches', (event, query, candidates) => {
   }
   return nativeEngine.searchTextMatches(query, candidates);
 });
+ipcMain.handle('native:search-text-matches-packed', (event, query, candidates) => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');
+  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256 || /[^\\x00-\\x7F]/.test(query)) {
+    throw new TypeError('The local page-search query must be ASCII and no longer than 256 bytes.');
+  }
+  if (typeof candidates !== 'string' || Buffer.byteLength(candidates, 'utf8') > 8 * 1024 * 1024 || /[^\\x00-\\x7F]/.test(candidates)) {
+    throw new TypeError('The packed local page-search text must be ASCII and no larger than 8 MiB.');
+  }
+  return nativeEngine.searchTextMatchesPacked(query, candidates);
+});
 
 
 function termsFilePath() { return path.join(app.getAppPath(), 'TERMS_AND_CONDITIONS.txt'); }
