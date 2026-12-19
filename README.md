@@ -225,3 +225,11 @@ The Windows, macOS and Linux installers use `assets/branding/icons/workspace.svg
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Accessibility
+
+Checked on 18 December 2026 in real Electron 45.8.0 on Linux, on Home, a page, all seven Business areas and the page window: no WCAG 2.2 A or AA violations found by axe-core, every control reachable with Tab and with a visible focus ring, Escape closes a window and returns the focus, reduced motion respected, and nothing cut off from 1440 down to 800 pixels wide. An automatic check cannot replace a person using a screen reader; that has not been done.
+
+A mistake in a page or workspace name is explained inside the window. A change to a Business record counts as recent work in the Suite.
+
+The Mac PKG always installs in Applications. Before, macOS could update another copy of the app instead, for example one in Downloads (`isRelocatable` in `electron-builder.app.config.js`).

@@ -14,3 +14,11 @@ test('the installers on all three systems carry the Brightdesk icon of this prod
     assert.match(fs.readFileSync(path.join(root, config[system].icon), 'utf8'), /<svg\b/);
   }
 });
+
+test('the Mac installer always installs in Applications', () => {
+  const { execFileSync } = require('node:child_process');
+  const config = execFileSync(process.execPath, ['-p', "require('./electron-builder.app.config.js').pkg.isRelocatable"], {
+    cwd: require('node:path').join(__dirname, '..'), encoding: 'utf8', env: { ...process.env, BRIGHTDESK_APP_ID: 'loop' }
+  });
+  assert.equal(config.trim(), 'false');
+});

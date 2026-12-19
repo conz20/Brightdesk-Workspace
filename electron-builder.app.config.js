@@ -67,7 +67,8 @@ module.exports = {
     extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate.' },
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
-  pkg: {
+  // Always install in Applications. Otherwise macOS may update another copy, for example one in Downloads.
+  pkg: { isRelocatable: false,
     license: 'TERMS_AND_CONDITIONS.txt',
     welcome: 'installer/mac-welcome.txt',
     conclusion: 'installer/mac-conclusion.txt',

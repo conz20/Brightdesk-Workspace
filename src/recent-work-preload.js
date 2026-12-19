@@ -11,6 +11,16 @@ const many = (items, title) =>
     .filter((item) => typeof item?.id === "string")
     .map((item) => ({ id: item.id, title: title(item), value: item }));
 
+// Business pages show records that are kept beside the page.
+const BUSINESS_RECORDS = {
+  "business-projects": "projects",
+  "business-clients": "clients",
+  "business-meetings": "meetings",
+  "business-operations": "operations",
+  "business-goals": "goals",
+  "business-resources": "resources",
+};
+
 // Where each program keeps its work, and which pieces of work it holds.
 const SOURCES = {
   pages: [DOCUMENTS, ({ pages }) => pages && one("pages", pages.title, pages)],
@@ -56,8 +66,17 @@ const SOURCES = {
     (workspaces) =>
       Array.isArray(workspaces)
         ? many(
-            workspaces.flatMap((workspace) => workspace.pages || []),
-            (page) => page.title,
+            workspaces.flatMap((workspace) =>
+              (workspace.pages || []).map((page) => ({
+                ...page,
+                records: workspace[BUSINESS_RECORDS[page.kind]],
+                workspaceName: page.kind ? workspace.name : null,
+              })),
+            ),
+            (page) =>
+              page.workspaceName
+                ? `${page.title} (${page.workspaceName})`
+                : page.title,
           )
         : null,
   ],

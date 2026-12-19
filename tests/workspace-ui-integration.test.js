@@ -105,7 +105,7 @@ test('Workspace restore rolls back in-memory records when local persistence fail
 
 test('Workspace page creation rolls back when local persistence fails',()=>{
  assert.match(editor,/const previousWorkspaces=workspaces\.slice\(\)/);
- assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;pageId=previousPageId;homeView=previousHomeView;\s*render\(\);status\('Page could not be saved\. Your existing workspace was kept unchanged\.'\);\s*return;/);
+ assert.match(editor,/if\(!save\(\)\)\{\s*workspaces=previousWorkspaces;pageId=previousPageId;homeView=previousHomeView;\s*render\(\);\$\('workspace-page-error'\)\.textContent='Page could not be saved\. Your existing workspace was kept unchanged\.';\s*return;/);
 });
 
 test('page and workspace rename use an accessible in-app dialog instead of browser prompts',()=>{
