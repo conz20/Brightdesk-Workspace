@@ -62,6 +62,7 @@ pub fn engine_info() -> EngineInfo {
             "cosine-similarity".to_owned(),
             "vector-ranking".to_owned(),
             "provider-neutral".to_owned(),
+            "local-page-search".to_owned(),
         ],
     }
 }
