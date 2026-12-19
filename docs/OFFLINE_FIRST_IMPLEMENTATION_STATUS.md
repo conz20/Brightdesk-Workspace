@@ -42,7 +42,7 @@ The existing Cargo workspace, N-API 8 `brightdesk-engine`, native loader, JavaSc
 | Local migration and workspace backup/recovery offline | Not yet evidenced | Outstanding |
 | Rust native module loads and serves a real Workspace workflow | Not yet evidenced | Outstanding |
 | JavaScript fallback parity and native-load failure handling | Not yet evidenced | Outstanding |
-| Rust format, Clippy, Cargo tests and Node/N-API integration tests | Not yet evidenced | Outstanding |
+| Rust format, Clippy, Cargo tests and Node/N-API integration tests | Verified in CI | Commit `6e89033f8e7618d4618fa75816aafc6a054354bd`; run [50501020098](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50501020098) |
 | Windows packaged native runtime verification | Not yet evidenced | Outstanding |
 | macOS packaged native runtime verification | Not yet evidenced | Outstanding |
 | Linux packaged native runtime verification | Not yet evidenced | Outstanding |
