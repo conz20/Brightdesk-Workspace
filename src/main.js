@@ -113,11 +113,18 @@ ipcMain.handle('native:search-text-matches', (event, query, candidates) => {
 });
 ipcMain.handle('native:search-text-matches-packed', (event, query, candidates) => {
   if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');
-  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256 || /[^\x00-\x7F]/.test(query)) {
+  if (typeof query !== 'string' || Buffer.byteLength(query, 'utf8') > 256) {
     throw new TypeError('The local page-search query must be ASCII and no longer than 256 bytes.');
   }
-  if (typeof candidates !== 'string' || Buffer.byteLength(candidates, 'utf8') > 8 * 1024 * 1024 || /[^\x00-\x7F]/.test(candidates)) {
+  for (const character of query) {
+    if (character.codePointAt(0) > 127) throw new TypeError('The local page-search query must be ASCII.');
+  }
+  if (typeof candidates !== 'string' || Buffer.byteLength(candidates, 'utf8') > 8 * 1024 * 1024) {
     throw new TypeError('The packed local page-search text must be ASCII and no larger than 8 MiB.');
+  }
+  for (const character of candidates) {
+    if (character.codePointAt(0) > 127) throw new TypeError('The packed local page-search text must be ASCII.');
+  }
   }
   return nativeEngine.searchTextMatchesPacked(query, candidates);
 });
