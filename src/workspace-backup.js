@@ -180,6 +180,10 @@
       result.kind = value.kind;
     }
     if (value.fontFamily !== undefined) result.fontFamily = text(value.fontFamily, 'Page font family', 100, false);
+    if (value.fontSize !== undefined && value.fontSize !== null) {
+      if (!Number.isFinite(value.fontSize) || value.fontSize < 6 || value.fontSize > 96) throw new Error('A workspace page has an unsupported text size.');
+      result.fontSize = value.fontSize;
+    }
     if (value.template !== undefined) {
       if (!PAGE_TEMPLATES.has(value.template)) throw new Error('A workspace page has an unsupported template.');
       result.template = value.template;
