@@ -672,7 +672,10 @@ async function runNativeWorkspacePageSearch(token,w,query) {
    }
   }
   if(totalBytes<64*1024||candidateTexts.length<100){useJavaScriptFallback();return;}
-  const matches=await window.brightdesk.searchTextMatches(query.trim(),candidateTexts);
+  if(candidateTexts.some(field=>field.includes('\0'))){useJavaScriptFallback();return;}
+  const packedCandidates=candidateTexts.join('\0');
+  if(new TextEncoder().encode(packedCandidates).length>8*1024*1024){useJavaScriptFallback();return;}
+  const matches=await window.brightdesk.searchTextMatchesPacked(query.trim(),packedCandidates);
   if(token!==nativePageSearchToken||current()?.id!==w.id||search!==nativePageSearchPending?.query)return;
   const pageIds=[...new Set(matches.map(index=>candidatePageIds[index]).filter(Boolean))];
   nativePageSearchCache={workspaceId:w.id,query:search,pageIds};
