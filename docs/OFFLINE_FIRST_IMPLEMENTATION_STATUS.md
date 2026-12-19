@@ -6,16 +6,23 @@
 
 ## Rust native support inventory
 
-A Rust Cargo workspace, N-API 8 `brightdesk-engine`, `src/rust-engine.js`, JavaScript fallback, preload/main IPC, native build script and `rust:*` package scripts are present. Current exports include source chunking/analysis and embedding-vector normalisation/similarity/ranking. Actual use in Workspace's local block/resource/search workflows and measured benefit are not yet evidenced.
+The existing Cargo workspace, N-API 8 `brightdesk-engine`, native loader, JavaScript fallback, preload/main-process IPC and platform build/packaging scripts are retained. This branch adds a bounded Rust local-page-search operation and connects it to the real Workspace page-search UI.
 
-**Candidate workload to profile:** Profile large local workspace indexing/search preparation, block-tree traversal, resource inventory and metadata processing. Reuse the existing engine or add a bounded local operation only after benchmark comparison; keep resource paths and content local.
+**Implemented on this branch:**
+- Rust export `searchTextMatches(query, candidates)` performs ASCII case-insensitive substring matching and returns matching field indices.
+- Limits are 256 bytes for query, 10,000 candidate text fields and 8 MiB total candidate text.
+- The trusted main process validates the sender and exposes the operation through a dedicated IPC handler. The context-isolated preload exposes only the narrow search method.
+- Workspace editor uses the native operation only for workspaces with at least 100 pages and only when native Rust is loaded, the query and all candidate fields are ASCII, and the combined local text is at least 64 KiB and within bounds.
+- Non-ASCII content, small workspaces, unsupported inputs, unavailable native modules and errors fall back to the existing JavaScript `searchPages` behaviour.
+- Page title, block content and checklist item text are passed as separate candidate fields, preserving the existing "match within a field" semantics without false matches across concatenated field boundaries.
+- Added Rust unit tests, JavaScript fallback tests, Workspace service/UI tests and a parity-checked 3,000-page benchmark in CI.
 
-Required outcome:
-- Verify that the native module loads in the actual packaged Workspace product across Windows, macOS and Linux.
-- Connect Rust to a real local workspace index/search or block/resource processing path only where measured benefit justifies it.
-- Benchmark the same synthetic workspace fixtures through Rust and JavaScript and verify identical user-visible results.
-- Keep native calls bounded, deterministic, input-validated and crash-safe; the JavaScript fallback must preserve all core functionality.
-- Rust must never access the network, cloud resources or remote embedding providers.
+**Verification still outstanding:**
+- Run Rust format, Clippy, Cargo tests and native-required Node tests on this branch.
+- Execute the native local-search benchmark and confirm an actual performance improvement; do not claim benefit until the output is recorded.
+- Confirm native module load and search behaviour in packaged Windows, macOS and Linux apps.
+- Verify the JavaScript fallback and existing local search remain correct for non-ASCII and small workspaces.
+- Run offline/privacy and disconnect/reconnect acceptance checks. The Rust search method itself performs no filesystem or network access.
 
 ## Offline-first acceptance record
 
