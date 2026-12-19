@@ -347,7 +347,7 @@ ipcMain.handle('workspace-backup:open', async event => {
   if (result.canceled || !result.filePaths[0]) return null;
   const filePath = result.filePaths[0];
   const stat = await fs.stat(filePath);
-  if (!stat.isFile() || stat.size > workspaceBackup.MAX_BACKUP_BYTES) throw new Error('The Workspace backup exceeds the 50 MB limit or is not a file.');
+  if (!stat.isFile() || stat.size > workspaceBackup.MAX_BACKUP_BYTES) throw new Error('The Workspace backup exceeds the 200 MB limit or is not a file.');
   const contents = await fs.readFile(filePath, 'utf8');
   return workspaceBackup.parseWorkspaceBackup(contents);
 });

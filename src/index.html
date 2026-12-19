@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="vendor/brightdesk-design-system/placeholder.css" />
   <link rel="stylesheet" href="frame/frame-window.css" media="screen" />
   <link rel="stylesheet" href="workspace-window.css" media="screen" />
+  <link rel="stylesheet" href="workspace-more.css" media="screen" />
   <link rel="stylesheet" href="frame/frame-print.css" media="print" />
 </head>
 <body>
@@ -296,6 +297,7 @@
    <form id="workspace-page-form" class="workspace-page-dialog-form">
     <header class="workspace-page-dialog-heading"><div class="eyebrow">BRIGHTDESK WORKSPACE</div><h3 id="workspace-page-dialog-title">Create a page</h3><p>Start with a useful layout, then make it your own. Your page is saved on this device.</p></header>
     <label class="workspace-page-dialog-field" for="workspace-page-title-input"><span>Page name</span><input id="workspace-page-title-input" name="title" type="text" maxlength="120" value="New page" required autocomplete="off"></label>
+    <label class="workspace-page-dialog-field" for="workspace-page-parent"><span>Inside</span><select id="workspace-page-parent" name="parent"><option value="">No other page</option></select></label>
     <label class="workspace-page-dialog-field" for="workspace-page-template"><span>Start with</span><select id="workspace-page-template" name="template">
      <option value="blank">Blank page</option><option value="project-brief">Project brief — scope, milestones and next actions</option><option value="meeting-notes">Meeting notes — agenda, decisions and follow-ups</option><option value="decision-record">Decision record — context and rationale</option><option value="procedure">Procedure — purpose and steps</option><option value="personal-plan">Personal plan — goals and next steps</option>
     </select></label>
@@ -363,9 +365,12 @@
   <script src="planner-workspace.js"></script>
   <script src="database-service.js"></script>
   <script src="database-workspace.js"></script>
+  <script src="workspace-links.js"></script>
   <script src="workspace-service.js"></script>
   <script src="workspace-backup.js"></script>
   <script src="workspace-typography.js"></script>
+  <script src="workspace-files.js"></script>
+  <script src="workspace-pictures.js"></script>
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
@@ -380,6 +385,7 @@
   <script src="frame/speech-segmenter.js"></script>
   <script src="frame/frame-dictation.js"></script>
   <script src="page-blocks.js"></script>
+  <script src="workspace-mentions.js"></script>
   <script src="workspace-window.js"></script>
   <script src="frame/shortcuts.js"></script>
   <script src="workspace-shortcuts.js"></script>

@@ -7,13 +7,14 @@
 
   const FORMAT = 'brightdesk-workspace-backup';
   const VERSION = 1;
-  const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+  const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
+  const PICTURE = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
   const MAX_WORKSPACES = 500;
   const MAX_PAGES = 500;
   const MAX_BLOCKS_PER_PAGE = 1000;
   const MAX_RECORDS_PER_TYPE = 10000;
   const MAX_RESOURCE_BYTES = 100 * 1024 * 1024;
-  const BLOCK_TYPES = new Set(['paragraph', 'heading', 'bullet', 'numbered', 'callout', 'quote', 'divider', 'checklist', 'table']);
+  const BLOCK_TYPES = new Set(['paragraph', 'heading', 'bullet', 'numbered', 'callout', 'quote', 'divider', 'checklist', 'table', 'picture']);
   const PAGE_TEMPLATES = new Set(['blank', 'project-brief', 'meeting-notes', 'decision-record', 'procedure', 'personal-plan']);
   const PAGE_KINDS = new Set([
     'business-overview', 'business-projects', 'business-clients', 'business-meetings',
@@ -153,6 +154,26 @@
     if (!width || width > 50 || value.length > 500 || value.some(row => !Array.isArray(row) || row.length !== width)) throw new Error('A page contains an invalid table.');
     return value.map(row => row.map(cell => text(cell, 'Table cell', 1000, false)));
   }
+  function cleanPicture(value) {
+    if (!isObject(value)) throw new Error('A page contains an invalid picture.');
+    const width = value.width ?? 100;
+    if (![25, 50, 75, 100].includes(width)) throw new Error('A picture has an unsupported size.');
+    if (value.data !== undefined && (typeof value.data !== 'string' || !PICTURE.test(value.data))) throw new Error('A page contains an invalid picture.');
+    return { id: id(value.id, 'Picture identifier'), name: requiredText(value.name, 'Picture name', 255), width, ...(value.data ? { data: value.data } : {}) };
+  }
+  // A holder that is gone, or a circle of pages, must not hide a page. Those pages go back to the top.
+  function cleanHolders(pages) {
+    const byId = new Map(pages.map(page => [page.id, page]));
+    for (const page of pages) {
+      const seen = new Set([page.id]);
+      let holder = page.parentId;
+      while (holder && byId.has(holder) && !seen.has(holder)) {
+        seen.add(holder);
+        holder = byId.get(holder).parentId;
+      }
+      if (holder) delete page.parentId;
+    }
+  }
   function cleanPage(value) {
     if (!isObject(value)) throw new Error('A workspace page is invalid.');
     const blocks = recordArray(value.blocks, 'Page block', MAX_BLOCKS_PER_PAGE).map(block => {
@@ -160,6 +181,7 @@
       const itemValues = recordArray(block.items, 'Checklist item', 500);
       return {
         ...(block.type === 'table' ? { rows: cleanRows(block.rows) } : {}),
+        ...(block.type === 'picture' ? { picture: cleanPicture(block.picture) } : {}),
         id: id(block.id, 'Block identifier'), type: block.type,
         content: text(block.content ?? '', 'Block content', 10000, false),
         items: block.type === 'checklist' ? itemValues.map(item => {
@@ -179,6 +201,7 @@
       if (!PAGE_KINDS.has(value.kind)) throw new Error('A workspace page has an unsupported page type.');
       result.kind = value.kind;
     }
+    if (value.parentId) result.parentId = id(value.parentId, 'Page holder');
     if (value.fontFamily !== undefined) result.fontFamily = text(value.fontFamily, 'Page font family', 100, false);
     if (value.template !== undefined) {
       if (!PAGE_TEMPLATES.has(value.template)) throw new Error('A workspace page has an unsupported template.');
@@ -193,6 +216,8 @@
     const pages = recordArray(value.pages, 'Workspace page', MAX_PAGES).map(cleanPage);
     if (!pages.length) throw new Error('A workspace must contain at least one page.');
     ensureUnique(pages, 'A workspace page collection');
+    cleanHolders(pages);
+    const people = recordArray(value.people, 'People', 1000).map(name => requiredText(name, 'Name', 120));
     const projects = recordArray(value.projects, 'Project').map(cleanProject);
     const projectIds = ensureUnique(projects, 'A project collection');
     const clients = recordArray(value.clients, 'Client').map(client => cleanClient(client, projectIds));
@@ -205,6 +230,7 @@
     return {
       id: id(value.id, 'Workspace identifier'), name: requiredText(value.name, 'Workspace name', 120), type,
       description: text(value.description ?? '', 'Workspace description', 4000, false), pages,
+      ...(people.length ? { people } : {}),
       projects, clients, meetings, operations, goals, resources,
       createdAt: text(value.createdAt ?? '', 'Workspace creation date', 40, false),
       updatedAt: text(value.updatedAt ?? '', 'Workspace update date', 40, false)
@@ -226,11 +252,11 @@
     if (Number.isNaN(createdAt.getTime())) throw new Error('The backup creation date is invalid.');
     const payload = { format: FORMAT, version: VERSION, createdAt: createdAt.toISOString(), workspaces: safeWorkspaces };
     const serialized = `${JSON.stringify(payload, null, 2)}\n`;
-    if (byteLength(serialized) > MAX_BACKUP_BYTES) throw new Error('The Workspace backup exceeds the 50 MB limit.');
+    if (byteLength(serialized) > MAX_BACKUP_BYTES) throw new Error('The Workspace backup exceeds the 200 MB limit.');
     return serialized;
   }
   function parseWorkspaceBackup(serialized) {
-    if (typeof serialized !== 'string' || byteLength(serialized) > MAX_BACKUP_BYTES) throw new Error('The Workspace backup is missing or exceeds the 50 MB limit.');
+    if (typeof serialized !== 'string' || byteLength(serialized) > MAX_BACKUP_BYTES) throw new Error('The Workspace backup is missing or exceeds the 200 MB limit.');
     let payload;
     try { payload = JSON.parse(serialized); } catch { throw new Error('This file is not a valid Brightdesk Workspace backup.'); }
     if (!isObject(payload) || payload.format !== FORMAT) throw new Error('This is not a Brightdesk Workspace backup.');
@@ -259,12 +285,14 @@
     const takenNames = new Set(current.map(workspace => `${workspace.type}:${workspace.name.toLowerCase()}`));
     const restored = additions.map(source => {
       const projectIds = new Map(source.projects.map(project => [project.id, newId()]));
+      const pageIds = new Map(source.pages.map(page => [page.id, newId()]));
       return {
         ...source,
         id: newId(),
         name: uniqueWorkspaceName(source.name, source.type, takenNames),
         pages: source.pages.map(page => ({
-          ...page, id: newId(),
+          ...page, id: pageIds.get(page.id),
+          ...(page.parentId ? { parentId: pageIds.get(page.parentId) } : {}),
           blocks: page.blocks.map(block => ({
             ...block, id: newId(),
             items: block.items.map(item => ({ ...item, id: newId() }))

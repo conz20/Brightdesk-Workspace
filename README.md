@@ -103,7 +103,7 @@ The Workspace Home dashboard provides context-aware summaries, recent pages and 
 
 Aptos is local-system only. Aptos font files are not bundled or installed by Brightdesk; selections work only when the corresponding licensed family is already installed on the device.
 
-**Not included in this first version:** Live collaboration, shared workspaces, accounts, cloud sync, permissions, external integrations and connected multi-user components.
+**Not included in this first version:** Live collaboration, shared workspaces, telling people that they were mentioned, accounts, cloud sync, permissions, external integrations and connected multi-user components.
 
 ## Implementation status
 
