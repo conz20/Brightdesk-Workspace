@@ -233,7 +233,6 @@ pub fn search_text_matches(query: String, candidates: Vec<String>) -> Result<Vec
 mod tests {
     use super::*;
 
-
     #[test]
     fn local_text_search_returns_stable_field_indices_case_insensitively() {
         let matches = search_text_matches(
