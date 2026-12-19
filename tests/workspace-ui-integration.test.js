@@ -99,7 +99,8 @@ test('Business Home provides direct shortcuts to all Business work areas',()=>{
 });
 
 test('Workspace restore rolls back in-memory records when local persistence fails',()=>{
- assert.match(editor,/function save\(\)\{return window\.BrightdeskFrame\?\.isStarted\(\)\?window\.BrightdeskFrame\.changed\(\):write\(\);\}/);
+ assert.match(editor,/function invalidateNativePageSearch\(\)\{nativePageSearchToken\+\+;nativePageSearchCache=null;nativePageSearchPending=null;\}/);
+ assert.match(editor,/function save\(\)\{invalidateNativePageSearch\(\);return window\.BrightdeskFrame\?\.isStarted\(\)\?window\.BrightdeskFrame\.changed\(\):write\(\);\}/);
  assert.match(editor,/function write\(\)\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(workspaces\)\);status\('Saved on this device'\);return true;\}catch\(e\)\{status\('Could not save workspace: '\+e\.message\);return false;\}\}/);
  assert.ok(editor.includes("if(!save()){workspaces=previousWorkspaces;currentContext=previousContext;render();throw new Error('The restored workspaces could not be saved. Your existing data has been kept.');}"));
 });
