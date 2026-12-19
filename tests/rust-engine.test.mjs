@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { engineInfo, normalizeEmbedding, cosineSimilarity, rankEmbeddings, chunkSource, analyzeSource } from "../scripts/rust-engine.mjs";
+import { engineInfo, normalizeEmbedding, cosineSimilarity, rankEmbeddings, chunkSource, analyzeSource, searchTextMatches } from "../scripts/rust-engine.mjs";
 test("loads the native engine or a compatible JavaScript fallback", () => {
   const info = engineInfo();
   assert.ok(info.native === true || info.fallback === true);
@@ -9,6 +9,7 @@ test("loads the native engine or a compatible JavaScript fallback", () => {
     assert.equal(info.native, true);
     assert.equal(info.nodeApiVersion, 8);
     assert.ok(info.capabilities.includes("vector-ranking"));
+    assert.ok(info.capabilities.includes("local-page-search"));
   }
 });
 test("normalizes vectors and rejects zero vectors",()=>{const v=normalizeEmbedding([3,4]);assert.ok(Math.abs(v[0]-0.6)<1e-10);assert.throws(()=>normalizeEmbedding([0,0]),/non-zero/i);});
@@ -32,6 +33,8 @@ test("JavaScript fallback matches the native engine's core contract", () => {
   assert.equal(info.engine, "Brightdesk JavaScript Fallback");
   assert.equal(info.native, false);
   assert.equal(info.nodeApiVersion, 0);
+  assert.deepEqual(fallback.searchTextMatches("launch", ["Project launch", "meeting notes", "LAUNCH plan"]), [0, 2]);
+  assert.throws(() => fallback.searchTextMatches("é", ["launch"]), /ASCII/i);
   assert.deepEqual(fallback.analyzeSource("one two\nthree"), {
     bytes: 13,
     lines: 2,
@@ -85,4 +88,15 @@ test("product quality workflow builds Rust before requiring the native engine in
   assert.ok(rustWorkflowSource.includes("npm run rust:check"));
   assert.ok(rustWorkflowSource.includes('BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"'));
   assert.ok(rustWorkflowSource.includes("run: npm test"));
+});
+
+test("native local page search returns stable field indices case-insensitively", () => {
+  assert.deepEqual(searchTextMatches("launch", ["Project launch", "meeting notes", "LAUNCH plan"]), [0, 2]);
+});
+test("native local page search rejects unsafe bounds and non-ASCII inputs", () => {
+  assert.throws(() => searchTextMatches("é", ["launch"]), /ASCII/i);
+  assert.throws(() => searchTextMatches("x".repeat(257), ["x"]), /256/i);
+  assert.throws(() => searchTextMatches("x", ["é"]), /ASCII/i);
+  assert.throws(() => searchTextMatches("x", ["x".repeat(8 * 1024 * 1024 + 1)]), /8 MiB/i);
+  assert.throws(() => searchTextMatches("x", Array(10_001).fill("x")), /too many/i);
 });
