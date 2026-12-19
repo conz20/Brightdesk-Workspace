@@ -46,6 +46,11 @@
     );
   const remove = () => onLine(({ api, workspace, pageId, id }) => api.deleteBlock(workspace, pageId, id));
 
+  function step(by) {
+    const lines = [...document.querySelectorAll('#workspace-block-list [data-block-id]')];
+    focusIn(lines[lines.indexOf(cardNow()) + by]);
+  }
+
   const groups = [
     {
       name: 'This line',
@@ -57,6 +62,10 @@
         { keys: 'Mod+Alt+0', does: 'Text', run: () => turn('paragraph') },
         { keys: 'Mod+Alt+Q', does: 'Quote', run: () => turn('quote') },
         { keys: 'Mod+Alt+T', does: 'Table', run: () => turn('table') },
+        { keys: 'Mod+Alt+C', does: 'Callout', run: () => turn('callout') },
+        { keys: 'Mod+Alt+D', does: 'Divider', run: () => turn('divider') },
+        { keys: 'Mod+ArrowDown', does: 'Go to the line below', run: () => step(1), when: () => Boolean(cardNow()) },
+        { keys: 'Mod+ArrowUp', does: 'Go to the line above', run: () => step(-1), when: () => Boolean(cardNow()) },
         { keys: 'Alt+Shift+ArrowUp', does: 'Move this line up', run: () => move('up') },
         { keys: 'Alt+Shift+ArrowDown', does: 'Move this line down', run: () => move('down') },
         { keys: 'Mod+D', does: 'Copy this line', run: copy },
@@ -69,7 +78,11 @@
       entries: [
         { keys: '/', does: 'Choose what to add', builtIn: true },
         { keys: '#', does: 'Heading, then a space', builtIn: true },
-        { keys: '-', does: 'Bulleted list, then a space', builtIn: true }
+        { keys: '-', does: 'Bulleted list, then a space', builtIn: true },
+        { keys: '1.', does: 'Numbered list, then a space', builtIn: true },
+        { keys: '[]', does: 'Checklist, then a space', builtIn: true },
+        { keys: '>', does: 'Quote, then a space', builtIn: true },
+        { keys: '---', does: 'Divider, then a space', builtIn: true }
       ]
     },
     {
@@ -77,7 +90,8 @@
       entries: [
         { keys: 'Mod+N', does: 'New page', press: 'New page' },
         { keys: 'Mod+Shift+N', does: 'New workspace', press: 'New workspace' },
-        { keys: 'F2', does: 'Rename this page', press: 'Rename' }
+        { keys: 'F2', does: 'Rename this page', press: 'Rename' },
+        { keys: 'Mod+Shift+E', does: 'Email as text', run: () => void BrightdeskFrame.email(false) }
       ]
     }
   ];
