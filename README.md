@@ -87,6 +87,12 @@ These are configured build targets, not confirmation that a package has passed i
 - **Pages inside pages**: use the plus beside a page at the side, or choose Inside when you make one. Drag a page into another, or use Move. The way back is shown above the title. Deleting a page keeps the pages inside it.
 - **Mentions**: type @ anywhere in a line to mention a page, a person or a date. Click a page's name to open it. Renaming a page renames its mentions, and every page shows where it is mentioned.
 - **Pictures**: choose, paste or drop PNG, JPEG, GIF and WebP pictures of up to 25 MB, with a caption and four sizes. Large photographs are made smaller. Pictures stay on this device and are included in backups, which can now be up to 200 MB.
+- **Voting tables**: ideas with what speaks for and against them, and one vote for each person. The leading idea is marked.
+- **Progress trackers**: tasks with a person, a date and how far they are, and a bar that fills up.
+- **Boards**: columns of cards on the page. Drag cards between columns or move them with their arrows.
+- **Code**: a box for code in eighteen languages, with coloured words and a Copy button. Type ``` and a space to start one.
+- **Folding sections**: fold the lines under a heading away, one section at a time or all of them.
+- **Comments** on any line, with answers, in a pane beside the page. Settled comments are put away and can be opened again. Comments stay on this device and are included in backups.
 - Type / at the start of a line to add a heading, list, checklist, table, callout, quote or divider. Keep typing to narrow the choices.
 - Press Enter to start the next line, and Shift+Enter for a new line in the same block. Type # , - , 1. , > , [] or --- and a space at the start of a line as a quick way to choose a block.
 - Add tables to a page. Use the plus buttons for another row or column, or press Tab in the last cell for another row. Tables are kept in backups.

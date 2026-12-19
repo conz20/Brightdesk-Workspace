@@ -50,6 +50,34 @@
       start: ''
     },
     {
+      type: 'voting',
+      icon: 'vote',
+      caption: 'Voting table',
+      words: 'voting vote ideas poll',
+      start: ''
+    },
+    {
+      type: 'tracker',
+      icon: 'tracker',
+      caption: 'Progress tracker',
+      words: 'progress tracker status',
+      start: ''
+    },
+    {
+      type: 'board',
+      icon: 'board',
+      caption: 'Board',
+      words: 'board kanban cards columns',
+      start: ''
+    },
+    {
+      type: 'code',
+      icon: 'code',
+      caption: 'Code',
+      words: 'code program',
+      start: ''
+    },
+    {
       type: 'picture',
       icon: 'picture',
       caption: 'Picture',
@@ -86,7 +114,8 @@
     ['> ', 'quote'],
     ['[] ', 'checklist'],
     ['[ ] ', 'checklist'],
-    ['--- ', 'divider']
+    ['--- ', 'divider'],
+    ['``` ', 'code']
   ]);
   const STYLES = `
 @media screen {

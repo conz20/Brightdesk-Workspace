@@ -33,7 +33,7 @@
     );
     focusIn(cardOf(blockId));
   }
-  const simple = type => !['table', 'checklist', 'divider', 'picture'].includes(type);
+  const simple = type => !['table', 'checklist', 'divider', 'picture', 'voting', 'tracker', 'board'].includes(type);
   const turn = type =>
     onLine(({ api, workspace, pageId, id, block, content }) => {
       const keeps = simple(type) && simple(block.type) && typeof content === 'string' && content;
@@ -45,6 +45,26 @@
       api.addBlock(workspace, pageId, { ...structuredClone(block), id: undefined, content }, { afterId: id })
     );
   const remove = () => onLine(({ api, workspace, pageId, id }) => api.deleteBlock(workspace, pageId, id));
+
+  function comment() {
+    const card = cardNow();
+    if (!card) return BrightdeskFrame.showMessage('Click in a line first');
+    const { blockId } = card.dataset;
+    // Leaving the line keeps the words that were just written.
+    document.activeElement.blur();
+    return BrightdeskWorkspaceComments.write(blockId);
+  }
+  // The heading of the line the person is in.
+  function fold() {
+    const card = cardNow();
+    if (!card) return BrightdeskFrame.showMessage('Click in a line first');
+    const { blocks } = ui().page();
+    const heading = blocks.slice(0, blocks.findIndex(block => block.id === card.dataset.blockId) + 1).findLast(block => block.type === 'heading');
+    if (!heading) return BrightdeskFrame.showMessage('There is no heading above this line');
+    document.activeElement.blur();
+    ui().change((api, workspace, pageId) => api.foldBlock(workspace, pageId, heading.id, !heading.folded));
+    return focusIn(cardOf(heading.id));
+  }
 
   function step(by) {
     const lines = [...document.querySelectorAll('#workspace-block-list [data-block-id]')];
@@ -64,6 +84,12 @@
         { keys: 'Mod+Alt+T', does: 'Table', run: () => turn('table') },
         { keys: 'Mod+Alt+C', does: 'Callout', run: () => turn('callout') },
         { keys: 'Mod+Alt+D', does: 'Divider', run: () => turn('divider') },
+        { keys: 'Mod+Alt+V', does: 'Voting table', run: () => turn('voting') },
+        { keys: 'Mod+Alt+P', does: 'Progress tracker', run: () => turn('tracker') },
+        { keys: 'Mod+Alt+B', does: 'Board', run: () => turn('board') },
+        { keys: 'Mod+Alt+K', does: 'Code', run: () => turn('code') },
+        { keys: 'Mod+Alt+M', does: 'Comment on this line', run: comment },
+        { keys: 'Mod+Alt+F', does: 'Fold or open this section', run: fold },
         { keys: 'Mod+ArrowDown', does: 'Go to the line below', run: () => step(1), when: () => Boolean(cardNow()) },
         { keys: 'Mod+ArrowUp', does: 'Go to the line above', run: () => step(-1), when: () => Boolean(cardNow()) },
         { keys: 'Alt+Shift+ArrowUp', does: 'Move this line up', run: () => move('up') },
@@ -83,7 +109,8 @@
         { keys: '1.', does: 'Numbered list, then a space', builtIn: true },
         { keys: '[]', does: 'Checklist, then a space', builtIn: true },
         { keys: '>', does: 'Quote, then a space', builtIn: true },
-        { keys: '---', does: 'Divider, then a space', builtIn: true }
+        { keys: '---', does: 'Divider, then a space', builtIn: true },
+        { keys: '```', does: 'Code, then a space', builtIn: true }
       ]
     },
     {
