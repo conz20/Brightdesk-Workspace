@@ -83,6 +83,9 @@ These are configured build targets, not confirmation that a package has passed i
 - **More keyboard shortcuts**: callouts, dividers, the line above or below and email the page, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Workspace opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+- **Pages inside pages**: use the plus beside a page at the side, or choose Inside when you make one. Drag a page into another, or use Move. The way back is shown above the title. Deleting a page keeps the pages inside it.
+- **Mentions**: type @ anywhere in a line to mention a page, a person or a date. Click a page's name to open it. Renaming a page renames its mentions, and every page shows where it is mentioned.
+- **Pictures**: choose, paste or drop PNG, JPEG, GIF and WebP pictures of up to 25 MB, with a caption and four sizes. Large photographs are made smaller. Pictures stay on this device and are included in backups, which can now be up to 200 MB.
 - Type / at the start of a line to add a heading, list, checklist, table, callout, quote or divider. Keep typing to narrow the choices.
 - Press Enter to start the next line, and Shift+Enter for a new line in the same block. Type # , - , 1. , > , [] or --- and a space at the start of a line as a quick way to choose a block.
 - Add tables to a page. Use the plus buttons for another row or column, or press Tab in the last cell for another row. Tables are kept in backups.
@@ -115,7 +118,7 @@ The Workspace Home dashboard provides context-aware summaries, recent pages and 
 
 Aptos is local-system only. Aptos font files are not bundled or installed by Brightdesk; selections work only when the corresponding licensed family is already installed on the device.
 
-**Not included in this first version:** Live collaboration, shared workspaces, accounts, cloud sync, permissions, external integrations and connected multi-user components.
+**Not included in this first version:** Live collaboration, shared workspaces, telling people that they were mentioned, accounts, cloud sync, permissions, external integrations and connected multi-user components.
 
 ## Implementation status
 

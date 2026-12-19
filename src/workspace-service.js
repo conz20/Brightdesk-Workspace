@@ -1,7 +1,14 @@
 // Keeps this script's names out of the scope that all page scripts share.
 (() => {
 'use strict';
-const BLOCK_TYPES=new Set(['paragraph','heading','bullet','numbered','callout','quote','divider','checklist','table']);
+const links=typeof module!=='undefined'&&module.exports?require('./workspace-links.js'):window.BrightdeskWorkspaceLinks;
+const BLOCK_TYPES=new Set(['paragraph','heading','bullet','numbered','callout','quote','divider','checklist','table','picture']);
+const PICTURE_WIDTHS=new Set([25,50,75,100]);
+const pictureOf=(value,width=100)=>{
+ if(!value?.id||!value.name)throw new Error('Choose a picture first.');
+ if(!PICTURE_WIDTHS.has(width))throw new Error('Choose one of the picture sizes.');
+ return{id:String(value.id),name:String(value.name).slice(0,255),width};
+};
 const tableRows=value=>{
  const rows=Array.isArray(value)?value.filter(Array.isArray):[];
  const width=Math.max(0,...rows.map(row=>row.length));
@@ -103,16 +110,40 @@ function addPage(w,input={},opts={}){
  const n=clone(w),title=required(input.title,'Page title'),template=String(input.template??'blank');
  if(!PAGE_TEMPLATES.has(template))throw new Error('Choose a valid page template.');
  if(n.pages.some(p=>p.title.toLowerCase()===title.toLowerCase()))throw new Error('A page with that title already exists.');
+ if(input.parentId)findPage(n,input.parentId);
  const now=stamp(opts.now),blocks=PAGE_TEMPLATES.get(template).map(([type,content,items])=>normalizeBlock({type,content,items:items||[]}));
- n.pages.push({id:opts.id||makeId('page'),title,blocks,template,createdAt:now,updatedAt:now});n.updatedAt=now;return n;
+ n.pages.push({id:opts.id||makeId('page'),title,blocks,template,...(input.parentId?{parentId:input.parentId}:{}),createdAt:now,updatedAt:now});n.updatedAt=now;return n;
  }
-function renamePage(w,id,title,opts={}){const n=clone(w),page=findPage(n,id),next=required(title,'Page title');if(n.pages.some(p=>p.id!==id&&p.title.toLowerCase()===next.toLowerCase()))throw new Error('A page with that title already exists.');page.title=next;page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
-function deletePage(w,id,opts={}){const n=clone(w);if(n.pages.length===1)throw new Error('A workspace must keep at least one page.');if(!n.pages.some(p=>p.id===id))throw new Error('Page not found.');n.pages=n.pages.filter(p=>p.id!==id);n.updatedAt=stamp(opts.now);return n;}
-function normalizeBlock(input={},opts={}){const type=input.type||'paragraph';if(!BLOCK_TYPES.has(type))throw new Error('Unsupported block type.');let content=String(input.content??'');if(type==='table')return{id:opts.id||makeId('block'),type,content:'',items:[],rows:tableRows(input.rows||EMPTY_TABLE)};if(type!=='divider'&&type!=='checklist')content=required(content,'Block content',10000);if(type==='divider')content='';const items=type==='checklist'?(Array.isArray(input.items)?input.items.map((item,i)=>({id:opts.itemIds?.[i]||makeId('item'),text:required(typeof item==='string'?item:item.text,'Checklist item',500),checked:typeof item==='object'&&item.checked===true})):[]):[];return{id:opts.id||makeId('block'),type,content,items};}
+function renamePage(w,id,title,opts={}){const n=clone(w),page=findPage(n,id),next=required(title,'Page title');if(n.pages.some(p=>p.id!==id&&p.title.toLowerCase()===next.toLowerCase()))throw new Error('A page with that title already exists.');renameMentions(n,id,next);page.title=next;page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
+// Every "@Old name" follows the page. Words that only look like the name stay as they are.
+function renameMentions(n,id,title){
+ const names={pages:n.pages.map(p=>({id:p.id,title:p.title})),people:n.people||[]};
+ const next=(text,most)=>{const words=links.renameIn(text,names,id,title);return words.length>most?text:words;};
+ for(const p of n.pages)for(const b of p.blocks){b.content=next(b.content||'',10000);b.items.forEach(i=>{i.text=next(i.text,500);});}
+}
+function movePage(w,id,parentId,opts={}){
+ const n=clone(w),page=findPage(n,id);
+ if(parentId){
+  findPage(n,parentId);
+  if(parentId===id||links.isInside(n.pages,parentId,id))throw new Error('A page cannot go inside itself.');
+  page.parentId=parentId;
+ }else delete page.parentId;
+ page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;
+}
+function addPerson(w,name,opts={}){
+ const n=clone(w),next=required(name,'Name'),people=n.people||[];
+ if(people.some(p=>p.toLowerCase()===next.toLowerCase()))return n;
+ if(people.length>=1000)throw new Error('A workspace can keep 1000 people.');
+ n.people=[...people,next];n.updatedAt=stamp(opts.now);return n;
+}
+const picturesIn=items=>items.flatMap(w=>w.pages.flatMap(p=>(p.blocks||[]).flatMap(b=>b.picture?[b.picture.id]:[])));
+// The pages inside a deleted page are kept. They move up to where it was.
+function deletePage(w,id,opts={}){const n=clone(w);if(n.pages.length===1)throw new Error('A workspace must keep at least one page.');const gone=findPage(n,id);n.pages=n.pages.filter(p=>p.id!==id);n.pages.forEach(p=>{if(p.parentId!==id)return;if(gone.parentId)p.parentId=gone.parentId;else delete p.parentId;});n.updatedAt=stamp(opts.now);return n;}
+function normalizeBlock(input={},opts={}){const type=input.type||'paragraph';if(!BLOCK_TYPES.has(type))throw new Error('Unsupported block type.');let content=String(input.content??'');if(type==='table')return{id:opts.id||makeId('block'),type,content:'',items:[],rows:tableRows(input.rows||EMPTY_TABLE)};if(type==='picture')return{id:opts.id||makeId('block'),type,content:content.trim().slice(0,500),items:[],picture:pictureOf(input.picture,input.picture?.width)};if(type!=='divider'&&type!=='checklist')content=required(content,'Block content',10000);if(type==='divider')content='';const items=type==='checklist'?(Array.isArray(input.items)?input.items.map((item,i)=>({id:opts.itemIds?.[i]||makeId('item'),text:required(typeof item==='string'?item:item.text,'Checklist item',500),checked:typeof item==='object'&&item.checked===true})):[]):[];return{id:opts.id||makeId('block'),type,content,items};}
 function addBlock(w,pageId,input={},opts={}){const n=clone(w),page=findPage(n,pageId),block=normalizeBlock(input,opts),now=stamp(opts.now),after=page.blocks.findIndex(item=>item.id===opts.afterId);page.blocks.splice(after<0?page.blocks.length:after+1,0,block);page.updatedAt=now;n.updatedAt=now;return n;}
 // The block keeps its place and its name on the page, so only what it holds changes.
 function convertBlock(w,pageId,blockId,input={},opts={}){const n=clone(w),page=findPage(n,pageId),i=page.blocks.indexOf(findBlock(page,blockId));page.blocks[i]=normalizeBlock(input,{...opts,id:blockId});page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
-function updateBlock(w,pageId,blockId,patch={},opts={}){const n=clone(w),page=findPage(n,pageId),block=findBlock(page,blockId);if(block.type==='table'&&Object.hasOwn(patch,'rows'))block.rows=tableRows(patch.rows);if(Object.hasOwn(patch,'content'))block.content=block.type==='divider'?'':required(patch.content,'Block content',10000);page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
+function updateBlock(w,pageId,blockId,patch={},opts={}){const n=clone(w),page=findPage(n,pageId),block=findBlock(page,blockId);if(block.type==='table'&&Object.hasOwn(patch,'rows'))block.rows=tableRows(patch.rows);if(block.type==='picture'&&Object.hasOwn(patch,'width'))block.picture=pictureOf(block.picture,patch.width);if(Object.hasOwn(patch,'content'))block.content=block.type==='picture'?String(patch.content).trim().slice(0,500):block.type==='divider'?'':required(patch.content,'Block content',10000);page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
 function deleteBlock(w,pageId,blockId,opts={}){const n=clone(w),page=findPage(n,pageId);if(!page.blocks.some(b=>b.id===blockId))throw new Error('Block not found.');page.blocks=page.blocks.filter(b=>b.id!==blockId);page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
 function moveBlock(w,pageId,blockId,direction,opts={}){const n=clone(w),page=findPage(n,pageId),i=page.blocks.findIndex(b=>b.id===blockId);if(i<0)throw new Error('Block not found.');if(!['up','down'].includes(direction))throw new Error('Choose up or down.');const j=direction==='up'?i-1:i+1;if(j>=0&&j<page.blocks.length)[page.blocks[i],page.blocks[j]]=[page.blocks[j],page.blocks[i]];page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
 function addChecklistItem(w,pageId,blockId,text,opts={}){const n=clone(w),page=findPage(n,pageId),block=findBlock(page,blockId);if(block.type!=='checklist')throw new Error('That block is not a checklist.');block.items.push({id:opts.id||makeId('item'),text:required(text,'Checklist item',500),checked:false});page.updatedAt=stamp(opts.now);n.updatedAt=page.updatedAt;return n;}
@@ -400,5 +431,5 @@ function searchResources(w,query=''){
  const q=String(query??'').trim().toLowerCase();
  return(Array.isArray(w.resources)?w.resources:[]).filter(resource=>!q||[resource.title,resource.fileName,resource.extension,resource.category,resource.description].some(value=>String(value??'').toLowerCase().includes(q))).map(resource=>({...resource,projectIds:Array.isArray(resource.projectIds)?[...resource.projectIds]:[]}));
 }
-const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,createOperation,updateOperation,deleteOperation,searchOperations,createGoal,updateGoal,deleteGoal,searchGoals,createResource,updateResource,deleteResource,searchResources,renameWorkspace,addPage,renamePage,deletePage,addBlock,convertBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={createWorkspace,migrateWorkspaces,createProject,updateProject,deleteProject,searchProjects,createClient,updateClient,deleteClient,searchClients,createMeeting,updateMeeting,deleteMeeting,searchMeetings,createOperation,updateOperation,deleteOperation,searchOperations,createGoal,updateGoal,deleteGoal,searchGoals,createResource,updateResource,deleteResource,searchResources,renameWorkspace,addPage,movePage,addPerson,picturesIn,renamePage,deletePage,addBlock,convertBlock,updateBlock,deleteBlock,moveBlock,addChecklistItem,updateChecklistItem,toggleChecklistItem,deleteChecklistItem,deleteWorkspace,searchPages};if(typeof window!=='undefined')window.BrightdeskWorkspaceService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

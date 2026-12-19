@@ -50,6 +50,13 @@
       start: ''
     },
     {
+      type: 'picture',
+      icon: 'picture',
+      caption: 'Picture',
+      words: 'picture image photo',
+      start: ''
+    },
+    {
       type: 'callout',
       icon: 'caption',
       caption: 'Callout',

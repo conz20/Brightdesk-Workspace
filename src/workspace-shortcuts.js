@@ -33,7 +33,7 @@
     );
     focusIn(cardOf(blockId));
   }
-  const simple = type => !['table', 'checklist', 'divider'].includes(type);
+  const simple = type => !['table', 'checklist', 'divider', 'picture'].includes(type);
   const turn = type =>
     onLine(({ api, workspace, pageId, id, block, content }) => {
       const keeps = simple(type) && simple(block.type) && typeof content === 'string' && content;
@@ -77,6 +77,7 @@
       name: 'Signs to start a line',
       entries: [
         { keys: '/', does: 'Choose what to add', builtIn: true },
+        { keys: '@', does: 'Mention a page, a person or a date, anywhere in a line', builtIn: true },
         { keys: '#', does: 'Heading, then a space', builtIn: true },
         { keys: '-', does: 'Bulleted list, then a space', builtIn: true },
         { keys: '1.', does: 'Numbered list, then a space', builtIn: true },
@@ -89,6 +90,7 @@
       name: 'Pages',
       entries: [
         { keys: 'Mod+N', does: 'New page', press: 'New page' },
+        { keys: 'Mod+Alt+N', does: 'New page inside this page', run: () => ui().newPage(ui().page()?.id) },
         { keys: 'Mod+Shift+N', does: 'New workspace', press: 'New workspace' },
         { keys: 'F2', does: 'Rename this page', press: 'Rename' },
         { keys: 'Mod+Shift+E', does: 'Email as text', run: () => void BrightdeskFrame.email(false) }
