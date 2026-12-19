@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
-import { searchTextMatchesPacked } from "./rust-engine.mjs";
+import { engineInfo, searchTextMatchesPacked } from "./rust-engine.mjs";
 import fallbackModule from "../src/rust-engine-fallback.js";
 
 const fallback = fallbackModule.createJavaScriptFallback();
+const nativeInfo = engineInfo();
+if (nativeInfo.native !== true) {
+  throw new Error("The Workspace page-search benchmark requires the compiled Rust native engine.");
+}
 const pageCount = 3_000;
 const fields = [];
 for (let index = 0; index < pageCount; index += 1) {
