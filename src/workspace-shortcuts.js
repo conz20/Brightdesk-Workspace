@@ -33,7 +33,7 @@
     );
     focusIn(cardOf(blockId));
   }
-  const simple = type => !['table', 'checklist', 'divider', 'picture', 'voting', 'tracker', 'board'].includes(type);
+  const simple = type => !['table', 'checklist', 'divider', 'picture', 'voting', 'tracker', 'board', 'contents'].includes(type);
   const turn = type =>
     onLine(({ api, workspace, pageId, id, block, content }) => {
       const keeps = simple(type) && simple(block.type) && typeof content === 'string' && content;
@@ -88,6 +88,8 @@
         { keys: 'Mod+Alt+P', does: 'Progress tracker', run: () => turn('tracker') },
         { keys: 'Mod+Alt+B', does: 'Board', run: () => turn('board') },
         { keys: 'Mod+Alt+K', does: 'Code', run: () => turn('code') },
+        { keys: 'Mod+Alt+O', does: 'Table of contents', run: () => turn('contents') },
+        { keys: 'Mod+Alt+E', does: 'Emoji', run: () => BrightdeskWorkspaceLooks.openEmojis() },
         { keys: 'Mod+Alt+M', does: 'Comment on this line', run: comment },
         { keys: 'Mod+Alt+F', does: 'Fold or open this section', run: fold },
         { keys: 'Mod+ArrowDown', does: 'Go to the line below', run: () => step(1), when: () => Boolean(cardNow()) },
@@ -104,6 +106,7 @@
       entries: [
         { keys: '/', does: 'Choose what to add', builtIn: true },
         { keys: '@', does: 'Mention a page, a person or a date, anywhere in a line', builtIn: true },
+        { keys: ':', does: 'An emoji by its name, anywhere in a line', builtIn: true },
         { keys: '#', does: 'Heading, then a space', builtIn: true },
         { keys: '-', does: 'Bulleted list, then a space', builtIn: true },
         { keys: '1.', does: 'Numbered list, then a space', builtIn: true },
@@ -119,6 +122,8 @@
         { keys: 'Mod+N', does: 'New page', press: 'New page' },
         { keys: 'Mod+Alt+N', does: 'New page inside this page', run: () => ui().newPage(ui().page()?.id) },
         { keys: 'Mod+Shift+N', does: 'New workspace', press: 'New workspace' },
+        { keys: 'Mod+F', does: 'Find in this page', run: () => BrightdeskWorkspaceLooks.openFind() },
+        { keys: 'Mod+Alt+S', does: 'Add this page to the favourites, or take it out', run: () => BrightdeskWorkspaceLooks.toggleFavourite() },
         { keys: 'F2', does: 'Rename this page', press: 'Rename' },
         { keys: 'Mod+Shift+E', does: 'Email as text', run: () => void BrightdeskFrame.email(false) }
       ]

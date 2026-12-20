@@ -3,7 +3,21 @@
   'use strict';
   const links = typeof module !== 'undefined' && module.exports ? require('./workspace-links.js') : window.BrightdeskWorkspaceLinks;
   const parts = typeof module !== 'undefined' && module.exports ? require('./workspace-components.js') : window.BrightdeskWorkspaceParts;
-  const BLOCK_TYPES = new Set(['paragraph', 'heading', 'bullet', 'numbered', 'callout', 'quote', 'divider', 'checklist', 'table', 'picture', ...parts.TYPES]);
+  const extras = typeof module !== 'undefined' && module.exports ? require('./workspace-extras.js') : window.BrightdeskWorkspaceExtras;
+  const BLOCK_TYPES = new Set([
+    'contents',
+    'paragraph',
+    'heading',
+    'bullet',
+    'numbered',
+    'callout',
+    'quote',
+    'divider',
+    'checklist',
+    'table',
+    'picture',
+    ...parts.TYPES
+  ]);
   const PICTURE_WIDTHS = new Set([25, 50, 75, 100]);
   const pictureOf = (value, width = 100) => {
     if (!value?.id || !value.name) throw new Error('Choose a picture first.');
@@ -16,6 +30,7 @@
     if (!rows.length || !width || rows.length > 500 || width > 50) throw new Error('A table needs between 1 and 500 rows and 1 and 50 columns.');
     return rows.map(row => Array.from({ length: width }, (_, i) => String(row[i] ?? '').slice(0, 1000)));
   };
+  const keptTable = (rows, more) => ({ rows, ...extras.tableMore(rows[0].length, more) });
   const EMPTY_TABLE = [
     ['', '', ''],
     ['', '', ''],
@@ -414,7 +429,39 @@
     n.updatedAt = stamp(opts.now);
     return n;
   }
-  const picturesIn = items => items.flatMap(w => w.pages.flatMap(p => (p.blocks || []).flatMap(b => (b.picture ? [b.picture.id] : []))));
+  const picturesIn = items => items.flatMap(w => w.pages.flatMap(p => [p.cover, ...(p.blocks || [])].flatMap(b => (b?.picture ? [b.picture.id] : []))));
+  function setLooks(w, id, patch = {}, opts = {}) {
+    const n = clone(w),
+      page = findPage(n, id),
+      looks = extras.cleanLooks({ icon: page.icon, cover: page.cover, favourite: page.favourite, ...patch });
+    for (const key of ['icon', 'cover', 'favourite']) delete page[key];
+    Object.assign(page, looks);
+    n.updatedAt = stamp(opts.now);
+    return n;
+  }
+  // Shows the same piece on another page. From then on a change to one changes all of them, see keepSame.
+  function shareBlock(w, pageId, blockId, toPageId, opts = {}) {
+    const n = clone(w),
+      block = findBlock(findPage(n, pageId), blockId),
+      target = findPage(n, toPageId);
+    if (block.shareId && target.blocks.some(b => b.shareId === block.shareId)) throw new Error('It is already on that page.');
+    block.shareId ||= makeId('share');
+    const { comments: _comments, folded: _folded, ...copy } = structuredClone(block);
+    target.blocks.push({ ...copy, id: opts.id || makeId('block') });
+    target.updatedAt = stamp(opts.now);
+    n.updatedAt = target.updatedAt;
+    return n;
+  }
+  function letGoBlock(w, pageId, blockId, opts = {}) {
+    const n = clone(w),
+      block = findBlock(findPage(n, pageId), blockId),
+      { shareId } = block;
+    delete block.shareId;
+    const left = n.pages.flatMap(p => p.blocks).filter(b => shareId && b.shareId === shareId);
+    if (left.length === 1) delete left[0].shareId;
+    n.updatedAt = stamp(opts.now);
+    return n;
+  }
   // The pages inside a deleted page are kept. They move up to where it was.
   function deletePage(w, id, opts = {}) {
     const n = clone(w);
@@ -433,7 +480,8 @@
     const type = input.type || 'paragraph';
     if (!BLOCK_TYPES.has(type)) throw new Error('Unsupported block type.');
     let content = String(input.content ?? '');
-    if (type === 'table') return { id: opts.id || makeId('block'), type, content: '', items: [], rows: tableRows(input.rows || EMPTY_TABLE) };
+    if (type === 'table') return { id: opts.id || makeId('block'), type, content: '', items: [], ...keptTable(tableRows(input.rows || EMPTY_TABLE), input) };
+    if (type === 'contents') return { id: opts.id || makeId('block'), type, content: '', items: [] };
     if (type === 'picture')
       return {
         id: opts.id || makeId('block'),
@@ -475,8 +523,8 @@
     const n = clone(w),
       page = findPage(n, pageId),
       i = page.blocks.indexOf(findBlock(page, blockId));
-    const { comments } = page.blocks[i];
-    page.blocks[i] = { ...normalizeBlock(input, { ...opts, id: blockId }), ...(comments ? { comments } : {}) };
+    const { comments, shareId } = page.blocks[i];
+    page.blocks[i] = { ...normalizeBlock(input, { ...opts, id: blockId }), ...(comments ? { comments } : {}), ...(shareId ? { shareId } : {}) };
     page.updatedAt = stamp(opts.now);
     n.updatedAt = page.updatedAt;
     return n;
@@ -485,7 +533,12 @@
     const n = clone(w),
       page = findPage(n, pageId),
       block = findBlock(page, blockId);
-    if (block.type === 'table' && Object.hasOwn(patch, 'rows')) block.rows = tableRows(patch.rows);
+    if (block.type === 'table') {
+      const kept = keptTable(patch.rows ? tableRows(patch.rows) : block.rows, { totals: block.totals, filters: block.filters, ...patch });
+      delete block.totals;
+      delete block.filters;
+      Object.assign(block, kept);
+    }
     if (block.type === 'picture' && Object.hasOwn(patch, 'width')) block.picture = pictureOf(block.picture, patch.width);
     if (parts.TYPES.includes(block.type) && Object.hasOwn(patch, 'data')) block.data = parts.clean(block.type, patch.data);
     if (Object.hasOwn(patch, 'content'))
@@ -496,7 +549,7 @@
             ? ''
             : block.type === 'picture'
               ? String(patch.content).trim().slice(0, 500)
-              : block.type === 'divider'
+              : ['divider', 'contents', 'table'].includes(block.type)
                 ? ''
                 : required(patch.content, 'Block content', 10000);
     page.updatedAt = stamp(opts.now);
@@ -616,7 +669,7 @@
   }
   // Everything a page search looks through. The Rust search and the JavaScript search both use it.
   function searchFields(p) {
-    return [p.title, ...p.blocks.flatMap(b => [b.content, parts.words(b), ...b.items.map(i => i.text)])].map(value => String(value ?? ''));
+    return [p.title, ...p.blocks.flatMap(b => [b.content, parts.words(b), ...(b.rows?.flat() || []), ...b.items.map(i => i.text)])].map(value => String(value ?? ''));
   }
   function searchPages(w, query, matchedPageIds) {
     const q = String(query || '')
@@ -1254,6 +1307,10 @@
     movePage,
     addPerson,
     picturesIn,
+    setLooks,
+    shareBlock,
+    letGoBlock,
+    keepSame: extras.keepSame,
     renamePage,
     deletePage,
     addBlock,

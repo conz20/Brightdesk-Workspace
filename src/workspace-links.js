@@ -91,6 +91,17 @@
       page => page.id !== id && page.blocks.some(block => wordsOf(block).some(text => segments(text, workspace).some(part => part.id === id)))
     );
 
+  // The same pages, each with the lines that name this one.
+  const linksTo = (workspace, id) =>
+    mentioning(workspace, id).map(page => ({
+      page,
+      lines: page.blocks.flatMap(block =>
+        wordsOf(block)
+          .filter(text => segments(text, workspace).some(part => part.id === id))
+          .map(text => ({ blockId: block.id, text }))
+      )
+    }));
+
   return Object.freeze({
     dateWords,
     pathTo,
@@ -99,6 +110,7 @@
     segments,
     askedFor,
     renameIn,
-    mentioning
+    mentioning,
+    linksTo
   });
 });

@@ -13,6 +13,8 @@
   const mentions = window.BrightdeskWorkspaceMentions;
   const comments = window.BrightdeskWorkspaceComments;
   const parts = window.BrightdeskWorkspaceParts;
+  const extras = window.BrightdeskWorkspaceExtras;
+  const looks = window.BrightdeskWorkspaceLooks;
   const DRAGGED = 'application/x-brightdesk-page';
   let add = null;
   let path = null;
@@ -63,15 +65,17 @@
   }
   const cardOf = id => document.querySelector(`#workspace-block-list [data-block-id="${CSS.escape(id)}"]`);
 
+  // There is nothing to write in these, so a new line follows them.
+  const isDrawn = type => ['divider', 'contents'].includes(type);
   function convert(field, id, type) {
     const unused = field.defaultValue === '' || pageBlocks.BLOCKS.some(block => block.start === field.defaultValue);
     field.value = field.defaultValue;
     if (type === 'picture') return pictures.choose(files => void addPictures(files, unused ? { insteadOf: id } : { afterId: id }));
     ui().change((api, workspace, pageId) => {
       const changed = api.convertBlock(workspace, pageId, id, { type, content: startOf(type) });
-      return type === 'divider' ? api.addBlock(changed, pageId, { type: 'paragraph', content: startOf('paragraph') }, { afterId: id }) : changed;
+      return isDrawn(type) ? api.addBlock(changed, pageId, { type: 'paragraph', content: startOf('paragraph') }, { afterId: id }) : changed;
     });
-    writeIn(type === 'divider' ? cardOf(id)?.nextElementSibling : cardOf(id));
+    writeIn(isDrawn(type) ? cardOf(id)?.nextElementSibling : cardOf(id));
     return undefined;
   }
 
@@ -191,6 +195,18 @@
     path.hidden = !holders.length;
     path.replaceChildren(...holders.flatMap(item => [toPage(item), make('span', { text: '/' })]));
     const group = (caption, pages) => (pages.length ? [make('div', {}, [make('b', { text: caption }), ...pages.map(toPage)])] : []);
+    const linkedFrom = found => {
+      if (!found.length) return [];
+      const rows = found.map(({ page: from, lines }) => {
+        const line = make('button', { type: 'button', className: 'workspace-link-line', text: lines[0].text, title: 'Open the page at this line' });
+        line.addEventListener('click', () => {
+          ui().openPage(from.id);
+          comments.goTo(lines[0].blockId);
+        });
+        return make('p', {}, [toPage(from), line, ...(lines.length > 1 ? [make('small', { text: `and ${lines.length - 1} more` })] : [])]);
+      });
+      return [make('div', { className: 'workspace-linked' }, [make('b', { text: `Pages that link here (${found.length})` }), ...rows])];
+    };
     around.replaceChildren(
       ...(page
         ? [
@@ -198,7 +214,7 @@
               'Pages inside',
               workspace.pages.filter(item => item.parentId === page.id)
             ),
-            ...group('Mentioned in', links.mentioning(workspace, page.id))
+            ...linkedFrom(links.linksTo(workspace, page.id))
           ]
         : [])
     );
@@ -211,6 +227,7 @@
     document.querySelectorAll('#workspace-block-list .workspace-block').forEach(arrangeBlock);
     comments.arrange(pageOpen() && !$('workspace-add-block').hidden ? ui().page() : null);
     arrangeAround();
+    looks.arrange();
     add.hidden = !pageOpen() || $('workspace-add-block').hidden;
     renderToolbar();
   }
@@ -229,7 +246,16 @@
       .map(block => {
         if (block.type === 'divider') return '----------';
         if (block.type === 'picture') return `[Picture: ${block.content || block.picture.name}]`;
-        if (block.type === 'table') return block.rows.map(row => row.join('\t')).join('\n');
+        if (block.type === 'table')
+          return extras
+            .asRows(block)
+            .map(row => row.join('\t'))
+            .join('\n');
+        if (block.type === 'contents')
+          return extras
+            .contentsOf(page.blocks)
+            .map(line => `- ${line.text}`)
+            .join('\n');
         if (parts.isTable(block.type))
           return parts
             .table(block)
@@ -251,7 +277,7 @@
     if (shown)
       return [make('h1', { text: title }), ...[...shown.querySelectorAll('[role="listitem"], article')].map(item => make('p', { text: item.innerText }))];
     return [
-      make('h1', { text: title }),
+      make('h1', { text: page.icon ? `${page.icon} ${title}` : title }),
       ...page.blocks.map(block => {
         if (block.type === 'heading') return make('h2', { text: block.content });
         if (block.type === 'divider') return make('hr');
@@ -260,7 +286,16 @@
           image.style.width = `${block.picture.width}%`;
           return make('figure', {}, [image, make('figcaption', { text: block.content })]);
         }
-        if (block.type === 'table') return frame.printTable(block.rows[0], block.rows.slice(1));
+        if (block.type === 'table') {
+          const [names, ...rows] = extras.asRows(block);
+          return frame.printTable(names, rows);
+        }
+        if (block.type === 'contents')
+          return make(
+            'ul',
+            {},
+            extras.contentsOf(page.blocks).map(line => make('li', { text: line.text }))
+          );
         if (parts.isTable(block.type)) {
           const [names, ...rows] = parts.table(block);
           return frame.printTable(names, rows);
@@ -302,6 +337,7 @@
     path.setAttribute('aria-label', 'Pages that hold this page');
     list.after(add, around);
     $('workspace-page-title').before(path);
+    looks.setUp(panel, ui);
     takePages($('workspace-pages-section').querySelector('.workspace-pages-heading'), '');
     list.addEventListener('dragover', event => event.dataTransfer.types.includes('Files') && event.preventDefault());
     list.addEventListener('drop', event => {
@@ -406,6 +442,8 @@
       );
       const open = page && !$('workspace-add-block').hidden ? ui().page() : null;
       if (open) {
+        bar(toolbar, 'smile', 'Emoji', () => looks.openEmojis(), { hint: 'Emoji: add one where the cursor was' }).classList.add('is-only-icon');
+        bar(toolbar, 'find', 'Find', () => looks.openFind(), { hint: 'Find words in this page' }).classList.add('is-only-icon');
         const count = comments.count(open);
         bar(
           toolbar,
@@ -427,8 +465,8 @@
                 { caption: 'Fold every section', pick: () => ui().change((api, workspace, pageId) => api.foldSections(workspace, pageId, true)) },
                 { caption: 'Open every section', pick: () => ui().change((api, workspace, pageId) => api.foldSections(workspace, pageId, false)) }
               ]),
-            { menu: true, hint: 'Fold or open the lines under the headings' }
-          );
+            { menu: true, hint: 'Sections: fold or open the lines under the headings' }
+          ).classList.add('is-only-icon');
       }
       const font = $('workspace-page-font');
       if (page) {

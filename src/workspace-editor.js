@@ -33,6 +33,7 @@ function load(){
 function apply(next){
  const i=workspaces.findIndex(w=>w.id===next.id);
  if(i<0){status('The selected workspace is no longer available.');return false;}
+ next=api().keepSame(workspaces[i],next);
  const previous=workspaces.slice();
  workspaces[i]=next;
  if(!save()){workspaces=previous;render();return false;}
@@ -41,7 +42,7 @@ function apply(next){
 // Keeps a change that is already on the screen, without drawing the page again.
 function quiet(action){
  try{
-  const next=action(api(),current(),page().id);
+  const next=api().keepSame(current(),action(api(),current(),page().id));
   workspaces[workspaces.findIndex(w=>w.id===next.id)]=next;
   return save();
  }catch(e){status(e.message);return false;}
@@ -477,7 +478,8 @@ function draw(){
  p.blocks.forEach(block=>{
   const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;card.dataset.blockId=block.id;
   const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(current(),p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(current(),p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(current(),p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);
-  if(block.type==='table')card.append(window.BrightdeskPageBlocks.drawTable(block,(rows,place)=>{try{apply(api().updateBlock(current(),p.id,block.id,{rows}));if(place)document.querySelector('#workspace-block-list [data-block-id="'+block.id+'"] table')?.rows[place[0]]?.cells[place[1]]?.querySelector('input')?.focus();}catch(e){status(e.message);}}));
+  if(block.type==='table')card.append(window.BrightdeskWorkspaceTable.draw(block,()=>window.BrightdeskWorkspaceUI));
+  else if(block.type==='contents')card.append(window.BrightdeskWorkspaceLooks.drawContents());
   else if(block.type==='picture')card.append(window.BrightdeskWorkspacePictures.draw(block,patch=>{try{apply(api().updateBlock(current(),p.id,block.id,patch));}catch(e){status(e.message);}}));
   else if(window.BrightdeskWorkspaceParts.TYPES.includes(block.type))card.append(window.BrightdeskWorkspaceComponents.draw(block,()=>window.BrightdeskWorkspaceUI));
   else if(block.type==='divider'){const line=document.createElement('hr');card.append(line);}
