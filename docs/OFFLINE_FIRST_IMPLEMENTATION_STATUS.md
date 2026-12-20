@@ -65,4 +65,19 @@ Commit `74de8f5e577c110762a74f318e3895f28b4e2547`, Node.js 26.14.0, Rust 1.100.1
 
 Benchmark on Linux x64 (two cores): Local page search: Rust 12.48x faster. Same result.
 
-**Not shown by these builds:** running the installer itself, upgrading, removing, and the offline and reconnection tests in section 8 of the contract.
+## Installed product evidence, 20 December 2026
+
+`node scripts/verify-installer.js <win|mac|linux> <installer folder>` installs the finished installer, makes work through the product's own window with the internet cut off, ends the program without warning, opens it again, loses and regains the connection, installs again over the top, checks the work is still there, and uninstalls. Node.js 26.14.0, Electron 45.8.0.
+
+| System | Result |
+| --- | --- |
+| Linux x64, deb and AppImage, built and run locally (Ubuntu 24.04) | Passed |
+| Windows and macOS installers | Outstanding: runs in this repository's installer job |
+
+The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
+
+This check found that the program did not open at all, because of a stray bracket in `src/main.js`. Fixed and tested.
+
+A Rust module that was cut short ended the whole program on Linux. Its length is now checked before loading, and the JavaScript version takes over. The check has unit tests here; opening the packaged program with a damaged module was done in Planner and Lists.
+
+**Still outstanding:** upgrading from an older version (no earlier release exists, so the same version was installed again), an internet connection that is slow or drops part-way through a font download, and import and export of files while offline.
