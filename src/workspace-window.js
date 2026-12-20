@@ -357,6 +357,20 @@
         { caption: 'New page', pick: () => $('workspace-add-page').click() },
         { caption: 'New workspace', drawing: 'pages', pick: () => $('workspace-add').click() }
       ],
+      templates: {
+        items: window.BrightdeskWorkspaceTemplates.items,
+        open: id => {
+          let made;
+          const isAdded = ui().change((service, workspace) => {
+            made = window.BrightdeskWorkspaceTemplates.addTo(service, workspace, id);
+            return made.workspace;
+          });
+          if (isAdded) ui().openPage(made.pageId);
+        },
+        note: 'The picture shows what opens. Dates are counted from today, and you can change everything.',
+        shape: '4 / 3',
+        width: 230
+      },
       exportCaption: 'Back up all workspaces…',
       exportFile: () => $('workspace-home-backup-button').click(),
       read: () => ui().read(),
