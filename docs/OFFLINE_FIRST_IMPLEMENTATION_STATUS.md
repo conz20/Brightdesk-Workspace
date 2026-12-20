@@ -52,3 +52,17 @@ The existing Cargo workspace, N-API 8 `brightdesk-engine`, native loader, JavaSc
 Record repository, full commit SHA, build/version, OS/version/architecture, network isolation method, procedure, result, benchmark and CI/report link. Use synthetic workspace data; do not log private content, attachment names or paths.
 
 A Rust crate or exported IPC method alone does not prove Workspace uses Rust in a real workflow.
+
+## Packaged Rust evidence, 20 December 2026
+
+Commit `74de8f5e577c110762a74f318e3895f28b4e2547`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+
+| Build | Result | Rust inside the packaged program |
+| --- | --- | --- |
+| [Build linux installer](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50559981347/job/156008514016) | success | Loaded and gave the right answer (linux x64) |
+| [Build mac installer](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50559981347/job/156008513916) | success | Loaded and gave the right answer (darwin arm64) |
+| [Build win installer](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50559981347/job/156008513901) | success | Loaded and gave the right answer (win32 x64) |
+
+Benchmark on Linux x64 (two cores): Local page search: Rust 12.48x faster. Same result.
+
+**Not shown by these builds:** running the installer itself, upgrading, removing, and the offline and reconnection tests in section 8 of the contract.
