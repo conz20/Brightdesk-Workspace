@@ -127,7 +127,6 @@ ipcMain.handle('native:search-text-matches-packed', (event, query, candidates) =
   for (const character of candidates) {
     if (character.codePointAt(0) > 127) throw new TypeError('The packed local page-search text must be ASCII.');
   }
-  }
   return nativeEngine.searchTextMatchesPacked(query, candidates);
 });
 
