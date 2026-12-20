@@ -92,12 +92,22 @@ These are configured build targets, not confirmation that a package has passed i
 - **Boards**: columns of cards on the page. Drag cards between columns or move them with their arrows.
 - **Code**: a box for code in eighteen languages, with coloured words and a Copy button. Type ``` and a space to start one.
 - **Folding sections**: fold the lines under a heading away, one section at a time or all of them.
+- **Table of contents**: lists the headings of the page and follows them. Click one to go there.
+- **Emojis**: more than 1,900, with a search. Use the Emoji button, or type a colon and the start of a name, such as :cake. They are drawn by the fonts of your computer, so they look different on Windows, macOS and Linux.
+- **Favourites**: mark a page with the star above its title and it is listed at the top of the side.
+- **Find in this page** with Ctrl+F (Command+F on a Mac). Every place is marked, also in tables, and a folded section opens by itself.
+- **Pages that link here**: under each page, with the line that mentions it. Click the line to go to it.
+- **One piece on several pages**: use the link button beside a line, table, checklist or board to show it on another page as well. A change on one page changes all of them. Comments stay with their own page.
+- **Tables that sort, filter and calculate**: use the arrow beside a heading to sort, choose which rows to show, or add a total. Start a cell with = to calculate, for example =[Price]*[Amount] with the names of the columns, or =B2*C2.
+- **Page icons and covers**: an emoji as the icon, and one of ten covers, a photo of your own, or none. Photos stay on this device and are included in backups.
 - **Comments** on any line, with answers, in a pane beside the page. Settled comments are put away and can be opened again. Comments stay on this device and are included in backups.
 - Type / at the start of a line to add a heading, list, checklist, table, callout, quote or divider. Keep typing to narrow the choices.
 - Press Enter to start the next line, and Shift+Enter for a new line in the same block. Type # , - , 1. , > , [] or --- and a space at the start of a line as a quick way to choose a block.
 - Add tables to a page. Use the plus buttons for another row or column, or press Tab in the last cell for another row. Tables are kept in backups.
 
 The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
+
+The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT License), kept in `src/vendor/emoji/` with its licence. No font is added for them.
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/workspace-window.js` holds the parts that belong to Workspace. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when Workspace is packaged; Workspace itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 

@@ -33,3 +33,76 @@ html.bd-loop .bd-panel .workspace-picture input[type="text"] { flex: 1; min-widt
 html.bd-loop .bd-panel .workspace-picture input[type="text"]:is(:hover, :focus) { border-color: var(--bd-rule); }
 html.bd-loop .bd-panel .workspace-picture select { width: auto; height: 28px; min-height: 0; padding: 0 6px; font-size: 12.5px; opacity: 0; }
 html.bd-loop .workspace-picture:is(:hover, :focus-within) select { opacity: 1; }
+
+/* Tables that sort, filter and calculate */
+html.bd-loop .workspace-table th { position: relative; }
+html.bd-loop .bd-panel .workspace-table th input { padding-right: 30px; }
+html.bd-loop .workspace-table :is(tr > :last-child) { width: 26px; background: none; border: 0; text-align: center; }
+html.bd-loop .workspace-table :is(.workspace-column-menu, .workspace-row-delete) { display: grid; place-items: center; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; box-shadow: none; cursor: pointer; }
+html.bd-loop .workspace-table .workspace-column-menu { position: absolute; top: 6px; right: 4px; }
+html.bd-loop .workspace-table :is(.workspace-column-menu, .workspace-row-delete):hover { color: var(--bd-ink2); background: var(--bd-hover); }
+html.bd-loop .workspace-table .workspace-column-menu.is-on { color: var(--bd-accent2); background: var(--bd-tint); }
+html.bd-loop .workspace-table tr:not(:hover, :focus-within) .workspace-row-delete { opacity: 0; }
+html.bd-loop .workspace-table tfoot td { height: 32px; padding: 0 9px; color: var(--bd-quiet); background: var(--bd-bar); font-size: 13px; font-weight: 600; }
+html.bd-loop .workspace-table tfoot tr:empty { display: none; }
+html.bd-loop .workspace-table .is-worked-out { background: color-mix(in srgb, var(--bd-tint) 45%, transparent); }
+html.bd-loop .workspace-table > .workspace-show-all { grid-column: 1 / -1; justify-self: start; height: 26px; padding: 0 9px; color: var(--bd-accent2); background: var(--bd-tint); font-size: 12.5px; opacity: 1; }
+html.bd-loop .workspace-values { display: grid; gap: 2px; max-height: 320px; overflow: auto; }
+html.bd-loop.bd-window .bd-dialog .workspace-value { display: flex; align-items: center; gap: 9px; margin: 0; padding: 5px 2px; }
+html.bd-loop.bd-window .bd-dialog .workspace-value:first-child { border-bottom: 1px solid var(--bd-rule); font-weight: 600; }
+html.bd-loop.bd-window .bd-dialog .workspace-value input { width: auto; min-height: 0; margin: 0; }
+
+/* Icons, covers and favourites */
+html.bd-loop .workspace-content.has-cover:not([hidden])::before { background: var(--cover) center / cover no-repeat; }
+html.bd-loop .workspace-content.no-cover:not([hidden])::before { display: none; }
+html.bd-loop .bd-panel .workspace-page-icon:not([hidden]) { position: relative; z-index: 1; display: block; width: auto; height: 62px; min-height: 0; margin: -60px 0 4px -6px; padding: 0 6px; background: none; border: 0; border-radius: 8px; box-shadow: none; font-size: 46px; line-height: 62px; cursor: pointer; }
+html.bd-loop .no-cover .workspace-page-icon:not([hidden]) { margin-top: 0; }
+html.bd-loop .workspace-page-icon:hover { background: var(--bd-hover); }
+html.bd-loop .workspace-page-looks:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px -8px; }
+html.bd-loop .bd-panel .workspace-page-looks button { display: inline-flex; align-items: center; gap: 6px; width: auto; height: 27px; min-height: 0; margin: 0; padding: 0 8px; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; box-shadow: none; font: inherit; font-size: 12.5px; cursor: pointer; }
+html.bd-loop .bd-panel .workspace-page-looks button:hover { color: var(--bd-ink2); background: var(--bd-hover); }
+html.bd-loop .workspace-page-looks button[aria-pressed="true"] svg * { fill: #e3a008; stroke: #e3a008; }
+html.bd-loop .workspace-sign { display: inline-block; min-width: 19px; margin-right: 5px; font-size: 14px; }
+html.bd-loop .bd-panel .workspace-favourite { display: flex; align-items: center; gap: 7px; width: 100%; }
+html.bd-loop .workspace-favourite > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-loop .workspace-covers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 0 0 14px; }
+html.bd-loop.bd-window .bd-dialog .workspace-cover { display: flex; align-items: end; width: auto; height: 58px; padding: 6px 9px; color: #fff; background: #706ac4 center / cover no-repeat; border: 2px solid transparent; border-radius: 6px; font-weight: 600; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+html.bd-loop.bd-window .bd-dialog .workspace-cover.is-hills { background: linear-gradient(#cfcbf1 45%, #9d97e2 45% 70%, #706ac4 70%); }
+html.bd-loop.bd-window .bd-dialog .workspace-cover.is-none { color: var(--bd-ink2); background: none; border-color: var(--bd-rule); text-shadow: none; }
+html.bd-loop.bd-window .bd-dialog .workspace-cover[aria-pressed="true"] { outline: 2px solid var(--bd-accent2); outline-offset: 1px; }
+
+/* Emojis */
+html.bd-loop #toolbar .is-only-icon { gap: 0; font-size: 0; }
+html.bd-loop.bd-window .bd-dialog.is-emojis { width: 520px; }
+html.bd-loop .workspace-emoji-tabs { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0; }
+html.bd-loop.bd-window .bd-dialog .workspace-emoji-tabs button { height: 28px; min-height: 0; padding: 0 9px; color: var(--bd-ink2); background: none; border: 0; border-radius: 4px; font-size: 12.5px; }
+html.bd-loop.bd-window .bd-dialog .workspace-emoji-tabs button[aria-pressed="true"] { background: var(--bd-tint); font-weight: 600; }
+html.bd-loop .workspace-emojis { display: grid; grid-template-columns: repeat(auto-fill, 40px); align-content: start; height: 260px; overflow: auto; }
+html.bd-loop.bd-window .bd-dialog .workspace-emojis button { width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 6px; font-size: 23px; line-height: 1; }
+html.bd-loop.bd-window .bd-dialog .workspace-emojis button:is(:hover, :focus-visible) { background: var(--bd-tint); }
+html.bd-loop .bd-dialog.is-emojis small { display: block; margin: 8px 0 0; color: var(--bd-quiet); }
+html.bd-loop.bd-window .bd-dialog .workspace-no-icon { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+/* The table of contents, pieces on several pages and pages that link here */
+html.bd-loop .workspace-contents { display: grid; justify-items: start; gap: 1px; margin: 10px 0; padding: 10px 14px; background: var(--bd-bar); border-radius: 6px; }
+html.bd-loop .workspace-contents b { color: var(--bd-quiet); font-size: 12.5px; }
+html.bd-loop .workspace-contents p { margin: 4px 0; color: var(--bd-quiet); font-size: 13px; }
+html.bd-loop .bd-panel .workspace-contents button { width: auto; min-height: 0; margin: 0; padding: 4px 6px; color: var(--bd-accent2); background: none; border: 0; border-radius: 4px; box-shadow: none; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+html.bd-loop .bd-panel .workspace-contents button:hover { background: var(--bd-tint); }
+html.bd-loop .workspace-block.is-shared { margin: 6px 0; padding-left: 12px; border-left: 3px dotted var(--bd-accent2); border-radius: 0; }
+html.bd-loop .workspace-shared { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 2px 6px; color: var(--bd-quiet); font-size: 12px; }
+html.bd-loop .bd-panel :is(.workspace-shared button, .workspace-link-line) { width: auto; height: auto; min-height: 0; margin: 0; padding: 1px 4px; color: var(--bd-accent2); background: none; border: 0; border-radius: 3px; box-shadow: none; font: inherit; cursor: pointer; }
+html.bd-loop .bd-panel .workspace-shared button:hover { background: var(--bd-tint); }
+html.bd-loop .workspace-around > .workspace-linked { display: grid; gap: 5px; }
+html.bd-loop .workspace-linked p { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+html.bd-loop .workspace-linked p > button:first-child { flex: none; }
+html.bd-loop .workspace-linked small { flex: none; color: var(--bd-quiet); }
+html.bd-loop .bd-panel .workspace-around .workspace-link-line { overflow: hidden; color: var(--bd-quiet); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Finding words */
+html.bd-loop .workspace-find:not([hidden]) { position: sticky; z-index: 5; top: 10px; display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: max-content; height: 40px; margin: 0 18px -40px auto; padding: 0 8px 0 12px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 6px; box-shadow: 0 4px 16px rgba(0, 0, 0, .24); }
+html.bd-loop .bd-panel .workspace-find input { width: 190px; height: 28px; min-height: 0; margin: 0; padding: 0 6px; color: var(--bd-ink2); background: none; border: 0; box-shadow: none; font: inherit; font-size: 13.5px; }
+html.bd-loop .workspace-find span { min-width: 62px; color: var(--bd-quiet); font-size: 12.5px; text-align: right; }
+html.bd-loop .workspace-found { position: absolute; z-index: 1; box-sizing: border-box; overflow: hidden; color: transparent; border-style: solid; border-color: transparent; overflow-wrap: break-word; pointer-events: none; }
+html.bd-loop .workspace-found mark { color: transparent; background: rgba(255, 204, 0, .38); border-radius: 2px; }
+html.bd-loop .workspace-found mark.is-here { background: rgba(255, 128, 0, .5); outline: 1px solid #e07000; }

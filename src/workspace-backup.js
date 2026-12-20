@@ -1,8 +1,12 @@
 (function (root, factory) {
-  const api = factory(typeof module !== 'undefined' && module.exports ? require('./workspace-components.js') : root.BrightdeskWorkspaceParts);
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const api = factory(
+    isNode ? require('./workspace-components.js') : root.BrightdeskWorkspaceParts,
+    isNode ? require('./workspace-extras.js') : root.BrightdeskWorkspaceExtras
+  );
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BrightdeskWorkspaceBackup = api;
-})(typeof window !== 'undefined' ? window : globalThis, function (parts) {
+})(typeof window !== 'undefined' ? window : globalThis, function (parts, extras) {
   'use strict';
 
   const FORMAT = 'brightdesk-workspace-backup';
@@ -14,7 +18,20 @@
   const MAX_BLOCKS_PER_PAGE = 1000;
   const MAX_RECORDS_PER_TYPE = 10000;
   const MAX_RESOURCE_BYTES = 100 * 1024 * 1024;
-  const BLOCK_TYPES = new Set(['paragraph', 'heading', 'bullet', 'numbered', 'callout', 'quote', 'divider', 'checklist', 'table', 'picture', ...parts.TYPES]);
+  const BLOCK_TYPES = new Set([
+    'contents',
+    'paragraph',
+    'heading',
+    'bullet',
+    'numbered',
+    'callout',
+    'quote',
+    'divider',
+    'checklist',
+    'table',
+    'picture',
+    ...parts.TYPES
+  ]);
   const PAGE_TEMPLATES = new Set(['blank', 'project-brief', 'meeting-notes', 'decision-record', 'procedure', 'personal-plan']);
   const PAGE_KINDS = new Set([
     'business-overview',
@@ -246,7 +263,8 @@
       if (!isObject(block) || !BLOCK_TYPES.has(block.type)) throw new Error('A page contains an unsupported content block.');
       const itemValues = recordArray(block.items, 'Checklist item', 500);
       return {
-        ...(block.type === 'table' ? { rows: cleanRows(block.rows) } : {}),
+        ...(block.type === 'table' ? { rows: cleanRows(block.rows), ...extras.tableMore(block.rows[0].length, block) } : {}),
+        ...(block.shareId ? { shareId: id(block.shareId, 'Shared piece identifier') } : {}),
         ...(block.type === 'picture' ? { picture: cleanPicture(block.picture) } : {}),
         ...(parts.TYPES.includes(block.type) ? { data: parts.clean(block.type, block.data) } : {}),
         ...(block.type === 'heading' && block.folded === true ? { folded: true } : {}),
@@ -276,6 +294,8 @@
       if (!PAGE_KINDS.has(value.kind)) throw new Error('A workspace page has an unsupported page type.');
       result.kind = value.kind;
     }
+    Object.assign(result, extras.cleanLooks(value));
+    if (result.cover?.picture) result.cover.picture = cleanPicture(result.cover.picture);
     if (value.parentId) result.parentId = id(value.parentId, 'Page holder');
     if (value.fontFamily !== undefined) result.fontFamily = text(value.fontFamily, 'Page font family', 100, false);
     if (value.fontSize !== undefined && value.fontSize !== null) {
