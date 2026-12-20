@@ -51,7 +51,7 @@ test('rejects missing workspaces, invalid references and oversized backup files'
   const invalid = businessWorkspace();
   invalid.clients[0].projectIds = ['missing-project'];
   assert.throws(() => backup.createWorkspaceBackup([invalid]), /invalid project link/i);
-  assert.throws(() => backup.parseWorkspaceBackup('x'.repeat(backup.MAX_BACKUP_BYTES + 1)), /50 MB limit/i);
+  assert.throws(() => backup.parseWorkspaceBackup('x'.repeat(backup.MAX_BACKUP_BYTES + 1)), /200 MB limit/i);
 });
 
 test('restores as additional copies without overwriting data and remaps linked record identifiers', () => {

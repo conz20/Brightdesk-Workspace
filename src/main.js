@@ -1,9 +1,12 @@
 const electron = require('electron');
+const { installFonts } = require('./vendor/brightdesk-type-preview/electron/fonts.cjs');
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = electron;
+installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
+const { getUpdaterPreferences } = require('./update-policy');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
 
 blockSpellCheckDownloads(app);
@@ -282,11 +285,10 @@ function initUpdater() {
   }
   try {
     ({ autoUpdater } = require('electron-updater'));
-    autoUpdater.autoDownload = true;
-    autoUpdater.autoInstallOnAppQuit = true;
+    Object.assign(autoUpdater, getUpdaterPreferences());
     autoUpdater.allowUnverifiedLinuxPackages = false;
     autoUpdater.on('checking-for-update', () => sendUpdateState({ status: 'checking', message: 'Checking for updates…' }));
-    autoUpdater.on('update-available', info => sendUpdateState({ status: 'available', message: `Brightdesk ${info.version} is available. Downloading the suite and updated product features automatically…` }));
+    autoUpdater.on('update-available', info => sendUpdateState({ status: 'available', message: `Brightdesk ${info.version} is available. Download the update when you are ready.` }));
     autoUpdater.on('update-not-available', () => sendUpdateState({ status: 'current', message: 'Brightdesk is up to date.' }));
     autoUpdater.on('download-progress', p => sendUpdateState({ status: 'downloading', message: `Downloading update: ${Math.round(p.percent)}%` }));
     autoUpdater.on('update-downloaded', info => sendUpdateState({ status: 'downloaded', message: `Brightdesk ${info.version} and its updated product features are ready. Restart to apply the update.` }));
@@ -349,7 +351,7 @@ ipcMain.handle('workspace-backup:open', async event => {
   if (result.canceled || !result.filePaths[0]) return null;
   const filePath = result.filePaths[0];
   const stat = await fs.stat(filePath);
-  if (!stat.isFile() || stat.size > workspaceBackup.MAX_BACKUP_BYTES) throw new Error('The Workspace backup exceeds the 50 MB limit or is not a file.');
+  if (!stat.isFile() || stat.size > workspaceBackup.MAX_BACKUP_BYTES) throw new Error('The Workspace backup exceeds the 200 MB limit or is not a file.');
   const contents = await fs.readFile(filePath, 'utf8');
   return workspaceBackup.parseWorkspaceBackup(contents);
 });

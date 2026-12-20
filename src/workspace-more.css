@@ -1,0 +1,35 @@
+/* Brightdesk Workspace: pages inside pages, mentions and pictures */
+html.bd-loop .workspace-page-row { display: flex; align-items: center; padding-left: calc(var(--depth, 0) * 14px); border-radius: 5px; }
+html.bd-loop .workspace-page-row.is-over, html.bd-loop .workspace-pages-heading.is-over { background: var(--bd-tint); outline: 2px solid var(--bd-accent2); outline-offset: -2px; }
+html.bd-loop .workspace-page-row > .workspace-page-item { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.bd-loop .workspace-page-row > i { flex: 0 0 20px; }
+html.bd-loop .workspace-page-row > :is(.workspace-page-toggle, .workspace-page-more) { display: grid; flex: 0 0 20px; place-items: center; width: 20px; height: 24px; min-height: 0; margin: 0; padding: 0; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; box-shadow: none; cursor: pointer; }
+html.bd-loop .workspace-page-row > :is(.workspace-page-toggle, .workspace-page-more):hover { color: var(--bd-ink2); background: var(--bd-hover); }
+html.bd-loop .workspace-page-more { opacity: 0; }
+html.bd-loop .workspace-page-row:is(:hover, :focus-within) .workspace-page-more { opacity: 1; }
+html.bd-loop .workspace-path:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0 0 4px -6px; font-size: 13px; }
+html.bd-loop .workspace-path span { color: var(--bd-quiet); }
+html.bd-loop .workspace-path button { height: 24px; min-height: 0; margin: 0; padding: 0 6px; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; box-shadow: none; font: inherit; cursor: pointer; }
+html.bd-loop .workspace-path button:hover { color: var(--bd-ink2); background: var(--bd-hover); }
+html.bd-loop .workspace-around:not([hidden]) { display: grid; gap: 12px; margin-top: 26px; margin-bottom: 30px; }
+html.bd-loop .workspace-around > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid var(--bd-rule); }
+html.bd-loop .workspace-around b { flex: 0 0 100px; color: var(--bd-quiet); font-size: 12.5px; font-weight: 600; }
+html.bd-loop .workspace-around button { height: 30px; min-height: 0; margin: 0; padding: 0 11px; color: var(--bd-accent2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 5px; box-shadow: none; font: inherit; font-size: 13px; cursor: pointer; }
+html.bd-loop .workspace-around button:hover { background: var(--bd-tint); }
+
+html.bd-loop .workspace-writing { display: grid; }
+html.bd-loop .workspace-writing > * { grid-area: 1 / 1; min-width: 0; }
+html.bd-loop .workspace-mentions { z-index: 1; box-sizing: border-box; overflow: hidden; color: transparent; border: 1px solid transparent; overflow-wrap: break-word; pointer-events: none; }
+html.bd-loop .workspace-writing:focus-within > .workspace-block-content:focus + .workspace-mentions { visibility: hidden; }
+html.bd-loop .bd-panel .workspace-mention { display: inline; min-height: 0; margin: 0; padding: 0; color: var(--bd-accent2); background: linear-gradient(var(--bd-tint), var(--bd-tint)), var(--bd-field); border: 0; border-radius: 3px; box-shadow: none; font: inherit; line-height: inherit; text-align: left; white-space: inherit; }
+html.bd-loop .bd-panel .workspace-mention.is-page { text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; cursor: pointer; }
+html.bd-loop .bd-panel .workspace-mention.is-date { color: var(--bd-ink2); }
+
+html.bd-loop .workspace-picture { margin: 10px 0; }
+html.bd-loop .workspace-picture img { display: block; max-width: 100%; height: auto; min-height: 24px; border-radius: 6px; }
+html.bd-loop .workspace-picture p { margin: 0; padding: 14px; color: var(--bd-quiet); background: var(--bd-bar); border-radius: 6px; font-size: 13px; }
+html.bd-loop .workspace-picture > div { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+html.bd-loop .bd-panel .workspace-picture input[type="text"] { flex: 1; min-width: 0; padding: 4px 6px; color: var(--bd-quiet); background: none; border-color: transparent; box-shadow: none; font-size: 13px; }
+html.bd-loop .bd-panel .workspace-picture input[type="text"]:is(:hover, :focus) { border-color: var(--bd-rule); }
+html.bd-loop .bd-panel .workspace-picture select { width: auto; height: 28px; min-height: 0; padding: 0 6px; font-size: 12.5px; opacity: 0; }
+html.bd-loop .workspace-picture:is(:hover, :focus-within) select { opacity: 1; }
