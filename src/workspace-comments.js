@@ -217,6 +217,7 @@ window.BrightdeskWorkspaceComments = (() => {
     arrange,
     toggle,
     write,
+    goTo,
     count,
     isOpen: () => pane?.isOpen('comments') === true
   });

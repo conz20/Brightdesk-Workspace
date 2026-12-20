@@ -100,7 +100,8 @@ window.BrightdeskWorkspacePictures = (() => {
     return figure;
   }
 
-  const everyPicture = workspaces => workspaces.flatMap(workspace => workspace.pages.flatMap(page => page.blocks.filter(block => block.picture)));
+  const everyPicture = workspaces =>
+    workspaces.flatMap(workspace => workspace.pages.flatMap(page => [page.cover, ...page.blocks].filter(block => block?.picture)));
   // A copy of the workspaces with the pictures inside, for a backup file.
   async function withData(workspaces) {
     const copy = structuredClone(workspaces);
@@ -112,9 +113,12 @@ window.BrightdeskWorkspacePictures = (() => {
   }
   // Takes the pictures out of a restored backup and keeps them here under new names of their own.
   async function takeIn(workspaces) {
+    // A picture that is on several pages is kept once.
+    const taken = new Map();
     for (const block of everyPicture(workspaces)) {
       const { data, ...picture } = block.picture;
-      if (data) {
+      if (data && taken.has(picture.id)) picture.id = taken.get(picture.id);
+      else if (data) {
         const [head, body] = data.split(',');
         const bytes = Uint8Array.from(atob(body), sign => sign.charCodeAt(0));
         const kept = await files().keep(
@@ -123,6 +127,7 @@ window.BrightdeskWorkspacePictures = (() => {
           })
         );
         ready.set(kept.id, data);
+        taken.set(picture.id, kept.id);
         picture.id = kept.id;
       }
       block.picture = picture;
@@ -136,6 +141,7 @@ window.BrightdeskWorkspacePictures = (() => {
     keep,
     takeIn,
     withData,
+    url: urlOf,
     shown: id => ready.get(id) || ''
   });
 })();

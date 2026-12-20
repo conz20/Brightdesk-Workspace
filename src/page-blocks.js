@@ -99,6 +99,13 @@
       start: 'New quote'
     },
     {
+      type: 'contents',
+      icon: 'outlineView',
+      caption: 'Table of contents',
+      words: 'contents headings',
+      start: ''
+    },
+    {
       type: 'divider',
       icon: 'line',
       caption: 'Divider',
@@ -157,52 +164,6 @@ html.bd-loop .workspace-slash div[aria-selected="true"] { background: var(--bd-t
     const element = Object.assign(document.createElement(tag), properties);
     element.append(...children);
     return element;
-  }
-
-  function drawTable(block, keep) {
-    const rows = block.rows.map(row => [...row]);
-    const table = make('table');
-    rows.forEach((row, at) => {
-      const line = table.insertRow();
-      row.forEach((value, column) => {
-        const cell = make(at ? 'td' : 'th');
-        const field = make('input', { type: 'text', value, maxLength: 1000 });
-        field.setAttribute('aria-label', at ? `${rows[0][column] || `Column ${column + 1}`}, row ${at}` : `Heading ${column + 1}`);
-        field.addEventListener('change', () => {
-          rows[at][column] = field.value;
-          keep(rows);
-        });
-        field.addEventListener('keydown', event => {
-          // Tab in the last cell adds a row, as it does in other tables.
-          if (event.key !== 'Tab' || event.shiftKey || at !== rows.length - 1 || column !== row.length - 1) return;
-          event.preventDefault();
-          rows[at][column] = field.value;
-          keep([...rows, row.map(() => '')], [rows.length, 0]);
-        });
-        cell.append(field);
-        line.append(cell);
-      });
-    });
-    const button = (caption, action) => {
-      const part = make('button', {
-        type: 'button',
-        title: caption,
-        textContent: '+'
-      });
-      part.setAttribute('aria-label', caption);
-      part.addEventListener('click', action);
-      return part;
-    };
-    return make('div', { className: 'workspace-table' }, [
-      table,
-      button('Add a column', () =>
-        keep(
-          rows.map(row => [...row, '']),
-          [0, rows[0].length]
-        )
-      ),
-      button('Add a row', () => keep([...rows, rows[0].map(() => '')], [rows.length, 0]))
-    ]);
   }
 
   // A small list under the line being written. The words after "/" narrow it down.
@@ -278,7 +239,6 @@ html.bd-loop .workspace-slash div[aria-selected="true"] { background: var(--bd-t
     matchBlocks,
     markBlock,
     addStyles,
-    drawTable,
     openSlashMenu
   };
 });
