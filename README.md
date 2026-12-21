@@ -15,7 +15,7 @@ Brightdesk Workspace opens to a Microsoft-familiar Home dashboard with recent lo
 
 <p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Drawn from the real product.** This is a vector drawing of the Brightdesk Workspace window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Workspace window as it was on 21 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 ## Desktop implementation
 
@@ -79,6 +79,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Undo and Redo take back any change, one step at a time.
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
+- **Templates with real pictures**: 10 ready-made pages with a cover and working parts (a project hub, meeting notes, a brainstorm with votes, a team board, a decision paper, a team handbook, a trip plan, goals and habits, a study plan and an event plan) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Workspace itself, in light and dark, so they show what opens. They come with the product and work offline.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - **Keyboard shortcuts** to turn a line into a heading, list, checklist, quote or table, and to move, copy or delete it, with the whole list under F1.
 - **More keyboard shortcuts**: callouts, dividers, the line above or below and email the page, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
@@ -254,13 +255,17 @@ The installer includes the Brightdesk Voice engine, which is compiled during the
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use `assets/branding/icons/workspace.svg`. Before, they carried the default Electron icon.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/branding/icons/workspace.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer.
 
 ### Recent work
 
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Mac microphone permission
+
+A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
 
 ## Local voice conversion
 

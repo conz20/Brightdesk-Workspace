@@ -569,6 +569,7 @@ templateSelect.addEventListener('change',()=>{
  lastSuggestedPageTitle=suggested;
 });
 $('workspace-page-cancel').addEventListener('click',()=>workspacePageDialog.close());
+$('workspace-page-pictures').addEventListener('click',()=>{workspacePageDialog.close();window.BrightdeskFrame.openNew();});
 $('workspace-page-form').addEventListener('submit',event=>{
  event.preventDefault();const w=current();if(!w)return;
  try{
