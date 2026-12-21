@@ -294,3 +294,20 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 ## Customer-controlled updates
 
 Workspace can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Workspace.
+
+## Offline acceptance
+
+`tests/offline-acceptance.e2e.test.js` opens the real Workspace three times with the network turned off, using a new, empty profile each time. `tests/offline/network-recorder.js` blocks every connection that the main process or any window tries to make, and records each attempt. Brightdesk Notes, Pages, Sheets, Decks, Database, Forms, Lists, Planner and To Do use the same recorder. The Workspace-specific steps are in `tests/offline/product-steps.js`: opening My workspace from the home view, adding text blocks to its first page, and searching the pages. The test checks that:
+
+- the first-start agreement, opening a page, new blocks and installing a bundled language pack all work without a connection;
+- adding blocks still saves while an update check fails, and the check can be tried again without restarting;
+- after closing and reopening, all the blocks are still there and page search finds them;
+- no request carries the workspace content, and nothing tries to reach anywhere except the official update locations. In the current run, Workspace made no network attempts at all.
+
+It needs a display, so `npm test` skips it. To run it on Windows or macOS, use `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline`. On Linux, put `xvfb-run -a` in front. To keep the evidence files, set `BRIGHTDESK_OFFLINE_REPORT` to a folder. `.github/workflows/offline-acceptance.yml` runs the test on Windows, macOS and Linux for every change to Workspace, and keeps the evidence for 30 days.
+
+The test runs Workspace from its source code. It does not yet cover the installed builds, update checks against a real release, business workspaces, checklists, or backup and restore, so the offline-first status stays **Not yet evidenced** until they are tested offline.
+
+## Build tool security updates
+
+`package.json` overrides pin the build tools' `semver` 7 to the patched **7.8.6** and `plist` to the patched **5.2.2**, so `npm audit --audit-level=high` passes. Older `semver` 5 and 6 copies used by other build tools are unchanged.
