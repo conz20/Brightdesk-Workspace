@@ -71,11 +71,11 @@ Benchmark on Linux x64 (two cores): Local page search: Rust 12.48x faster. Same 
 
 | System | Result |
 | --- | --- |
-| Windows Server 2025 x64, installer, commit `8207a8e`, [GitHub job 156116950149](https://github.com/conz20/Brightdesk-Workspace/actions/jobs/156116950149) | Passed |
-| Linux x64, deb and AppImage, commit `8207a8e`, [GitHub job 156116950085](https://github.com/conz20/Brightdesk-Workspace/actions/jobs/156116950085) | Passed |
-| macOS arm64, disk image and package, commit `96d0dd4` (before voice conversion was added), [GitHub job 156049603977](https://github.com/conz20/Brightdesk-Workspace/actions/jobs/156049603977) | Passed |
-| macOS arm64, with voice conversion | Outstanding |
+| Windows Server 2025 x64, installer, commit `02efb83`, [GitHub job 156200914238](https://github.com/conz20/Brightdesk-Workspace/actions/jobs/156200914238) | Passed |
+| macOS arm64, disk image and package, commit `02efb83`, [GitHub job 156200914188](https://github.com/conz20/Brightdesk-Workspace/actions/jobs/156200914188) | Passed |
+| Linux x64, deb and AppImage, commit `02efb83`, [GitHub job 156200914233](https://github.com/conz20/Brightdesk-Workspace/actions/jobs/156200914233) | Passed |
 | Later merges of `main`, on Linux x64 from the source | Full test suite, required Rust and offline use passed; the installers are built and tested again in the pull request |
+| macOS on Intel processors | Outstanding: GitHub's free Macs are Apple silicon; the universal build is not yet run on an Intel Mac |
 
 The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
 
