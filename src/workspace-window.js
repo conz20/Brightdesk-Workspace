@@ -355,10 +355,11 @@
       statusFrom: 'workspace-status',
       create: [
         { caption: 'New page', pick: () => $('workspace-add-page').click() },
-        { caption: 'New workspace', drawing: 'pages', pick: () => $('workspace-add').click() }
+        { caption: 'New workspace', about: 'With its own pages', picture: 'new-workspace', pick: () => $('workspace-add').click() }
       ],
       templates: {
         items: window.BrightdeskWorkspaceTemplates.items,
+        first: 4,
         open: id => {
           let made;
           const isAdded = ui().change((service, workspace) => {

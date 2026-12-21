@@ -320,6 +320,115 @@
         head('Who brings what'),
         checks(['Grace: two cakes'], 'Omar: salads', 'Mei: drinks', 'Ben: charcoal and the grill')
       ]
+    },
+    {
+      id: 'team-goals',
+      name: 'Team goals',
+      group: 'Business',
+      about: 'Three goals for the quarter, how you measure them and who looks after each one.',
+      inside: ['Goals with a clear measure', 'A tracker with names and dates', 'A short check every Monday'],
+      words: 'okr objectives results quarter planning',
+      icon: '🎯',
+      cover: 'plum',
+      blocks: () => [
+        note('This quarter: be the shop that people tell their friends about.'),
+        head('Our three goals'),
+        table(
+          ['Goal', 'How we measure it', 'Now', 'Target'],
+          ['Happier customers', 'Rating out of 5', '4.4', '4.7'],
+          ['Faster answers', 'Answered within a day', '82%', '95%'],
+          ['Less waste', 'Bags of rubbish a week', '14', '8']
+        ),
+        head('What we do for it'),
+        tracker(
+          ['Ask every customer one question', 'Grace Webb', 10, 'in-progress'],
+          ['One shared inbox', 'Ivy Chen', 5, 'in-progress'],
+          ['Sell bread from yesterday for half', 'Omar Said', -3, 'done'],
+          ['New bins with clear signs', 'Leo Hart', 20, 'not-started']
+        ),
+        head('Every Monday'),
+        number('Which number moved?'),
+        number('What is in the way?'),
+        number('Who needs help this week?')
+      ]
+    },
+    {
+      id: 'client-page',
+      name: 'Client page',
+      group: 'Business',
+      about: 'Everything about one client: people, projects, what was agreed and what comes next.',
+      inside: ['Contacts and agreements', 'Work in progress', 'Notes from every talk'],
+      words: 'customer account crm contact',
+      icon: '🤝',
+      cover: 'teal',
+      blocks: () => [
+        note('Bright Dental, client since 2023. Likes short emails and clear prices.'),
+        head('People'),
+        table(['Name', 'Role', 'Phone'], ['Ben Okafor', 'Owner', '0491 570 156'], ['Mia Wong', 'Reception', '0491 570 157']),
+        head('What we are doing'),
+        tracker(
+          ['New sign for the door', 'Sam Reid', 6, 'in-progress'],
+          ['Appointment cards', 'Ivy Chen', -2, 'done'],
+          ['Prices for next year', 'Grace Webb', 14, 'not-started']
+        ),
+        head('Agreed'),
+        bullet('We answer within one working day.'),
+        bullet('Bills go out on the first of the month and are paid within 14 days.'),
+        head('Before the next talk'),
+        checks(['Send photos of the cards'], 'Ask about the second room', 'Bring two samples for the sign')
+      ]
+    },
+    {
+      id: 'launch-page',
+      name: 'Launch plan',
+      group: 'Work',
+      about: 'Bring something new out together: the message, the tasks, the day itself and what could go wrong.',
+      inside: ['The message in one sentence', 'A board for all the work', 'The plan for the day, hour by hour'],
+      words: 'product release marketing start',
+      icon: '✨',
+      cover: 'sea',
+      blocks: () => [
+        note('In one sentence: fresh coffee at your door, roasted yesterday.'),
+        head('The work'),
+        board({
+          'To do': [
+            ['Answers to common questions', 'Ivy Chen'],
+            ['Thank you card in every box', 'Sam Reid']
+          ],
+          Doing: [
+            ['Photos of the box', 'Sam Reid'],
+            ['Test ten orders', 'Leo Hart']
+          ],
+          Ready: [['Price list', 'Grace Webb']]
+        }),
+        head('The day'),
+        table(['Time', 'What', 'Who'], ['7 am', 'Website goes live', 'Ivy'], ['8 am', 'Email to 1,200 people', 'Grace'], ['Noon', 'First look at the orders', 'Everyone'], ['5 pm', 'Cake', 'Everyone']),
+        head('If something goes wrong'),
+        bullet('Payment does not work: take orders by phone, 0491 570 006.'),
+        bullet('Too many orders: say so on the website, and deliver a day later.')
+      ]
+    },
+    {
+      id: 'home-hub',
+      name: 'Family page',
+      group: 'Personal',
+      about: 'The things a household keeps asking about: numbers, plans, meals and who does what.',
+      inside: ['Important numbers', 'Meals for the week', 'Jobs shared fairly'],
+      words: 'household home kids chores meals',
+      icon: '🏡',
+      cover: 'hills',
+      blocks: () => [
+        note('Bins go out on Tuesday night. Yellow lid this week.'),
+        head('Important numbers'),
+        table(['Who', 'Number'], ['Doctor', '03 5550 0101'], ['School', '03 5550 0102'], ['Grandma', '0491 570 158']),
+        head('Dinner this week'),
+        table(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], ['Pasta', 'Soup', 'Curry', 'Fish', 'Pizza']),
+        head('Who does what'),
+        checks(['Ella: feed the cat'], 'Sam: empty the dishwasher', 'Mum: call the school', 'Everyone: shoes in the cupboard'),
+        head('Coming up'),
+        bullet('Saturday: swimming at ten.'),
+        bullet('Next Friday: Grandma stays for the weekend.')
+      ]
     }
   ];
 
