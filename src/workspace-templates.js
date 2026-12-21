@@ -429,6 +429,34 @@
         bullet('Saturday: swimming at ten.'),
         bullet('Next Friday: Grandma stays for the weekend.')
       ]
+    },
+    // Its words come from the studio handbook in WordCraft (MIT, see THIRD_PARTY_NOTICES.md).
+    {
+      id: 'studio-page',
+      name: 'Studio page',
+      group: 'Business',
+      about: 'One page for a shared place: what everyone agrees on, what you own together and how to open the door.',
+      inside: ['What we agree on', 'Shared equipment and who looks after it', 'How to open the studio'],
+      words: 'community club makers handbook artcraft wordcraft',
+      icon: '🎨',
+      cover: 'rust',
+      blocks: () => [
+        note('A studio is a place where unfinished things are welcome.'),
+        head('What we agree on'),
+        bullet('Clean as you go. Leave a table the way you would like to find it.'),
+        bullet('Label what is yours. Unlabelled supplies on the commons shelf are fair game.'),
+        bullet('Ask before you borrow. A quick note helps everyone keep track.'),
+        bullet('Quiet hours run from 9 to 11 on weekday mornings.'),
+        head('Shared equipment'),
+        table(['Equipment', 'Place', 'Steward', 'Booking'], ['Etching press', 'Back room', 'Mara O.', 'Sign-up sheet'], ['Kiln (cone 10)', 'Yard shed', 'Theo P.', '48 hours before'], ['Large-format printer', 'Office', 'Ines R.', 'Calendar'], ['Light table', 'North windows', 'Anyone', 'First come']),
+        head('Opening the studio'),
+        number('Switch on the main breaker by the door.'),
+        number('Open both skylights unless it is raining.'),
+        number('Start the kettle. This step is not optional.'),
+        number('Check the booking sheet for the kiln and press.'),
+        head('Membership'),
+        text('Pay what you can, reviewed every season. New members shadow a regular for their first two visits.')
+      ]
     }
   ];
 
