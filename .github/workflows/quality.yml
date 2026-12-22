@@ -49,6 +49,9 @@ jobs:
       - name: Check Rust formatting, lint, tests and native build
         run: npm run rust:check
 
+      - name: Benchmark native local page search against JavaScript
+        run: npm run benchmark:local-search
+
       - name: Run application tests with the native engine required
         env:
           BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"

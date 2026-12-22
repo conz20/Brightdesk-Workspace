@@ -667,23 +667,17 @@
       throw new Error('Keep at least one ' + type + ' workspace.');
     return workspaces.filter(w => w.id !== id);
   }
-  function searchPages(w, query) {
+  // Everything a page search looks through. The Rust search and the JavaScript search both use it.
+  function searchFields(p) {
+    return [p.title, ...p.blocks.flatMap(b => [b.content, parts.words(b), ...(b.rows?.flat() || []), ...b.items.map(i => i.text)])].map(value => String(value ?? ''));
+  }
+  function searchPages(w, query, matchedPageIds) {
     const q = String(query || '')
       .trim()
       .toLowerCase();
+    const matched = Array.isArray(matchedPageIds) ? new Set(matchedPageIds) : null;
     return w.pages
-      .filter(
-        p =>
-          !q ||
-          p.title.toLowerCase().includes(q) ||
-          p.blocks.some(
-            b =>
-              b.content.toLowerCase().includes(q) ||
-              parts.words(b).toLowerCase().includes(q) ||
-              b.rows?.flat().some(text => text.toLowerCase().includes(q)) ||
-              b.items.some(i => i.text.toLowerCase().includes(q))
-          )
-      )
+      .filter(p => !q || (matched ? matched.has(p.id) : searchFields(p).some(words => words.toLowerCase().includes(q))))
       .map(p => ({ ...p, blocks: p.blocks.map(b => ({ ...b, items: b.items.map(i => ({ ...i })) })) }));
   }
   const PROJECT_STATUSES = new Set(['not-started', 'in-progress', 'on-hold', 'completed']);
@@ -1329,6 +1323,7 @@
     toggleChecklistItem,
     deleteChecklistItem,
     deleteWorkspace,
+    searchFields,
     searchPages
   };
   if (typeof window !== 'undefined') window.BrightdeskWorkspaceService = api;

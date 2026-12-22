@@ -51,7 +51,8 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - Workspace names, pages, blocks and business records stay as you typed them, even a page called "Projects" or a heading that says "Agenda".
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
-- **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, longer button tips and most messages.
+- Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Workspace shows in a small window, such as "Delete this content block?". A name inside a message, such as a page, a workspace, a backup file or an error from the computer, stays as it was written.
+- **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, longer button tips, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 - The Home page, with its templates and the start-up setting in Options, is translated too.
 
@@ -97,6 +98,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
 - **A real picture of the empty file**: like Word, the empty file is the first card among the templates on Home and New, with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again. A new workspace has its own picture beside it.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - **Keyboard shortcuts** to turn a line into a heading, list, checklist, quote or table, and to move, copy or delete it, with the whole list under F1.
 - **More keyboard shortcuts**: callouts, dividers, the line above or below and email the page, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Workspace opens your own email program; you choose who it goes to and press Send.
@@ -122,7 +124,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Press Enter to start the next line, and Shift+Enter for a new line in the same block. Type # , - , 1. , > , [] or --- and a space at the start of a line as a quick way to choose a block.
 - Add tables to a page. Use the plus buttons for another row or column, or press Tab in the last cell for another row. Tables are kept in backups.
 
-The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
+The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. The Print page is the shared one of [Brightdesk-Printing](https://github.com/conz20/Brightdesk-Printing/blob/main/docs/print-page.md), copied into `src/vendor/brightdesk-printing/` and never edited here. On 22 December 2026 real jobs were printed through a Linux print queue and the finished pages were compared with the preview. It has not been tried on Windows or macOS or on a physical printer yet.
 
 The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT License), kept in `src/vendor/emoji/` with its licence. No font is added for them.
 
@@ -294,6 +296,10 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 ## Customer-controlled updates
 
 Workspace can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Workspace.
+
+## Local Rust engine
+
+Search first runs in JavaScript. For very large workspaces (at least 100 pages and 5 MiB of plain English text) the local Rust engine is used, and it looks through the same words. On the test data Rust was about 12 times faster there. If the Rust engine cannot load, JavaScript does all the work and nothing is lost. Every installer build starts the packaged program and checks that Rust answers a search inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access.
 
 ## Offline acceptance
 

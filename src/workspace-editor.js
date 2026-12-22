@@ -9,12 +9,14 @@ let lastSuggestedPageTitle='New page';
 const workspaceTypography = window.BrightdeskWorkspaceTypography;
 if (!workspaceTypography) throw new Error('Brightdesk Workspace typography helper was not loaded.');
 let workspaces=[],workspaceId=null,pageId=null,search='',projectSearch='',projectStatusFilter='',projectPriorityFilter='',clientSearch='',meetingSearch='',operationSearch='',goalSearch='',resourceSearch='',selectedWorkspaceResource=null,currentContext='personal',homeView=true;
+let nativePageSearchCache=null,nativePageSearchPending=null,nativePageSearchToken=0;
 const closedPages=new Set();
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
 const status=m=>{$('workspace-status').textContent=m;};
 // The separate window has the AutoSave switch. Everywhere else changes are always saved.
-function save(){return window.BrightdeskFrame?.isStarted()?window.BrightdeskFrame.changed():write();}
+function invalidateNativePageSearch(){nativePageSearchToken++;nativePageSearchCache=null;nativePageSearchPending=null;}
+function save(){invalidateNativePageSearch();return window.BrightdeskFrame?.isStarted()?window.BrightdeskFrame.changed():write();}
 const arrange=()=>{if(window.BrightdeskFrame?.isStarted())window.BrightdeskProductWindow.arrange();};
 function write(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');return true;}catch(e){status('Could not save workspace: '+e.message);return false;}}
 function load(){
@@ -428,7 +430,10 @@ function draw(){
  if(!w.pages.some(p=>p.id===pageId))pageId=w.pages[0].id;
  $('workspace-context-eyebrow').textContent=currentContext==='business'?'BUSINESS WORKSPACE':'PERSONAL WORKSPACE';
  $('workspace-name-label').textContent=w.name;
- const pages=api().searchPages(w,search),pageList=$('workspace-page-list');pageList.innerHTML='';
+ const cacheMatches=nativePageSearchCache&&nativePageSearchCache.workspaceId===w.id&&nativePageSearchCache.query===search;
+ const pendingMatches=nativePageSearchPending&&nativePageSearchPending.workspaceId===w.id&&nativePageSearchPending.query===search;
+ const pages=cacheMatches?api().searchPages(w,search,nativePageSearchCache.pageIds):(pendingMatches?[]:api().searchPages(w,search));
+ const pageList=$('workspace-page-list');pageList.innerHTML='';
  const rows=search?pages.map(page=>({page,depth:0,kids:0})):window.BrightdeskWorkspaceLinks.pageTree(w.pages,closedPages);
  rows.forEach(({page:p,depth,kids})=>{const b=document.createElement('button');b.type='button';b.className='workspace-page-item'+(!homeView&&p.id===pageId?' active':'');b.textContent=p.title;b.dataset.pageId=p.id;b.dataset.kids=kids;b.style.setProperty('--depth',Math.min(depth,6));b.onclick=()=>{pageId=p.id;homeView=false;render();};pageList.append(b);});
  if(homeView){
@@ -468,7 +473,7 @@ function draw(){
  if(showBusinessOperations)renderBusinessOperations(w);
  if(showBusinessGoals)renderBusinessGoals(w);
  if(showBusinessResources)renderBusinessResources(w);
- $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
+ $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?(pendingMatches?'Searching local pages…':pages.length+' matching page(s)'):'';
  const host=$('workspace-block-list');host.innerHTML='';window.BrightdeskDocumentText.paint(host,{...p,fontFamily:workspaceTypography.getPageFontFamily(p)},{font:'Page font',size:'Font size'});window.BrightdeskDocumentText.showChoice($('workspace-page-size'),p.fontSize);
  p.blocks.forEach(block=>{
   const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;card.dataset.blockId=block.id;
@@ -681,7 +686,53 @@ function setupPageFontSelector(){
   render();
  });
 }
-$('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
+async function runNativeWorkspacePageSearch(token,w,query) {
+ const useJavaScriptFallback=()=>{if(token===nativePageSearchToken&&nativePageSearchPending?.workspaceId===w.id){nativePageSearchPending=null;render();}};
+ try {
+  const engineInfo=await window.brightdesk.getNativeEngineInfo();
+  if(token!==nativePageSearchToken||current()?.id!==w.id||search!==nativePageSearchPending?.query)return;
+  if(engineInfo?.native!==true||Array.from(query).some(character=>character.charCodeAt(0)>127)||query.length>256){useJavaScriptFallback();return;}
+  const candidateTexts=[],candidatePageIds=[];
+  let totalBytes=0;
+  for(const item of w.pages){
+   const fields=api().searchFields(item);
+   for(const raw of fields){
+    const value=String(raw??'');
+    if(Array.from(value).some(character=>character.charCodeAt(0)>127)){useJavaScriptFallback();return;}
+    totalBytes+=value.length;
+    if(candidateTexts.length>=10_000||totalBytes>8*1024*1024){useJavaScriptFallback();return;}
+    candidateTexts.push(value);
+    candidatePageIds.push(item.id);
+   }
+  }
+  if(totalBytes<5*1024*1024||candidateTexts.length<100){useJavaScriptFallback();return;}
+  const separator=String.fromCharCode(0);
+  if(candidateTexts.some(field=>field.includes(separator))){useJavaScriptFallback();return;}
+  const packedCandidates=candidateTexts.join(separator);
+  if(new TextEncoder().encode(packedCandidates).length>8*1024*1024){useJavaScriptFallback();return;}
+  const matches=await window.brightdesk.searchTextMatchesPacked(query.trim(),packedCandidates);
+  if(token!==nativePageSearchToken||current()?.id!==w.id||search!==nativePageSearchPending?.query)return;
+  const pageIds=[...new Set(matches.map(index=>candidatePageIds[index]).filter(Boolean))];
+  nativePageSearchCache={workspaceId:w.id,query:search,pageIds};
+  nativePageSearchPending=null;
+  render();
+ } catch {
+  if(token===nativePageSearchToken&&nativePageSearchPending?.workspaceId===w.id){
+   nativePageSearchPending=null;
+   render();
+  }
+ }
+}
+$('workspace-page-search').addEventListener('input',e=>{
+ search=e.target.value;
+ invalidateNativePageSearch();
+ const w=current(),query=search.trim();
+ if(!w||!query||w.pages.length<100||Array.from(query).some(character=>character.charCodeAt(0)>127)||query.length>256){render();return;}
+ const token=++nativePageSearchToken;
+ nativePageSearchPending={workspaceId:w.id,query:search};
+ render();
+ void runNativeWorkspacePageSearch(token,w,query);
+});
 $('workspace-block-type').addEventListener('change',()=>$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value));
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
 window.BrightdeskWorkspaceUI={render,write,page,workspace:current,openPage,togglePage,newPage,quiet,change:action=>{try{apply(action(api(),current(),page().id));return true;}catch(e){status(e.message);return false;}},read:()=>JSON.stringify(workspaces),restore:text=>{workspaces=JSON.parse(text);render();}};
