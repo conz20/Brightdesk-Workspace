@@ -15,6 +15,13 @@ module.exports = {
     return 1;
   })()`,
   items: require('../src/workspace-templates').items,
+  starts: [
+    {
+      id: 'new-workspace',
+      shot: { x: 0, y: 84, width: 1180, height: 885 },
+      steps: "document.querySelector('#workspace-create-name').value = 'New workspace'; document.querySelector('#workspace-create-form').requestSubmit(); 1"
+    }
+  ],
   themes: ['light', 'dark'],
   theme: () => "localStorage.setItem('brightdesk-window-theme', 'system'); 1",
   width: 1440,
