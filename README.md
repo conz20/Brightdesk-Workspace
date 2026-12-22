@@ -296,3 +296,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 ## Customer-controlled updates
 
 Workspace can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in Workspace.
+
+## Local Rust engine
+
+Search first runs in JavaScript. For very large workspaces (at least 100 pages and 5 MiB of plain English text) the local Rust engine is used, and it looks through the same words. On the test data Rust was about 12 times faster there. If the Rust engine cannot load, JavaScript does all the work and nothing is lost. Every installer build starts the packaged program and checks that Rust answers a search inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access.
