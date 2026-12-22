@@ -580,5 +580,10 @@
   "Fit sheet on one page": "将工作表调整为一页",
   "Shrink it to one page": "缩小到一页",
   "Fit all columns on one page": "将所有列调整为一页",
-  "Shrink it to one page wide": "缩小到一页宽"
+  "Shrink it to one page wide": "缩小到一页宽",
+  "Go to this line": "转到这一行",
+  "Icon of this page": "此页面的图标",
+  "Cover of this page": "此页面的封面",
+  "Picture size": "图片大小",
+  "Open the page at this line": "在这一行打开页面"
 }

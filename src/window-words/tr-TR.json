@@ -580,5 +580,10 @@
   "Fit sheet on one page": "Sayfayı bir kâğıda sığdır",
   "Shrink it to one page": "Tek sayfaya küçült",
   "Fit all columns on one page": "Tüm sütunları bir sayfaya sığdır",
-  "Shrink it to one page wide": "Bir sayfa genişliğine küçült"
+  "Shrink it to one page wide": "Bir sayfa genişliğine küçült",
+  "Go to this line": "Bu satıra git",
+  "Icon of this page": "Bu sayfanın simgesi",
+  "Cover of this page": "Bu sayfanın kapağı",
+  "Picture size": "Resim boyutu",
+  "Open the page at this line": "Sayfayı bu satırda aç"
 }

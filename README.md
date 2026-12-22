@@ -52,7 +52,8 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Workspace shows in a small window, such as "Delete this content block?". A name inside a message, such as a page, a workspace, a backup file or an error from the computer, stays as it was written.
-- **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, longer button tips, and a few messages of the older shared screens.
+- Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
+- **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 - The Home page, with its templates and the start-up setting in Options, is translated too.
 

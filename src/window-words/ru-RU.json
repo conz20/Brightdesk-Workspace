@@ -580,5 +580,10 @@
   "Fit sheet on one page": "Вписать лист в одну страницу",
   "Shrink it to one page": "Уменьшить до одной страницы",
   "Fit all columns on one page": "Вписать все столбцы в одну страницу",
-  "Shrink it to one page wide": "Уменьшить до ширины одной страницы"
+  "Shrink it to one page wide": "Уменьшить до ширины одной страницы",
+  "Go to this line": "Перейти к этой строке",
+  "Icon of this page": "Значок этой страницы",
+  "Cover of this page": "Обложка этой страницы",
+  "Picture size": "Размер рисунка",
+  "Open the page at this line": "Открыть страницу на этой строке"
 }
