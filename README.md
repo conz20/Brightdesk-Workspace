@@ -136,6 +136,7 @@ The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT Li
 - Open a Home dashboard with recent pages, workspace summaries and quick actions for the selected Personal or Business context.
 - Open every Business area directly from Business Home: Overview, Projects, Clients and contacts, Meetings and decisions, Operations and procedures, Goals and planning, and Resources.
 - Switch between separate Personal and Business contexts; new Business workspaces start with local overview, clients, projects, meetings, operations and goals pages.
+- Switching from a Personal page to Business no longer stops with an error. The previous page's lines can still be in the window for a moment; they are now left alone until the new page is drawn (`tests/workspace-arrange-stale-block.test.js`).
 - Create, edit, search and delete local Business project records with progress status, priority and due dates.
 - Manage a local Business client and contact directory, including contact details, notes and related project links.
 - Record and search local Business meetings and decisions, including agendas, attendees, outcomes and follow-up actions.
