@@ -580,5 +580,10 @@
   "Fit sheet on one page": "ملاءمة الورقة في صفحة واحدة",
   "Shrink it to one page": "تصغيرها إلى صفحة واحدة",
   "Fit all columns on one page": "ملاءمة كل الأعمدة في صفحة واحدة",
-  "Shrink it to one page wide": "تصغيرها إلى عرض صفحة واحدة"
+  "Shrink it to one page wide": "تصغيرها إلى عرض صفحة واحدة",
+  "Go to this line": "انتقل إلى هذا السطر",
+  "Icon of this page": "أيقونة هذه الصفحة",
+  "Cover of this page": "غلاف هذه الصفحة",
+  "Picture size": "حجم الصورة",
+  "Open the page at this line": "افتح الصفحة عند هذا السطر"
 }

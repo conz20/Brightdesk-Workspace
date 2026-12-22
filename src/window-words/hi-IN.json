@@ -580,5 +580,10 @@
   "Fit sheet on one page": "शीट को एक पेज पर फ़िट करें",
   "Shrink it to one page": "इसे एक पेज तक छोटा करें",
   "Fit all columns on one page": "सभी कॉलम एक पेज पर फ़िट करें",
-  "Shrink it to one page wide": "इसे एक पेज की चौड़ाई तक छोटा करें"
+  "Shrink it to one page wide": "इसे एक पेज की चौड़ाई तक छोटा करें",
+  "Go to this line": "इस पंक्ति पर जाएँ",
+  "Icon of this page": "इस पेज का आइकन",
+  "Cover of this page": "इस पेज का कवर",
+  "Picture size": "चित्र का आकार",
+  "Open the page at this line": "इस पंक्ति पर पेज खोलें"
 }
