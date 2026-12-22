@@ -128,6 +128,7 @@
   "PDF document": "PDF-Dokument",
   "Templates": "Vorlagen",
   "More templates": "Weitere Vorlagen",
+  "Start new": "Neu erstellen",
   "Search for templates": "Vorlagen suchen",
   "What is inside": "Inhalt",
   "Business": "Geschäftlich",
@@ -579,5 +580,10 @@
   "Fit sheet on one page": "Blatt auf einer Seite darstellen",
   "Shrink it to one page": "Auf eine Seite verkleinern",
   "Fit all columns on one page": "Alle Spalten auf einer Seite darstellen",
-  "Shrink it to one page wide": "Auf eine Seitenbreite verkleinern"
+  "Shrink it to one page wide": "Auf eine Seitenbreite verkleinern",
+  "Go to this line": "Zu dieser Zeile gehen",
+  "Icon of this page": "Symbol dieser Seite",
+  "Cover of this page": "Titelbild dieser Seite",
+  "Picture size": "Bildgröße",
+  "Open the page at this line": "Die Seite an dieser Zeile öffnen"
 }

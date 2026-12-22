@@ -128,6 +128,7 @@
   "PDF document": "PDF ドキュメント",
   "Templates": "テンプレート",
   "More templates": "その他のテンプレート",
+  "Start new": "新規作成",
   "Search for templates": "テンプレートを検索",
   "What is inside": "内容",
   "Business": "ビジネス",
@@ -579,5 +580,10 @@
   "Fit sheet on one page": "シートを 1 ページに印刷",
   "Shrink it to one page": "1 ページに収まるように縮小します",
   "Fit all columns on one page": "すべての列を 1 ページに印刷",
-  "Shrink it to one page wide": "1 ページの幅に収まるように縮小します"
+  "Shrink it to one page wide": "1 ページの幅に収まるように縮小します",
+  "Go to this line": "この行へ移動",
+  "Icon of this page": "このページのアイコン",
+  "Cover of this page": "このページのカバー",
+  "Picture size": "画像のサイズ",
+  "Open the page at this line": "この行でページを開く"
 }

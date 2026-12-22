@@ -128,6 +128,7 @@
   "PDF document": "Tài liệu PDF",
   "Templates": "Mẫu",
   "More templates": "Thêm mẫu",
+  "Start new": "Tạo mới",
   "Search for templates": "Tìm mẫu",
   "What is inside": "Nội dung",
   "Business": "Kinh doanh",
@@ -579,5 +580,10 @@
   "Fit sheet on one page": "Vừa trang tính trên một trang",
   "Shrink it to one page": "Thu nhỏ còn một trang",
   "Fit all columns on one page": "Vừa tất cả các cột trên một trang",
-  "Shrink it to one page wide": "Thu nhỏ còn bề rộng một trang"
+  "Shrink it to one page wide": "Thu nhỏ còn bề rộng một trang",
+  "Go to this line": "Đến dòng này",
+  "Icon of this page": "Biểu tượng của trang này",
+  "Cover of this page": "Ảnh bìa của trang này",
+  "Picture size": "Kích thước ảnh",
+  "Open the page at this line": "Mở trang tại dòng này"
 }

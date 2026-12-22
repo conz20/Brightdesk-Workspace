@@ -52,7 +52,8 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Workspace shows in a small window, such as "Delete this content block?". A name inside a message, such as a page, a workspace, a backup file or an error from the computer, stays as it was written.
-- **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, longer button tips, and a few messages of the older shared screens.
+- Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
+- **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 - The Home page, with its templates and the start-up setting in Options, is translated too.
 
@@ -96,7 +97,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - **Templates with real pictures**: 15 ready-made pages with a cover and working parts (among them a project hub, meeting notes, a brainstorm with votes, a team board, a decision paper, a team handbook, a trip plan, goals and habits, a study plan and an event plan) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Workspace itself, in light and dark, so they show what opens. They come with the product and work offline. Some carry words or figures from ArtCraft's open-source WordCraft, under the MIT licence; `THIRD_PARTY_NOTICES.md` has the credit.
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
-- **A real picture of the empty file**: like Word, the empty file is the first card among the templates on Home and New, with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again. A new workspace has its own picture beside it.
+- **The empty file on top, with a real picture**: like Word, the empty file sits on its own "Start new" row above the templates on Home and New, as a large card with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again. A new workspace has its own picture beside it.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - **Keyboard shortcuts** to turn a line into a heading, list, checklist, quote or table, and to move, copy or delete it, with the whole list under F1.
@@ -136,6 +137,7 @@ The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT Li
 - Open a Home dashboard with recent pages, workspace summaries and quick actions for the selected Personal or Business context.
 - Open every Business area directly from Business Home: Overview, Projects, Clients and contacts, Meetings and decisions, Operations and procedures, Goals and planning, and Resources.
 - Switch between separate Personal and Business contexts; new Business workspaces start with local overview, clients, projects, meetings, operations and goals pages.
+- Switching from a Personal page to Business no longer stops with an error. The previous page's lines can still be in the window for a moment; they are now left alone until the new page is drawn (`tests/workspace-arrange-stale-block.test.js`).
 - Create, edit, search and delete local Business project records with progress status, priority and due dates.
 - Manage a local Business client and contact directory, including contact details, notes and related project links.
 - Record and search local Business meetings and decisions, including agendas, attendees, outcomes and follow-up actions.

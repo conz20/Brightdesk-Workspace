@@ -83,9 +83,13 @@
     const field = card.querySelector('.workspace-block-content');
     if (!field) return;
     const id = card.dataset.blockId;
-    const { type } = ui()
+    // Switching between Personal and Business can leave the previous page's blocks here until they are drawn
+    // again; those are not part of the open page, so they are left alone.
+    const block = ui()
       .page()
-      .blocks.find(block => block.id === id);
+      ?.blocks.find(item => item.id === id);
+    if (!block) return;
+    const { type } = block;
     field.title = 'Type / to add something else, or @ to mention a page, a person or a date';
     const workspace = ui().workspace();
     mentions.listen(field, {

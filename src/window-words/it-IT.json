@@ -128,6 +128,7 @@
   "PDF document": "Documento PDF",
   "Templates": "Modelli",
   "More templates": "Altri modelli",
+  "Start new": "Crea nuovo",
   "Search for templates": "Cerca modelli",
   "What is inside": "Contenuto",
   "Business": "Lavoro",
@@ -579,5 +580,10 @@
   "Fit sheet on one page": "Adatta foglio in una pagina",
   "Shrink it to one page": "Riduci a una pagina",
   "Fit all columns on one page": "Adatta tutte le colonne in una pagina",
-  "Shrink it to one page wide": "Riduci alla larghezza di una pagina"
+  "Shrink it to one page wide": "Riduci alla larghezza di una pagina",
+  "Go to this line": "Vai a questa riga",
+  "Icon of this page": "Icona di questa pagina",
+  "Cover of this page": "Copertina di questa pagina",
+  "Picture size": "Dimensioni dell’immagine",
+  "Open the page at this line": "Apri la pagina a questa riga"
 }

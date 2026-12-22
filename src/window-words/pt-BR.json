@@ -128,6 +128,7 @@
   "PDF document": "Documento PDF",
   "Templates": "Modelos",
   "More templates": "Mais modelos",
+  "Start new": "Criar novo",
   "Search for templates": "Pesquisar modelos",
   "What is inside": "O que contém",
   "Business": "Negócios",
@@ -579,5 +580,10 @@
   "Fit sheet on one page": "Ajustar planilha em uma página",
   "Shrink it to one page": "Reduzir para uma página",
   "Fit all columns on one page": "Ajustar todas as colunas em uma página",
-  "Shrink it to one page wide": "Reduzir para a largura de uma página"
+  "Shrink it to one page wide": "Reduzir para a largura de uma página",
+  "Go to this line": "Ir para esta linha",
+  "Icon of this page": "Ícone desta página",
+  "Cover of this page": "Capa desta página",
+  "Picture size": "Tamanho da imagem",
+  "Open the page at this line": "Abrir a página nesta linha"
 }
