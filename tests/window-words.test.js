@@ -48,6 +48,30 @@ test('numbers and shortcuts are kept when a word is translated', () => {
   assert.equal(say('New page (Ctrl+N)'), 'Neue Seite (Ctrl+N)');
 });
 
+test('messages are translated, and names in them stay as they were written', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('Code copied'), 'Code kopiert');
+  assert.equal(say('Backup saved: Workspace backup 2026-12-22.json. Keep this file somewhere safe.'), 'Sicherung gespeichert: Workspace backup 2026-12-22.json. Bewahren Sie diese Datei sicher auf.');
+  assert.equal(say('Restored 2 workspaces as additional copies. Existing workspaces were kept.'), '2 Arbeitsbereiche als zusätzliche Kopien wiederhergestellt. Vorhandene Arbeitsbereiche wurden behalten.');
+  assert.equal(say('Nothing to undo'), 'Nichts rückgängig zu machen');
+  assert.equal(say('Brightdesk 0.2.0 is available. Download the update when you are ready.'), 'Brightdesk 0.2.0 ist verfügbar. Laden Sie das Update herunter, wann es Ihnen passt.');
+});
+
+test('the computer’s own small windows ask in the chosen language', () => {
+  const asked = [];
+  const window = { confirm: message => { asked.push(message); return true; } };
+  const document = { querySelectorAll: () => [], body: {} };
+  class MutationObserver { observe() {} disconnect() {} }
+  vm.runInNewContext(read('window-words.js'), { window, document, WeakMap, Set, MutationObserver });
+  const question = 'Delete the Garden page and all its content? The pages inside it are kept.';
+  assert.equal(window.confirm(question), true);
+  window.BrightdeskWindowWords.setWords(wordsOf('ja-JP'));
+  window.confirm(question);
+  window.BrightdeskWindowWords.setWords({});
+  window.confirm(question);
+  assert.deepEqual(asked, [question, 'ページ Garden とそのすべての内容を削除しますか？ 中にあるページは残ります。', question]);
+});
+
 test('words that are not from the window stay as they are', () => {
   const say = translatorFor('de-DE');
   for (const own of ['Holiday plans', 'Table of the week', 'constructor', 'toString']) assert.equal(say(own), own);
