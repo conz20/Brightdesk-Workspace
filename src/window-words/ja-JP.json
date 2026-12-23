@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "共有機材と管理する人",
   "How to open the studio": "スタジオの開け方",
   "New page inside {name}": "{name} 内の新しいページ",
-  "With its own pages": "独自のページを持つ"
+  "With its own pages": "独自のページを持つ",
+  "Print this page": "このページを印刷",
+  "Print the whole workspace": "ワークスペース全体を印刷",
+  "Each page on a new sheet": "ページごとに新しい用紙に",
+  "Fit width": "幅に合わせる",
+  "Show the whole width": "幅全体を表示",
+  "Not taking jobs": "ジョブを受け付けていません",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "送信しましたが、プリンターは一時停止中です。再開すると印刷されます。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。"
 }

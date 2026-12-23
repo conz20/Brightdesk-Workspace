@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "공유 장비와 관리하는 사람",
   "How to open the studio": "스튜디오 여는 방법",
   "New page inside {name}": "{name} 안의 새 페이지",
-  "With its own pages": "자체 페이지 포함"
+  "With its own pages": "자체 페이지 포함",
+  "Print this page": "이 페이지 인쇄",
+  "Print the whole workspace": "작업 영역 전체 인쇄",
+  "Each page on a new sheet": "페이지마다 새 용지에",
+  "Fit width": "너비에 맞춤",
+  "Show the whole width": "전체 너비 보기",
+  "Not taking jobs": "작업을 받지 않음",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "보냈지만 프린터가 일시 중지되었습니다. 다시 시작하면 인쇄됩니다.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "보냈지만 프린터가 오프라인입니다. 다시 연결되면 인쇄됩니다."
 }

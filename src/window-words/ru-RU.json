@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "Общее оборудование и кто за ним следит",
   "How to open the studio": "Как открыть мастерскую",
   "New page inside {name}": "Новая страница в {name}",
-  "With its own pages": "Со своими страницами"
+  "With its own pages": "Со своими страницами",
+  "Print this page": "Печатать эту страницу",
+  "Print the whole workspace": "Печатать всё рабочее пространство",
+  "Each page on a new sheet": "Каждая страница на новом листе",
+  "Fit width": "По ширине",
+  "Show the whole width": "Показать всю ширину",
+  "Not taking jobs": "Не принимает задания",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Отправлено, но принтер приостановлен. Печать начнётся, когда он возобновит работу.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится."
 }

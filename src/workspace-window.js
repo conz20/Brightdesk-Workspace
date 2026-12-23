@@ -273,7 +273,7 @@
       .join('\n\n');
   }
 
-  function printed() {
+  function drawPage() {
     const page = ui().page();
     const title = $('workspace-page-title').textContent;
     const shown = document.querySelector('#workspace-content > section:not([hidden])');
@@ -350,6 +350,14 @@
       event.preventDefault();
       void addPictures(files, { afterId: event.target.closest('[data-block-id]')?.dataset.blockId });
     });
+    const printing = window.BrightdeskWorkspacePrint.create({
+      isOpen: pageOpen,
+      page: () => ui().page(),
+      workspace: () => ui().workspace(),
+      openPage: id => ui().openPage(id),
+      draw: drawPage,
+      loadPictures: pictures.load
+    });
     frame.start({
       id: 'loop',
       layout: 'bar',
@@ -383,7 +391,9 @@
       restore: text => ui().restore(text),
       subject: () => (pageOpen() ? $('workspace-page-title').textContent : 'Workspace'),
       emailText: pageText,
-      printed,
+      scopes: printing.scopes,
+      chooseScope: printing.choose,
+      printed: printing.printed,
       tabs: () => window.BrightdeskProductWindow.tabs,
       currentTab: () => 'home',
       openTab: () => {},

@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "Peralatan bersama dan siapa yang mengurusnya",
   "How to open the studio": "Cara membuka studio",
   "New page inside {name}": "Halaman baru di dalam {name}",
-  "With its own pages": "Dengan halamannya sendiri"
+  "With its own pages": "Dengan halamannya sendiri",
+  "Print this page": "Cetak halaman ini",
+  "Print the whole workspace": "Cetak seluruh ruang kerja",
+  "Each page on a new sheet": "Setiap halaman di lembar baru",
+  "Fit width": "Paskan lebar",
+  "Show the whole width": "Tampilkan seluruh lebar",
+  "Not taking jobs": "Tidak menerima tugas",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali."
 }

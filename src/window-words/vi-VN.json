@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "Thiết bị dùng chung và người trông nom",
   "How to open the studio": "Cách mở xưởng",
   "New page inside {name}": "Trang mới bên trong {name}",
-  "With its own pages": "Với các trang riêng"
+  "With its own pages": "Với các trang riêng",
+  "Print this page": "In trang này",
+  "Print the whole workspace": "In toàn bộ không gian làm việc",
+  "Each page on a new sheet": "Mỗi trang trên một tờ mới",
+  "Fit width": "Vừa chiều rộng",
+  "Show the whole width": "Hiện toàn bộ chiều rộng",
+  "Not taking jobs": "Không nhận lệnh in",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Đã gửi, nhưng máy in đang tạm dừng. Máy sẽ in khi hoạt động lại.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại."
 }

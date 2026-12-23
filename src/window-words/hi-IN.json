@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "साझा उपकरण और उनकी देखभाल कौन करता है",
   "How to open the studio": "स्टूडियो कैसे खोलें",
   "New page inside {name}": "{name} के अंदर नया पेज",
-  "With its own pages": "अपने पेजों के साथ"
+  "With its own pages": "अपने पेजों के साथ",
+  "Print this page": "यह पेज प्रिंट करें",
+  "Print the whole workspace": "पूरा वर्कस्पेस प्रिंट करें",
+  "Each page on a new sheet": "हर पेज नई शीट पर",
+  "Fit width": "चौड़ाई में फ़िट करें",
+  "Show the whole width": "पूरी चौड़ाई दिखाएँ",
+  "Not taking jobs": "काम नहीं ले रहा",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "भेज दिया, पर प्रिंटर रुका हुआ है। फिर शुरू होने पर प्रिंट होगा।",
+  "Sent, but the printer is offline. It prints when the printer is back.": "भेज दिया, पर प्रिंटर ऑफ़लाइन है। वापस आने पर प्रिंट होगा।"
 }

@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "Attrezzature condivise e chi se ne occupa",
   "How to open the studio": "Come aprire lo studio",
   "New page inside {name}": "Nuova pagina in {name}",
-  "With its own pages": "Con pagine proprie"
+  "With its own pages": "Con pagine proprie",
+  "Print this page": "Stampa questa pagina",
+  "Print the whole workspace": "Stampa l’intera area di lavoro",
+  "Each page on a new sheet": "Ogni pagina su un nuovo foglio",
+  "Fit width": "Adatta alla larghezza",
+  "Show the whole width": "Mostra tutta la larghezza",
+  "Not taking jobs": "Non accetta lavori",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Inviato, ma la stampante è in pausa. Stamperà quando riparte.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Inviato, ma la stampante è offline. Stamperà quando torna disponibile."
 }

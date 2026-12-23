@@ -642,5 +642,13 @@
   "Shared equipment and who looks after it": "Ortak ekipman ve onunla kimin ilgilendiği",
   "How to open the studio": "Atölye nasıl açılır",
   "New page inside {name}": "{name} içinde yeni sayfa",
-  "With its own pages": "Kendi sayfalarıyla"
+  "With its own pages": "Kendi sayfalarıyla",
+  "Print this page": "Bu sayfayı yazdır",
+  "Print the whole workspace": "Tüm çalışma alanını yazdır",
+  "Each page on a new sheet": "Her sayfa yeni bir kâğıtta",
+  "Fit width": "Genişliğe sığdır",
+  "Show the whole width": "Tüm genişliği göster",
+  "Not taking jobs": "İş kabul etmiyor",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gönderildi, ancak yazıcı duraklatılmış. Yeniden başlayınca yazdıracak.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak."
 }
