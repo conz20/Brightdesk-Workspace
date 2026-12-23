@@ -66,6 +66,8 @@ html.bd-loop .workspace-content > section button:not(.primary) { color: var(--bd
 html.bd-loop .workspace-empty-state:not([hidden]) { max-width: 520px; margin: 14vh auto 0; padding: 0 24px; background: none; border: 0; box-shadow: none; text-align: center; }
 html.bd-loop dialog { color: var(--bd-ink2); background: var(--bd-ribbon); border: 1px solid var(--bd-rule); }
 html.bd-loop dialog :is(h2, h3, label, p) { color: var(--bd-ink2); }
+html.bd-loop dialog p.workspace-page-dialog-error { color: #b3261e; }
+html.bd-loop.bd-dark dialog p.workspace-page-dialog-error { color: #ffb4ab; }
 html.bd-loop dialog :is(input, select) { color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-track); }
 
 /* Text size chosen for the whole document. Headings keep their proportion to it. */
