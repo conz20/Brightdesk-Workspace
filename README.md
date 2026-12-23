@@ -194,6 +194,8 @@ The product build configuration defines desktop packages for all three supported
 - **macOS:** DMG, PKG and ZIP packages.
 - **Linux:** AppImage and Debian package (.deb).
 
+GitHub build downloads are named `Brightdesk-Workspace-win`, `Brightdesk-Workspace-mac` and `Brightdesk-Workspace-linux`. A test checks that the internal build key never appears in these names.
+
 The private installer smoke-test scripts are shared verification tooling. Their regression tests check that a test run uses product-specific names and unique temporary locations, refuses to overwrite an existing macOS installation or package receipt, and does not remove a pre-existing Linux package. These source and regression checks are not proof that a native installer has been executed on each operating system.
 
 A platform is complete only after the matching current-version artifacts and SHA-256 records are verified, followed by actual install, first launch, upgrade, repair, uninstall and user-data-preservation checks on that platform. Wine compatibility checks must not be described as native Windows certification. No unverified platform is described as release-ready.
