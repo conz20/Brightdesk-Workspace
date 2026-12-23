@@ -287,7 +287,7 @@ The Windows, macOS and Linux installers use the icon files in `installer/icons/`
 
 ### Recent work
 
-The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
+The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list. A changed Business record, such as a goal or a client, counts as work on its page.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
