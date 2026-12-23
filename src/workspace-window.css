@@ -63,6 +63,10 @@ html.bd-loop .workspace-content > section { padding-top: 0; color: var(--bd-ink2
 html.bd-loop .workspace-content > section :is(form, article, [role="listitem"], .business-overview-section) { color: var(--bd-ink2); background: var(--bd-bar); border: 1px solid var(--bd-rule); box-shadow: none; }
 html.bd-loop .workspace-content > section :is(h3, h4, h5, strong, b, label, dt, dd, span) { color: var(--bd-ink2); }
 html.bd-loop .workspace-content > section button:not(.primary) { color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); }
+html.bd-loop .workspace-content > section span[class^="business-"][class$="-count"] { background: var(--bd-bar); border-color: var(--bd-rule); }
+html.bd-loop .workspace-content > section [class^="business-"][class$="-empty"] { color: var(--bd-quiet); border-color: var(--bd-rule); }
+html.bd-loop .workspace-content > section .workspace-delete-action { width: auto; padding: 0 8px; }
+html.bd-loop :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
 html.bd-loop .workspace-empty-state:not([hidden]) { max-width: 520px; margin: 14vh auto 0; padding: 0 24px; background: none; border: 0; box-shadow: none; text-align: center; }
 html.bd-loop dialog { color: var(--bd-ink2); background: var(--bd-ribbon); border: 1px solid var(--bd-rule); }
 html.bd-loop dialog :is(h2, h3, label, p) { color: var(--bd-ink2); }
