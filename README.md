@@ -55,6 +55,7 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside pages made from a template stay as they are.
 - **Menus in every language:** Delete this workspace is translated too.
+- **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 - The Home page, with its templates and the start-up setting in Options, is translated too.
@@ -226,7 +227,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.0** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
 
 ## Desktop installer workflow
 
@@ -288,7 +289,7 @@ The Windows, macOS and Linux installers use the icon files in `installer/icons/`
 
 ### Recent work
 
-The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
+The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list. A changed Business record, such as a goal or a client, counts as work on its page.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
