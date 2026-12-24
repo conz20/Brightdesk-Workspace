@@ -474,7 +474,11 @@ function draw(){
  if(showBusinessGoals)renderBusinessGoals(w);
  if(showBusinessResources)renderBusinessResources(w);
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?(pendingMatches?'Searching local pages…':pages.length+' matching page(s)'):'';
- const host=$('workspace-block-list');host.innerHTML='';window.BrightdeskDocumentText.paint(host,{...p,fontFamily:workspaceTypography.getPageFontFamily(p)},{font:'Page font',size:'Font size'});window.BrightdeskDocumentText.showChoice($('workspace-page-size'),p.fontSize);
+ const host=$('workspace-block-list');host.innerHTML='';window.BrightdeskDocumentText.paint(host,{...p,fontFamily:workspaceTypography.getPageFontFamily(p)});
+ // The menus in the ribbon show the same font and size, in every language.
+ window.BrightdeskDocumentText.showChoice(document.querySelector('#toolbar select[data-font-menu="font"]'), workspaceTypography.getPageFontFamily(p));
+ window.BrightdeskDocumentText.showChoice(document.querySelector('#toolbar select[data-font-menu="size"]'), p.fontSize);
+ window.BrightdeskDocumentText.showChoice($('workspace-page-size'),p.fontSize);
  p.blocks.forEach(block=>{
   const card=document.createElement('article');card.className='workspace-block workspace-block-'+block.type;card.dataset.blockId=block.id;
   const tools=document.createElement('div');tools.className='workspace-block-tools';tools.append(button('↑','Move block up',()=>{try{apply(api().moveBlock(current(),p.id,block.id,'up'));}catch(e){status(e.message);}}),button('↓','Move block down',()=>{try{apply(api().moveBlock(current(),p.id,block.id,'down'));}catch(e){status(e.message);}}),button('×','Delete block',()=>{if(confirm('Delete this content block?'))apply(api().deleteBlock(current(),p.id,block.id));},'workspace-small-action workspace-delete-action'));card.append(tools);

@@ -56,6 +56,8 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside pages made from a template stay as they are.
 - **Menus in every language:** Delete this workspace is translated too.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
+- The Print page, the other File pages and the Fonts window are translated too. Names of fonts and of their styles stay as they are.
+- The font list, the size list and the Fonts window now open in every language. Before, they appeared only in English.
 - **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 - The Home page, with its templates and the start-up setting in Options, is translated too.
