@@ -499,6 +499,7 @@
       }
       const font = $('workspace-page-font');
       if (page) {
+        // The shared font list finds these two by this name, because their labels change with the language.
         frame.choice(toolbar, {
           caption: 'Page font',
           width: 150,
@@ -508,7 +509,7 @@
             window.BrightdeskWorkspaceTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'font';
       }
       const size = $('workspace-page-size');
       if (size && page)
@@ -521,7 +522,7 @@
             window.BrightdeskDocumentText.showChoice(size, value);
             size.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'size';
       window.BrightdeskDictation.addTool(toolbar, undefined, 'small');
       frame.addAppearanceMenu(toolbar);
     }

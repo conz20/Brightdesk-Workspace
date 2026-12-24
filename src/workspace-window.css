@@ -77,3 +77,7 @@ html.bd-loop dialog :is(input, select) { color: var(--bd-ink2); background: var(
 /* Text size chosen for the whole document. Headings keep their proportion to it. */
 html.bd-loop #workspace-block-list[data-text-size] :is(.workspace-block-content, .workspace-check-item input:not([type="checkbox"]), td, td *) { height: auto; font-size: var(--text-size) !important; }
 html.bd-loop #workspace-block-list[data-text-size] .workspace-block-heading .workspace-block-content { font-size: calc(var(--text-size) * 1.4) !important; }
+
+/* Arabic: words start next to their icon from the right too, and Back points back. */
+html.bd-loop[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
+html.bd-loop[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }
