@@ -54,6 +54,7 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Workspace shows in a small window, such as "Delete this content block?". A name inside a message, such as a page, a workspace, a backup file or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside pages made from a template stay as they are.
+- **Menus in every language:** Delete this workspace is translated too.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Still in English:** the contents of the ready-made pages and the first pages Workspace makes for you, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
@@ -78,7 +79,7 @@ The shared code in `src/vendor/brightdesk-fonts` and `src/vendor/brightdesk-type
 
 ## Cross-platform consistency
 
-The Windows, macOS and Linux editions use the same approved Brightdesk interface and supported product scope. Shared layout, typography, spacing, component states and navigation follow the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md). This product's original icon and approved accent remain the same on every operating system. Only operating-system integrations such as window controls, native file dialogs, keyboard conventions and package formats may adapt to platform conventions. The font tests run on Windows, macOS and Linux for every change to the source or tests (`.github/workflows/font-checks.yml`), and each pull request shows their results. When a document names a Windows or Office font the computer does not have, such as Verdana, Segoe UI, Consolas or Meiryo, a built-in free look-alike is drawn in its place and the document keeps the name. Segoe UI is drawn with Microsoft's own open-licence Selawik, which is built in. Inconsolata, Chakra Petch, Ubuntu Sans, Ubuntu Sans Mono and the Tibetan fonts Jomolhari and Uchen from Google Fonts can now be downloaded as well. When no font matches what you type in the font box, it says so straight under the box.
+The Windows, macOS and Linux editions use the same approved Brightdesk interface and supported product scope. Shared layout, typography, spacing, component states and navigation follow the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md). This product's original icon and approved accent remain the same on every operating system. Only operating-system integrations such as window controls, native file dialogs, keyboard conventions and package formats may adapt to platform conventions. The font tests run on Windows, macOS and Linux for every change to the source or tests (`.github/workflows/font-checks.yml`), and each pull request shows their results. When a document names a Windows or Office font the computer does not have, such as Verdana, Segoe UI, Consolas or Meiryo, a built-in free look-alike is drawn in its place and the document keeps the name. Segoe UI is drawn with Microsoft's own open-licence Selawik, which is built in. Inconsolata, Chakra Petch, Ubuntu Sans, Ubuntu Sans Mono and the Tibetan fonts Jomolhari and Uchen from Google Fonts can now be downloaded as well. When no font matches what you type in the font box, it says so straight under the box. The full font browser says so too.
 
 | Operating system | Configured package targets |
 | --- | --- |
@@ -227,11 +228,13 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Desktop installer workflow
 
 The repository has a separate, owner-requested installer workflow for Brightdesk Workspace. The normal product quality workflow remains responsible for pull-request and main-branch quality checks. The installer workflow starts only when the repository owner dispatches it from `main` with `build_installers=true`. The default is `false` and skips every job. It runs quality checks on GitHub-hosted Ubuntu before any explicitly requested Windows, macOS and Linux build.
+
+A change merged into `main` never cancels an installer build started by hand: each kind of start (push, pull request, manual) waits in its own lane, and `tests/installer-build-lane.test.js` checks this.
 
 Installer files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Publishing is a separate owner-only action, restricted to an explicit approval from the `main` branch after all platform builds and verification checks pass.
 
@@ -292,6 +295,10 @@ The Windows, macOS and Linux installers use the icon files in `installer/icons/`
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list. A changed Business record, such as a goal or a client, counts as work on its page.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Readable text
+
+The number of Business records, the message of an empty Business list and the hint in an empty box follow the colours of the window, so they can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/workspace-readable-text.test.js` checks this.
 
 ### Mac microphone permission
 
