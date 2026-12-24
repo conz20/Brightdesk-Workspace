@@ -380,6 +380,23 @@
           });
           if (isAdded) ui().openPage(made.pageId);
         },
+        own: window.brightdesk.templates && {
+          list: () => window.brightdesk.templates.list(),
+          import: () => window.brightdesk.templates.import(),
+          open: async id => {
+            const made = await window.brightdesk.templates.open(id);
+            let pageId;
+            const isAdded = ui().change((service, workspace) => {
+              const added = window.BrightdeskWorkspaceTemplates.addImported(service, workspace, made);
+              pageId = added.pageId;
+              return added.workspace;
+            });
+            if (isAdded) ui().openPage(pageId);
+          },
+          preview: id => window.brightdesk.templates.preview(id),
+          remove: id => window.brightdesk.templates.remove(id),
+          findOnline: () => window.brightdesk.templates.findOnline()
+        },
         note: 'The picture shows what opens. Dates are counted from today, and you can change everything.',
         shape: '4 / 3',
         width: 230
