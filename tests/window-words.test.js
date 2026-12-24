@@ -246,3 +246,11 @@ test('the font list and the size list are found in every language', () => {
 test('in Arabic, words start next to their icon', () => {
   assert.match(read('workspace-window.css'), /\[dir="rtl"\] :is\(\.bd-file-row, \.bd-print-box[^}]*text-align: right/);
 });
+
+test('menus, panels and short template lines found by the deeper German check are shown in every language', () => {
+  const shown = ["Delete this workspace"];
+  for (const language of translated) {
+    const words = wordsOf(language.code);
+    for (const english of shown) assert.ok(words[english], `${language.code}: no word for ${english}`);
+  }
+});

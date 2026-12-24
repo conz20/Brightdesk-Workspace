@@ -54,6 +54,7 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Workspace shows in a small window, such as "Delete this content block?". A name inside a message, such as a page, a workspace, a backup file or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside pages made from a template stay as they are.
+- **Menus in every language:** Delete this workspace is translated too.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - The Print page, the other File pages and the Fonts window are translated too. Names of fonts and of their styles stay as they are.
 - The font list, the size list and the Fonts window now open in every language. Before, they appeared only in English.
@@ -234,6 +235,8 @@ The desktop application uses Electron **45.8.2** (stable) and electron-builder *
 
 The repository has a separate, owner-requested installer workflow for Brightdesk Workspace. The normal product quality workflow remains responsible for pull-request and main-branch quality checks. The installer workflow starts only when the repository owner dispatches it from `main` with `build_installers=true`. The default is `false` and skips every job. It runs quality checks on GitHub-hosted Ubuntu before any explicitly requested Windows, macOS and Linux build.
 
+A change merged into `main` never cancels an installer build started by hand: each kind of start (push, pull request, manual) waits in its own lane, and `tests/installer-build-lane.test.js` checks this.
+
 Installer files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Publishing is a separate owner-only action, restricted to an explicit approval from the `main` branch after all platform builds and verification checks pass.
 
 See [the desktop installer guide](docs/DESKTOP-INSTALLERS.md) for product-specific build and verification commands. Build configuration does not prove that installers have already been built, installed, upgraded or removed successfully. The workflow does not request a self-hosted runner or personal computer.
@@ -293,6 +296,10 @@ The Windows, macOS and Linux installers use the icon files in `installer/icons/`
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list. A changed Business record, such as a goal or a client, counts as work on its page.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Readable text
+
+The number of Business records, the message of an empty Business list and the hint in an empty box follow the colours of the window, so they can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/workspace-readable-text.test.js` checks this.
 
 ### Mac microphone permission
 
