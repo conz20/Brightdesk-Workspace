@@ -642,5 +642,6 @@
   "Shared equipment and who looks after it": "Ortak ekipman ve onunla kimin ilgilendiği",
   "How to open the studio": "Atölye nasıl açılır",
   "New page inside {name}": "{name} içinde yeni sayfa",
-  "With its own pages": "Kendi sayfalarıyla"
+  "With its own pages": "Kendi sayfalarıyla",
+  "Delete this workspace": "Bu çalışma alanını sil"
 }
