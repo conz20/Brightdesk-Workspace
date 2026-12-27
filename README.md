@@ -100,7 +100,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Work in the Workspace window: your workspaces and pages at the side, a page with a drawn cover, and a row of buttons for adding text, headings, checklists and more.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
-- Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
+- Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - **Templates with real pictures**: 15 ready-made pages with a cover and working parts (among them a project hub, meeting notes, a brainstorm with votes, a team board, a decision paper, a team handbook, a trip plan, goals and habits, a study plan and an event plan) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Workspace itself, in light and dark, so they show what opens. They come with the product and work offline. Some carry words or figures from ArtCraft's open-source WordCraft, under the MIT licence; `THIRD_PARTY_NOTICES.md` has the credit.
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
@@ -138,7 +138,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 
 The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT License), kept in `src/vendor/emoji/` with its licence. No font is added for them.
 
-`src/frame/` holds the window shared by the Brightdesk products, and `src/workspace-window.js` holds the parts that belong to Workspace. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when Workspace is packaged; Workspace itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+`src/frame/` holds the window shared by the Brightdesk products, and `src/workspace-window.js` holds the parts that belong to Workspace. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, and the multilingual Whisper base model for 18 other languages, which `scripts/prepare-speech-model.js` fetches and checks when Workspace is packaged; Workspace itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
 ## Current first-use workflows
 
