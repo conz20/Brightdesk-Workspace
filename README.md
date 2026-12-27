@@ -140,6 +140,8 @@ The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT Li
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/workspace-window.js` holds the parts that belong to Workspace. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when Workspace is packaged; Workspace itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
+If Workspace's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Workspace's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Workspace yet.
+
 ## Current first-use workflows
 
 - Create, rename and delete local workspaces; switching, creating or deleting a workspace clears the previous workspace's project search and filters.
