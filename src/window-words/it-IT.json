@@ -653,6 +653,8 @@
   "Compare": "Confronta",
   "Save a PDF, then open your email program so you can attach it": "Salva un PDF, poi apri il programma di posta per allegarlo",
   "Stop dictating": "Interrompi la dettatura",
+  "Stays on this computer": "Resta su questo computer",
+  "Dictation language": "Lingua di dettatura",
   "Meeting agenda": "Ordine del giorno della riunione",
   "Save PDF": "Salva PDF",
   "Copies:": "Copie:",
@@ -818,7 +820,5 @@
   "Remove from your templates": "Rimuovi dai tuoi modelli",
   "Your templates are kept on this device and work without the internet.": "I tuoi modelli restano su questo dispositivo e funzionano senza internet.",
   "Your template": "Il tuo modello",
-  "Remove this template? The file you downloaded is not changed.": "Rimuovere questo modello? Il file scaricato non viene modificato.",
-  "Stays on this computer": "Resta su questo computer",
-  "Dictation language": "Lingua di dettatura"
+  "Remove this template? The file you downloaded is not changed.": "Rimuovere questo modello? Il file scaricato non viene modificato."
 }

@@ -653,6 +653,8 @@
   "Compare": "השוואה",
   "Save a PDF, then open your email program so you can attach it": "שמירת PDF ופתיחת תוכנת הדוא״ל כדי לצרף אותו",
   "Stop dictating": "הפסקת ההכתבה",
+  "Stays on this computer": "נשאר במחשב הזה",
+  "Dictation language": "שפת ההכתבה",
   "Meeting agenda": "סדר יום לפגישה",
   "Save PDF": "שמירת PDF",
   "Copies:": "עותקים:",
@@ -818,7 +820,5 @@
   "Remove from your templates": "הסר מהתבניות שלך",
   "Your templates are kept on this device and work without the internet.": "התבניות שלך נשמרות במכשיר זה ופועלות ללא אינטרנט.",
   "Your template": "התבנית שלך",
-  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה.",
-  "Stays on this computer": "נשאר במחשב הזה",
-  "Dictation language": "שפת ההכתבה"
+  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה."
 }

@@ -653,6 +653,8 @@
   "Compare": "مقایسه",
   "Save a PDF, then open your email program so you can attach it": "یک PDF ذخیره کنید، سپس برنامه ایمیل خود را باز کنید تا آن را پیوست کنید",
   "Stop dictating": "توقف دیکته",
+  "Stays on this computer": "در همین رایانه می‌ماند",
+  "Dictation language": "زبان دیکته",
   "Meeting agenda": "دستور جلسه",
   "Save PDF": "ذخیرهٔ PDF",
   "Copies:": "نسخه‌ها:",
@@ -818,7 +820,5 @@
   "Remove from your templates": "حذف از الگوهای شما",
   "Your templates are kept on this device and work without the internet.": "الگوهای شما روی این دستگاه نگه داشته می‌شوند و بدون اینترنت کار می‌کنند.",
   "Your template": "الگوی شما",
-  "Remove this template? The file you downloaded is not changed.": "این الگو حذف شود؟ پرونده‌ای که بارگیری کرده‌اید تغییر نمی‌کند.",
-  "Stays on this computer": "در همین رایانه می‌ماند",
-  "Dictation language": "زبان دیکته"
+  "Remove this template? The file you downloaded is not changed.": "این الگو حذف شود؟ پرونده‌ای که بارگیری کرده‌اید تغییر نمی‌کند."
 }
