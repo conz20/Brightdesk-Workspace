@@ -534,5 +534,21 @@
     };
   }
 
-  return Object.freeze({ items, source, addTo });
+  // Adds a page made from an imported template. Its parts were already turned into plain text when it was opened.
+  function addImported(service, workspace, made) {
+    if (!made || !Array.isArray(made.blocks)) throw new Error('This template could not be opened.');
+    const name = String(made.title || 'Imported template').trim().slice(0, 200) || 'Imported template';
+    const taken = new Set(workspace.pages.map(page => page.title.toLowerCase()));
+    let title = name;
+    for (let count = 2; taken.has(title.toLowerCase()); count += 1) title = `${name} ${count}`;
+    let next = service.addPage(workspace, { title });
+    const pageId = next.pages.at(-1).id;
+    for (const block of made.blocks) {
+      if (!['heading', 'paragraph', 'bullet', 'numbered', 'table'].includes(block?.type)) continue;
+      next = service.addBlock(next, pageId, block.type === 'table' ? { type: 'table', rows: block.rows } : { type: block.type, content: block.content });
+    }
+    return { workspace: next, pageId };
+  }
+
+  return Object.freeze({ items, source, addTo, addImported });
 });

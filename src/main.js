@@ -406,6 +406,16 @@ ipcMain.handle('workspace-backup:open', async event => {
   const contents = await fs.readFile(filePath, 'utf8');
   return workspaceBackup.parseWorkspaceBackup(contents);
 });
+// Templates someone imports: checked, cleaned and kept in this product's user-data folder (see template-library.js).
+require('./template-ipc').registerTemplateHandlers({
+  ipcMain, dialog, shell: require('electron').shell,
+  userData: () => app.getPath('userData'),
+  families: ['word'],
+  isMainSender: senderIsMain,
+  getWindow: () => mainWindow,
+  open: file => openOfficeFile(file).then(opened => ({ kind: 'workspace-page', title: opened.title, ...require('./template-to-blocks').blocksFromWordHtml(opened.html) })),
+  preview: file => openOfficeFile(file).then(opened => { const made = require('./template-to-blocks').blocksFromWordHtml(opened.html); return { html: require('./template-to-blocks').previewHtml(made.blocks), importWarnings: [...(opened.warnings || []), ...made.warnings] }; })
+});
 ipcMain.handle('file:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
