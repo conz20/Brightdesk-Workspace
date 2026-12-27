@@ -22,6 +22,7 @@ Brightdesk Workspace opens to a Microsoft-familiar Home dashboard with recent lo
 This repository contains the desktop source for Brightdesk Workspace. Electron hosts the desktop interface, the product module is maintained in `src/workspace-editor.js`, and the professional visual system is loaded from `src/design-system.css`. The image above is a vector drawing of the real window.
 
 - [Desktop interface](src/index.html)
+- The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
 - [Brightdesk Workspace feature module](src/workspace-editor.js)
 - [Brightdesk visual system](src/design-system.css)
 - [Interface integration tests](tests/workspace-ui-integration.test.js)
