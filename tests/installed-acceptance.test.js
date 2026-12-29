@@ -75,7 +75,9 @@ test('the resource list stopped half way is ignored and the last complete one is
     const store = new WorkspaceResourceStore(folder);
     assert.equal(await store.remove(half), false);
     assert.equal(await store.remove(taken), true);
-    assert.equal(await store.resolvePath(kept), fs.realpathSync(file));
+    // The store resolves with the operating system's own real path, which on Windows turns a short
+    // folder name such as RUNNER~1 into the full one, so compare with that same resolution.
+    assert.equal(await store.resolvePath(kept), fs.realpathSync.native(file));
     assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(folder, REGISTRY), 'utf8'))), [kept]);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
