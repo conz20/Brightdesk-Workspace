@@ -228,6 +228,10 @@ This Workspace repository uses Node.js **26.14.0 LTS** and Rust **1.100.1** for 
 The standalone app repository seed generator uses the same Node.js 26.14.0 pin, and its test checks the generated README, installer guide, release workflow and private runner so new product repositories cannot inherit an older runtime or the wrong product name.
 
 
+### App folder tests and build output
+
+The app folder script and its tests copy the repository into ten folders. They leave out `rust/target` and the built `native/*.node`, which git never keeps. After `npm run rust:check` the Rust build folder is about 270 MB, and copying it ten times made the same tests run past the 15-minute CI limit in Brightdesk Sheets on 28 December 2026.
+
 ## Local image preview fallbacks
 
 App Centre preview cards now use a shared Brightdesk placeholder when a local preview image cannot be loaded. The browser component, stylesheet and eight original SVG placeholder files are bundled locally under `src/vendor/brightdesk-design-system/`; they do not use a CDN, remote image service or runtime network request. The `UPSTREAM.json` file records the exact Design System source commit and file hashes. The fallback is for unavailable preview media and is not a verified product screenshot.
