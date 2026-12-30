@@ -8,7 +8,9 @@
 // Cases (see docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md in Brightdesk-suite):
 //   OF-003 a project page with a note, a checklist and tasks; a Business workspace with a project and a linked
 //          resource; local page, project and resource search; dictation with the bundled speech model
-//   OF-004 a local picture added through the real file field, and a Workspace backup made and read back locally
+//   OF-004 a local picture added through the real file field, and a Workspace backup made and read back locally;
+//          Home > Back up saves the backup file through the system's Save window, and Home > Restore a backup on
+//          another customer's Workspace opens it through the system's Open window
 //   OF-005 a resource list stopped half way through being written is ignored and the last complete one is used
 //   OF-007 the update check and an optional font download fail cleanly while work carries on and saves
 //   OF-008 after reconnecting, the optional action works again and nothing is repeated by itself
@@ -101,6 +103,62 @@ function legacyWorkspaces(words) {
   ];
 }
 
+// Answers the system's Open and Save windows inside the program's main process, as a person would, with the files this
+// check chose. It runs there through Node's inspector (--inspect), so nothing in Brightdesk Workspace is changed for the
+// test. Each chosen file answers one window, in order; any other window is cancelled. Every window asked for is noted,
+// so the check sees which windows Workspace really opened.
+function answerSystemWindows(electron, chosen) {
+  const { dialog } = electron;
+  const store = (globalThis.brightdeskTestWindows ||= { own: { save: dialog.showSaveDialog, open: dialog.showOpenDialog } });
+  store.asked = [];
+  const queue = { save: [...(chosen?.save || [])], open: [...(chosen?.open || [])] };
+  const reply = kind => async (...given) => {
+    const options = given.length > 1 ? given[given.length - 1] || {} : given[0] || {};
+    const file = queue[kind].shift() || null;
+    store.asked.push({
+      kind,
+      title: String(options.title || ''),
+      defaultPath: String(options.defaultPath || ''),
+      extensions: (options.filters || []).flatMap(filter => filter.extensions || []),
+      answered: file
+    });
+    if (!file) return kind === 'save' ? { canceled: true } : { canceled: true, filePaths: [] };
+    return kind === 'save' ? { canceled: false, filePath: file } : { canceled: false, filePaths: [file] };
+  };
+  dialog.showSaveDialog = reply('save');
+  dialog.showOpenDialog = reply('open');
+  return true;
+}
+
+// Puts the program's own Open and Save windows back.
+function restoreSystemWindows(electron) {
+  const store = globalThis.brightdeskTestWindows;
+  if (!store) return false;
+  electron.dialog.showSaveDialog = store.own.save;
+  electron.dialog.showOpenDialog = store.own.open;
+  return true;
+}
+
+const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
+
+// Reaches the program's main process, answers its windows with the files chosen, runs the steps, and always puts the
+// program's own windows back. Without the main process the steps are recorded as not run, never as passed.
+async function withSystemWindows(page, chosen, steps) {
+  let main;
+  try {
+    main = await Page.open(page.mainPort, /./, 'node');
+  } catch (error) {
+    return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's Save and Open windows could not be answered.` };
+  }
+  try {
+    await main.run(inMain(answerSystemWindows), chosen);
+    return await steps(() => main.run('() => globalThis.brightdeskTestWindows.asked'));
+  } finally {
+    await main.run(inMain(restoreSystemWindows)).catch(() => {});
+    main.close();
+  }
+}
+
 class Cases {
   constructor() {
     this.results = [];
@@ -140,7 +198,8 @@ function listen(page) {
 // Accepts the Terms when the program asks for them (Linux packages do on first launch) and opens the work window.
 async function openProduct(program, profile, internet) {
   const port = await freePort();
-  const child = start(program, profile, port, internet.port);
+  const mainPort = await freePort();
+  const child = start(program, profile, port, internet.port, [`--inspect=127.0.0.1:${mainPort}`]);
   const first = await Page.open(port, /(terms|index)\.html/i);
   if (/terms\.html/i.test(first.url)) {
     await until('the Terms', () =>
@@ -166,6 +225,7 @@ async function openProduct(program, profile, internet) {
   );
   await pause(1500);
   await leaveHome(page);
+  page.mainPort = mainPort;
   return { child, page };
 }
 
@@ -282,6 +342,11 @@ async function main() {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), `brightdesk-accept-${M}-`));
   const profile = path.join(work, 'customer');
   const legacyProfile = path.join(work, 'earlier-customer');
+  // Another customer's Workspace, where the saved backup is restored.
+  const otherProfile = path.join(work, 'other-computer');
+  const backupFolder = path.join(work, `Saved ${M}`);
+  const backupFile = path.join(backupFolder, `Backup ${M}.bdworkspace`);
+  let backupSaved = null;
   const pictureFile = path.join(work, `picture ${M}.png`);
   fs.writeFileSync(pictureFile, makePicture());
   const resourceFile = path.join(work, `resource ${M}.txt`);
@@ -467,7 +532,32 @@ async function main() {
         return { bytes: text.length, workspaces: (back.workspaces || back).length, hasWords: again.includes(marker), hasPicture: /data:image\\/png;base64,/.test(text) };
       }`, M);
       if (!backup.hasWords || !backup.hasPicture) throw new Error(`The backup lost something: ${JSON.stringify(backup)}`);
-      return `the picture file was given through the real file field, kept on this computer (${storedBytes} bytes) and drawn on the page (${shown}); a Workspace backup of ${backup.bytes} characters was made with the picture inside and read back with every workspace (${backup.workspaces}) and the marker words. Writing the backup file and opening a backup file use the system's Save and Open windows, which an unattended test cannot answer, so those steps were not run.`;
+      return `the picture file was given through the real file field, kept on this computer (${storedBytes} bytes) and drawn on the page (${shown}); a Workspace backup of ${backup.bytes} characters was made with the picture inside and read back with every workspace (${backup.workspaces}) and the marker words. Saving and opening the backup file are in "OF-004 Save and Open windows".`;
+    });
+
+    await cases.check('OF-004 Save and Open windows', "Save a Workspace backup file through Home > Back up and the system's Save window", async () => {
+      fs.mkdirSync(backupFolder, { recursive: true });
+      return withSystemWindows(page, { save: [backupFile] }, async asked => {
+        await pressButton(page, 'workspace-home-button');
+        await pressButton(page, 'workspace-home-backup-button');
+        const status = await until('the backup to be saved', () => page.run("() => { const text = document.getElementById('workspace-home-backup-status').textContent; return /^Backup (saved|could not)/.test(text) && text; }"), 60);
+        if (!status.startsWith('Backup saved')) throw new Error(`Workspace said: ${status}`);
+        const windows = await asked();
+        const order = windows.map(item => `${item.kind}:${item.answered && path.basename(item.answered)}`).join(', ');
+        if (order !== `save:${path.basename(backupFile)}`) throw new Error(`Workspace asked for other windows than expected: ${order}`);
+        if (!windows[0].extensions.includes('bdworkspace')) throw new Error(`The Save window offered other file types: ${JSON.stringify(windows)}`);
+        const left = fs.readdirSync(backupFolder).filter(name => name.endsWith('.tmp'));
+        if (left.length) throw new Error(`The backup writer left temporary files behind: ${left.join(', ')}`);
+        const { parseWorkspaceBackup } = require('../src/workspace-backup');
+        const text = fs.readFileSync(backupFile, 'utf8');
+        const read = parseWorkspaceBackup(text);
+        const all = JSON.stringify(read.workspaces);
+        if (![words.project, words.note, words.item, words.business, words.businessProject].every(word => all.includes(word)) || !/data:image\/png;base64,/.test(text))
+          throw new Error(`The saved backup lost something: ${all.slice(0, 300)}`);
+        backupSaved = { workspaces: read.workspaces.length, bytes: Buffer.byteLength(text) };
+        await openProjectPage(page, words.project);
+        return `Home > Back up opened the system's Save window (suggested "${windows[0].defaultPath}", file type: ${windows[0].extensions.join(', ')}); answered with "${path.basename(backupFile)}" in a folder of its own, Workspace said "${status}" and wrote a backup file of ${backupSaved.bytes} bytes with all ${backupSaved.workspaces} workspaces, their pages, projects and the picture, and no temporary file left behind. Workspace's own reader read it back. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      });
     });
 
     await pause(8000);
@@ -603,6 +693,41 @@ async function main() {
     page.close();
     await cutPower(child);
 
+    // ---------- Another customer's Workspace: the saved backup restored through the system's Open window ----------
+    await cases.check('OF-004 restore through the Open window', "Restore the saved backup on another customer's Workspace through Home > Restore a backup and the system's Open window", async () => {
+      if (!backupSaved) return { notRun: 'No backup file was saved in "OF-004 Save and Open windows", so there was nothing to restore.' };
+      ({ child, page } = await openProduct(program, otherProfile, internet));
+      try {
+        const before = (await workspaces(page)).length;
+        const outcome = await withSystemWindows(page, { open: [backupFile] }, async asked => {
+          await page.run('() => { window.confirm = () => true; }');
+          await pressButton(page, 'workspace-home-button');
+          await pressButton(page, 'workspace-home-restore-button');
+          const status = await until('the backup to be restored', () => page.run("() => { const text = document.getElementById('workspace-home-backup-status').textContent; return /^(Restored|Backup could not|Restore cancelled)/.test(text) && text; }"), 60);
+          if (!status.startsWith('Restored')) throw new Error(`Workspace said: ${status}`);
+          const windows = await asked();
+          const order = windows.map(item => `${item.kind}:${item.answered && path.basename(item.answered)}`).join(', ');
+          if (order !== `open:${path.basename(backupFile)}`) throw new Error(`Workspace asked for other windows than expected: ${order}`);
+          if (!windows[0].extensions.includes('bdworkspace')) throw new Error(`The Open window offered other file types: ${JSON.stringify(windows)}`);
+          const after = await until('the restored workspaces to be kept', async () => {
+            const all = await workspaces(page);
+            const text = JSON.stringify(all);
+            return all.length === before + backupSaved.workspaces && [words.project, words.note, words.item, words.business, words.businessProject].every(word => text.includes(word)) && all;
+          }, 20);
+          const picture = after.flatMap(item => item.pages).flatMap(item => item.blocks).find(item => item.type === 'picture' && item.picture?.name === path.basename(pictureFile))?.picture;
+          const bytes = picture ? await page.run(`async id => (await window.BrightdeskWorkspaceFiles.read(id))?.size || 0`, picture.id) : 0;
+          if (bytes !== fs.statSync(pictureFile).size) throw new Error(`The restored picture has ${bytes} bytes, not ${fs.statSync(pictureFile).size}.`);
+          return `on another customer's Workspace (${before} workspace${before === 1 ? '' : 's'} of its own), Home > Restore a backup opened the system's Open window (file type: ${windows[0].extensions.join(', ')}); answered with the saved "${path.basename(backupFile)}", Workspace said "${status}", kept its own ${before} workspaces and added the ${backupSaved.workspaces} from the backup with their pages, projects and the picture (${bytes} bytes, kept on this computer). The window was answered inside the program's main process, reached with --inspect.`;
+        });
+        return outcome;
+      } finally {
+        page.close();
+        await cutPower(child);
+        page = null;
+        child = null;
+      }
+    });
+
     // ---------- Earlier storage format: a fresh customer whose Business workspace is in the format before page kinds ----------
     await cases.check('OF-012', 'A Business workspace kept in the earlier format is moved to the current one offline', async () => {
       ({ child, page } = await openProduct(program, legacyProfile, internet));
@@ -644,7 +769,6 @@ async function main() {
     report.notRun = [
       { id: 'OF-003 resource Open window', reason: "Linking a file opens the system's Open window; the test wrote the resource list entry that window leads to, in the store's own format, and added the resource with the Resources form's own step. Opening a linked file hands it to the system's default program, which was not done." },
       { id: 'OF-003 dictation words', reason: 'The test computers have no microphone, so speech recognition of real speech was not verified; only the bundled model starting, processing generated sound and stopping offline was.' },
-      { id: 'OF-004 backup file', reason: "Saving a backup file and opening one use the system's Save and Open windows." },
       { id: 'OF-004 Office file open', reason: "Opening Office files uses the system's Open window." },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Workspace offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-012 interrupted migration', reason: 'The move to the current format is done in memory and written by the save right after loading; there is no separate migration write to interrupt.' }
@@ -672,7 +796,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, openProduct, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, REGISTRY, STORE };
+module.exports = { answerSystemWindows, findWords, openProduct, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, restoreSystemWindows, REGISTRY, STORE };
 
 if (require.main === module)
   main().then(
