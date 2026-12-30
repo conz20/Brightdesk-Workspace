@@ -148,7 +148,7 @@ The complete ten-app desktop suite remains available from [Brightdesk-suite](htt
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.15.1**.
 
 \`\`\`sh
 npm ci
@@ -214,7 +214,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
@@ -238,7 +238,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:app:\${{ matrix.platform }}
@@ -293,7 +293,7 @@ The wider Brightdesk Office Suite contains the approved product range: Pages, Sh
 
 ## Build and verification
 
-Use Node.js 26.14.0. Build on the operating system for which the installer is intended:
+Use Node.js 26.15.1. Build on the operating system for which the installer is intended:
 
 - Windows: \`npm run dist:app:win\`
 - macOS: \`npm run dist:app:mac\`
@@ -369,7 +369,7 @@ function createAppRepositorySeeds({ rootDir = path.resolve(__dirname, '..'), out
     if (!fs.existsSync(runnerSource)) throw new Error(`Private project runner is missing: ${runnerSource}`);
     fs.writeFileSync(
       path.join(runnerDirectory, 'run-private-project-check.sh'),
-      fs.readFileSync(runnerSource, 'utf8').replace(/24\.22\.3/g, '26.14.0')
+      fs.readFileSync(runnerSource, 'utf8').replace(/24\.22\.3/g, '26.15.1')
     );
     const artworkSource = path.join(sourceRoot, 'src', 'assets', 'apps', `${app.appId}.svg`);
     if (!fs.existsSync(artworkSource)) throw new Error(`Original preview artwork is missing for ${app.name}: ${artworkSource}`);

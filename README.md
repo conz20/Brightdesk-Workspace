@@ -227,9 +227,9 @@ The Electron main process validates the configured product ID against the shared
 
 ## Build toolchains
 
-This Workspace repository uses Node.js **26.14.0 LTS** and Rust **1.100.1** for development, CI and release preparation. Its developer bootstrap also uses Node.js 26.14.0 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
+This Workspace repository uses Node.js **26.15.1 LTS** and Rust **1.100.1** for development, CI and release preparation. Its developer bootstrap also uses Node.js 26.15.1 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
 
-The standalone app repository seed generator uses the same Node.js 26.14.0 pin, and its test checks the generated README, installer guide, release workflow and private runner so new product repositories cannot inherit an older runtime or the wrong product name.
+The standalone app repository seed generator uses the same Node.js 26.15.1 pin, and its test checks the generated README, installer guide, release workflow and private runner so new product repositories cannot inherit an older runtime or the wrong product name.
 
 
 ### App folder tests and build output
@@ -242,7 +242,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Desktop installer workflow
 
