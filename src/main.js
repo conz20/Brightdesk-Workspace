@@ -25,6 +25,7 @@ const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = req
 const { WorkspaceResourceStore, ALLOWED_RESOURCE_EXTENSIONS } = require('./workspace-resource-store');
 const workspaceBackup = require('./workspace-backup');
 const { BUILTIN_LANGUAGES, validateLanguagePack, validateWindowWords, getBuiltinLanguage } = require('./language-service');
+const { readComputerLanguages, languageCatalogue } = require('./computer-language');
 const { DictionaryService } = require('./dictionary-service');
 const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
 let mainWindow;
@@ -256,7 +257,10 @@ ipcMain.handle('languages:list', async event => {
     available: builtIn,
     installed,
     spellCheckerLanguages: process.platform === 'darwin' ? [] : process.platform === 'win32' ? (session.availableSpellCheckerLanguages || []) : [...SPELLING_LANGUAGES],
-    usesNativeMacSpellChecker: process.platform === 'darwin'
+    usesNativeMacSpellChecker: process.platform === 'darwin',
+    // Read from this computer's own settings, so the first start can follow its language and region.
+    computer: readComputerLanguages(app),
+    catalogue: languageCatalogue()
   };
 });
 
