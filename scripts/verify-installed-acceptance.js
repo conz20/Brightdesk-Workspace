@@ -521,7 +521,7 @@ async function main() {
         if (!windows[0].extensions.includes('txt')) throw new Error(`The Open window offered other file types: ${JSON.stringify(windows)}`);
         const listed = JSON.parse(fs.readFileSync(path.join(profile, REGISTRY), 'utf8'));
         const added = Object.entries(listed).filter(([id]) => !(id in listedBefore));
-        if (added.length !== 1 || added[0][1].path !== fs.realpathSync(file)) throw new Error(`The resource list gained ${JSON.stringify(added)}`);
+        if (added.length !== 1 || added[0][1].path !== fs.realpathSync.native(file)) throw new Error(`The resource list gained ${JSON.stringify(added)}`);
         return `on the Business workspace's Resources page, Choose file opened the system's Open window (file types offered include ${windows[0].extensions.slice(0, 6).join(', ')}…); the test answered it with "${path.basename(file)}", Workspace showed "${picked}" on the form, Save resource reference kept "${title}" in the workspace, and Workspace's own resource list on this computer gained one entry pointing at that file. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it. Opening the linked file hands it to the system's default program, which was not done.`;
       });
     });

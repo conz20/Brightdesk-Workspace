@@ -200,7 +200,7 @@ test('a text file chosen like the check chooses it is linked with its real path 
     const store = new WorkspaceResourceStore(path.join(folder, 'profile'));
     const linked = await store.registerFile(file);
     assert.equal(linked.name, 'Chosen resource zz1.txt');
-    assert.equal(await store.resolvePath(linked.id), fs.realpathSync(file));
+    assert.equal(await store.resolvePath(linked.id), fs.realpathSync.native(file));
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }
@@ -211,4 +211,8 @@ test('the check links a resource through the Open window and lists only opening 
   assert.match(source, /cases\.check\('OF-003 resource Open window'/);
   assert.doesNotMatch(source, /id: 'OF-003 resource Open window'/);
   assert.match(source, /id: 'OF-003 opening a linked file'/);
+  // Windows keeps short folder names (such as RUNNER~1) in fs.realpathSync but not in the native call the resource store
+  // uses, so the case must compare with the native one or it fails on Windows only.
+  const linking = source.slice(source.indexOf("cases.check('OF-003 resource Open window'"));
+  assert.match(linking.slice(0, linking.indexOf('cases.check(', 10)), /realpathSync\.native\(file\)/);
 });
