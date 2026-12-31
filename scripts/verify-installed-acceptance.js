@@ -337,7 +337,9 @@ async function main() {
     typedWhileFailing: `Typed while offline ${M}`,
     legacy: `Legacy words ${M}-legacy`,
     legacyWorkspace: `Legacy business ${M}`,
-    legacyProject: `Legacy project ${M}`
+    legacyProject: `Legacy project ${M}`,
+    templateHeading: `Meeting notes ${M}`,
+    templateLine: `Agree the next step ${M}`
   };
   const work = fs.mkdtempSync(path.join(os.tmpdir(), `brightdesk-accept-${M}-`));
   const profile = path.join(work, 'customer');
@@ -560,6 +562,56 @@ async function main() {
       });
     });
 
+    // Workspace has no command that opens an Office file as it is; a Word file comes in as a template that becomes a page.
+    await cases.check('OF-004 Word template import', "Import a Word file through File > New > Import a template and the system's Open window, then make a page from it", async () => {
+      const { Document, Packer, Paragraph, HeadingLevel } = require('docx');
+      const file = path.join(work, `Meeting template ${M}.docx`);
+      const document = new Document({ sections: [{ children: [
+        new Paragraph({ text: words.templateHeading, heading: HeadingLevel.HEADING_1 }),
+        new Paragraph({ text: words.templateLine })
+      ] }] });
+      fs.writeFileSync(file, await Packer.toBuffer(document));
+      const before = await page.run('() => window.brightdesk.templates.list()');
+      try {
+        return await withSystemWindows(page, { open: [file] }, async asked => {
+          await page.click('File');
+          await until('the New page', () => page.run(`() => {
+            const button = document.querySelector('button[data-page="new"]');
+            if (!button) return false;
+            button.click();
+            return button.getAttribute('aria-current') === 'page';
+          }`), 15);
+          await page.click('Import a template\u2026');
+          const windows = await until("the system's Open window", async () => { const list = await asked(); return list.length && list; }, 20);
+          const listed = await until('the imported template', async () => (await page.run('() => window.brightdesk.templates.list()')).find(item => !before.some(old => old.id === item.id)), 30);
+          const status = await until('the import message', () => page.run("() => document.querySelector('.bd-tpl-own [role=\"status\"]')?.textContent || ''"), 10);
+          if (!/Template imported/.test(status)) throw new Error(`The File page said "${status}".`);
+          const order = windows.map(item => `${item.kind}:${item.answered && path.basename(item.answered)}`).join(', ');
+          if (order !== `open:${path.basename(file)}`) throw new Error(`Workspace asked for other windows than expected: ${order}`);
+          if (!windows[0].extensions.includes('docx')) throw new Error(`The Open window offered other file types: ${JSON.stringify(windows)}`);
+          await until('the template card', () => page.run(`id => {
+            const card = document.querySelector('[data-own-template="' + id + '"]');
+            if (!card) return false;
+            card.click();
+            return true;
+          }`, listed.id), 15);
+          await until('the Create button', () => page.run(`() => {
+            const button = document.querySelector('dialog.bd-tpl-look .bd-tpl-go');
+            if (!button || button.disabled) return false;
+            button.click();
+            return true;
+          }`), 15);
+          const made = await until('a page made from the Word template', async () => {
+            const all = await workspaces(page);
+            return all.flatMap(item => item.pages).find(item => JSON.stringify(item.blocks || []).includes(words.templateLine) && JSON.stringify(item.blocks || []).includes(words.templateHeading));
+          }, 20);
+          return `in the installed program, File > New > Import a template\u2026 opened the system's Open window ("${windows[0].title}", file types: ${windows[0].extensions.join(', ')}); the test answered it with "${path.basename(file)}", made here with a Word writer, and Workspace's own import checks kept it as "${listed.name}" and said "${status}". Its card's Create button then made the page "${made.title}" with ${made.blocks.length} blocks holding the Word file's heading and paragraph. Workspace has no command that opens an Office file as it is; Word files come in this way. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+        });
+      } finally {
+        await page.press('Escape').catch(() => {});
+      }
+    });
+
     await pause(8000);
     page.close();
     await cutPower(child);
@@ -769,7 +821,6 @@ async function main() {
     report.notRun = [
       { id: 'OF-003 resource Open window', reason: "Linking a file opens the system's Open window; the test wrote the resource list entry that window leads to, in the store's own format, and added the resource with the Resources form's own step. Opening a linked file hands it to the system's default program, which was not done." },
       { id: 'OF-003 dictation words', reason: 'The test computers have no microphone, so speech recognition of real speech was not verified; only the bundled model starting, processing generated sound and stopping offline was.' },
-      { id: 'OF-004 Office file open', reason: "Opening Office files uses the system's Open window." },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Workspace offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-012 interrupted migration', reason: 'The move to the current format is done in memory and written by the save right after loading; there is no separate migration write to interrupt.' }
     ];
