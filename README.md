@@ -390,6 +390,10 @@ The test runs Workspace from its source code.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, and checks the interrupted resource list and the earlier format against Workspace's own code. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
 
+## While the window opens
+
+Nothing is drawn until the Brightdesk Workspace window has started. Before this, the page the window is built from showed for a moment each time the window opened.
+
 ## When the Mac checks run
 
 Windows and Linux checks run on every change to Brightdesk Workspace. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
