@@ -40,6 +40,13 @@ const APP_REPOSITORIES = Object.freeze(catalog.map(app => Object.freeze({
 })));
 
 const excludedDirectories = new Set(['.git', 'node_modules', 'release', 'reports', 'coverage', '.next', 'dist']);
+// Build output that .gitignore keeps out of the repository. The Rust build folder
+// is hundreds of megabytes after `npm run rust:check`; copying it into ten app
+// folders made the tests run past the CI time limit in Brightdesk Sheets.
+const excludedBuildOutput = [
+  relative => relative === 'rust/target' || relative.startsWith('rust/target/'),
+  relative => /^native\/[^/]+\.node$/.test(relative)
+];
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -141,7 +148,7 @@ The complete ten-app desktop suite remains available from [Brightdesk-suite](htt
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.15.1**.
 
 \`\`\`sh
 npm ci
@@ -207,7 +214,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
@@ -231,7 +238,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:app:\${{ matrix.platform }}
@@ -265,12 +272,14 @@ jobs:
 `;
 }
 
-function shouldCopy(source, destination, outputDir) {
+function shouldCopy(source, sourceRoot, outputDir) {
   const name = path.basename(source);
   if (excludedDirectories.has(name) || name === '.DS_Store') return false;
   const resolvedOutput = path.resolve(outputDir);
   const resolvedSource = path.resolve(source);
   if (resolvedSource === resolvedOutput || resolvedSource.startsWith(resolvedOutput + path.sep)) return false;
+  const relative = path.relative(path.resolve(sourceRoot), resolvedSource).split(path.sep).join('/');
+  if (excludedBuildOutput.some(isBuildOutput => isBuildOutput(relative))) return false;
   if (name === '.github') return false;
   return true;
 }
@@ -284,7 +293,7 @@ The wider Brightdesk Office Suite contains the approved product range: Pages, Sh
 
 ## Build and verification
 
-Use Node.js 26.14.0. Build on the operating system for which the installer is intended:
+Use Node.js 26.15.1. Build on the operating system for which the installer is intended:
 
 - Windows: \`npm run dist:app:win\`
 - macOS: \`npm run dist:app:mac\`
@@ -343,10 +352,10 @@ function createAppRepositorySeeds({ rootDir = path.resolve(__dirname, '..'), out
     fs.rmSync(target, { recursive: true, force: true });
     for (const entry of fs.readdirSync(sourceRoot, { withFileTypes: true })) {
       const source = path.join(sourceRoot, entry.name);
-      if (!shouldCopy(source, target, destinationRoot)) continue;
+      if (!shouldCopy(source, sourceRoot, destinationRoot)) continue;
       fs.cpSync(source, path.join(target, entry.name), {
         recursive: true,
-        filter: nestedSource => shouldCopy(nestedSource, target, destinationRoot)
+        filter: nestedSource => shouldCopy(nestedSource, sourceRoot, destinationRoot)
       });
     }
 
@@ -360,7 +369,7 @@ function createAppRepositorySeeds({ rootDir = path.resolve(__dirname, '..'), out
     if (!fs.existsSync(runnerSource)) throw new Error(`Private project runner is missing: ${runnerSource}`);
     fs.writeFileSync(
       path.join(runnerDirectory, 'run-private-project-check.sh'),
-      fs.readFileSync(runnerSource, 'utf8').replace(/24\.22\.3/g, '26.14.0')
+      fs.readFileSync(runnerSource, 'utf8').replace(/24\.22\.3/g, '26.15.1')
     );
     const artworkSource = path.join(sourceRoot, 'src', 'assets', 'apps', `${app.appId}.svg`);
     if (!fs.existsSync(artworkSource)) throw new Error(`Original preview artwork is missing for ${app.name}: ${artworkSource}`);
@@ -399,4 +408,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { APP_REPOSITORIES, createAppRepositorySeeds, repositoryBundleReadme, repositoryReadme, socialPreview, standaloneWorkflow };
+module.exports = { APP_REPOSITORIES, createAppRepositorySeeds, repositoryBundleReadme, repositoryReadme, socialPreview, standaloneWorkflow, shouldCopy };

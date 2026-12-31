@@ -142,6 +142,8 @@ window.BrightdeskWorkspacePictures = (() => {
     takeIn,
     withData,
     url: urlOf,
-    shown: id => ready.get(id) || ''
+    shown: id => ready.get(id) || '',
+    // A picture that cannot be read leaves its place empty, and the rest still prints.
+    load: ids => Promise.allSettled(ids.map(urlOf))
   });
 })();

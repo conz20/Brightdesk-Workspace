@@ -14,7 +14,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const { standInInternet } = require('../scripts/verify-offline-work.js');
-const { findWords, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, REGISTRY } = require('../scripts/verify-installed-acceptance.js');
+const vm = require('node:vm');
+const { findWords, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, REGISTRY, answerSystemWindows, restoreSystemWindows } = require('../scripts/verify-installed-acceptance.js');
 const { WorkspaceResourceStore } = require('../src/workspace-resource-store.js');
 const { migrateWorkspaces } = require('../src/workspace-service.js');
 
@@ -75,7 +76,8 @@ test('the resource list stopped half way is ignored and the last complete one is
     const store = new WorkspaceResourceStore(folder);
     assert.equal(await store.remove(half), false);
     assert.equal(await store.remove(taken), true);
-    assert.equal(await store.resolvePath(kept), fs.realpathSync(file));
+    // Windows also has a short name for a folder, such as RUNNER~1. native gives the full one, as the store does.
+    assert.equal(await store.resolvePath(kept), fs.realpathSync.native(file));
     assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(folder, REGISTRY), 'utf8'))), [kept]);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
@@ -104,4 +106,55 @@ test('the generated picture is a real PNG', () => {
   assert.deepEqual([...picture.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   assert.equal(picture.readUInt32BE(16), 16);
   assert.equal(picture.subarray(picture.length - 8, picture.length - 4).toString('latin1'), 'IEND');
+});
+
+// The check sends these helpers to the program's main process as text, so they must work on their own there.
+// What they make belongs to that other context, so it is compared as plain values.
+const plain = value => JSON.parse(JSON.stringify(value));
+function inFreshMainProcess() {
+  const own = { save: async () => ({ canceled: true, own: 'save' }), open: async () => ({ canceled: true, filePaths: [], own: 'open' }) };
+  const electron = { dialog: { showSaveDialog: own.save, showOpenDialog: own.open } };
+  const context = vm.createContext({});
+  const run = (helper, value) => vm.runInContext(`(${helper})`, context)(electron, value);
+  return { electron, own, run, asked: () => vm.runInContext('globalThis.brightdeskTestWindows.asked', context) };
+}
+
+test('the Save and Open windows are answered in order with the files chosen, and a window nobody expected is cancelled', async () => {
+  const main = inFreshMainProcess();
+  const window = { id: 1 };
+  assert.equal(main.run(answerSystemWindows, { save: ['/work/Backup.bdworkspace'], open: ['/work/Backup.bdworkspace'] }), true);
+  const { dialog } = main.electron;
+  assert.deepEqual(plain(await dialog.showSaveDialog(window, { defaultPath: 'Brightdesk-Workspace-Backup.bdworkspace', filters: [{ name: 'Brightdesk Workspace backup', extensions: ['bdworkspace'] }] })), { canceled: false, filePath: '/work/Backup.bdworkspace' });
+  assert.deepEqual(plain(await dialog.showOpenDialog(window, { properties: ['openFile'], filters: [{ extensions: ['bdworkspace'] }] })), { canceled: false, filePaths: ['/work/Backup.bdworkspace'] });
+  assert.deepEqual(plain(await dialog.showSaveDialog(window, { title: 'Unexpected' })), { canceled: true });
+  assert.deepEqual(plain(await dialog.showOpenDialog({ title: 'Choose a file to link' })), { canceled: true, filePaths: [] });
+  assert.deepEqual(
+    plain(main.asked()).map(item => [item.kind, item.answered, item.extensions.join(',')]),
+    [
+      ['save', '/work/Backup.bdworkspace', 'bdworkspace'],
+      ['open', '/work/Backup.bdworkspace', 'bdworkspace'],
+      ['save', null, ''],
+      ['open', null, '']
+    ]
+  );
+  assert.equal(main.asked()[0].defaultPath, 'Brightdesk-Workspace-Backup.bdworkspace');
+  assert.equal(main.asked()[3].title, 'Choose a file to link');
+});
+
+test('answering again starts a new list, and the program gets its own windows back afterwards', async () => {
+  const main = inFreshMainProcess();
+  main.run(answerSystemWindows, { save: ['/work/first.bdworkspace'] });
+  await main.electron.dialog.showSaveDialog({}, {});
+  main.run(answerSystemWindows, { open: ['/work/first.bdworkspace'] });
+  assert.deepEqual(plain(main.asked()), []);
+  assert.deepEqual(plain(await main.electron.dialog.showSaveDialog({}, {})), { canceled: true });
+  assert.equal(main.run(restoreSystemWindows), true);
+  assert.equal(main.electron.dialog.showSaveDialog, main.own.save);
+  assert.equal(main.electron.dialog.showOpenDialog, main.own.open);
+});
+
+test('putting the windows back without having answered them changes nothing', () => {
+  const main = inFreshMainProcess();
+  assert.equal(main.run(restoreSystemWindows), false);
+  assert.equal(main.electron.dialog.showSaveDialog, main.own.save);
 });
