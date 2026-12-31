@@ -42,7 +42,7 @@ test('private project checker runs Rust format, Clippy and Cargo tests when a wo
 
 test('private project jobs install the pinned Rust toolchain only for Rust-enabled checkouts', { skip: !isSuiteRepository }, () => {
   const source = fs.readFileSync(workflow, 'utf8');
-  assert.equal(source.split("dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8").length - 1, 3);
+  assert.equal(source.split("dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31").length - 1, 3);
   assert.equal(source.split("hashFiles('source/rust/Cargo.toml') != ''").length - 1, 3);
   assert.equal(source.split("toolchain: 1.100.1").length - 1, 3);
   assert.equal((source.match(/components: rustfmt, clippy/g) || []).length, 3);
