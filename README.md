@@ -122,6 +122,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Email your work as text, or save a PDF to attach. Workspace opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
 - **Pages inside pages**: use the plus beside a page at the side, or choose Inside when you make one. Drag a page into another, or use Move. The way back is shown above the title. Deleting a page keeps the pages inside it.
+- **Right-click a page at the side** for Open, New page inside, Rename this page…, Move this page into and Delete this page. Rename and Delete open that page first and then work as their buttons do; Delete asks first.
 - **Mentions**: type @ anywhere in a line to mention a page, a person or a date. Click a page's name to open it. Renaming a page renames its mentions, and every page shows where it is mentioned.
 - **Pictures**: choose, paste or drop PNG, JPEG, GIF and WebP pictures of up to 25 MB, with a caption and four sizes. Large photographs are made smaller. Pictures stay on this device and are included in backups, which can now be up to 200 MB.
 - **Voting tables**: ideas with what speaks for and against them, and one vote for each person. The leading idea is marked.
