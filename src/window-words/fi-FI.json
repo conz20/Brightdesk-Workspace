@@ -870,6 +870,8 @@
   "Menus are shown in English because there is no translation for {name} yet.": "Valikot näytetään englanniksi, koska kielelle {name} ei ole vielä käännöstä.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Sanelu kielellä {name} ei ole vielä käytettävissä ilman yhteyttä. Sanelu kirjoittaa edelleen englantia.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Ilmaisia fontteja kielelle {name} on fonttiluettelossa, esimerkiksi {name2}. Fontti ladataan vain, kun valitset sen.",
+  "New page inside": "Uusi sivu sisälle",
+  "Delete this page": "Poista tämä sivu",
   "{name} stopped and needs to restart": "{name} lakkasi toimimasta ja se on käynnistettävä uudelleen",
   "{name} keeps stopping": "{name} lakkaa toimimasta toistuvasti",
   "Work you have saved is safe.": "Tallentamasi työ on turvassa.",

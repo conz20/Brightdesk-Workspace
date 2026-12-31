@@ -870,6 +870,8 @@
   "Menus are shown in English because there is no translation for {name} yet.": "{name}-এর অনুবাদ এখনও নেই বলে মেনু ইংরেজিতে দেখানো হচ্ছে।",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}-এ শ্রুতিলিখন এখনও অফলাইনে পাওয়া যায় না। শ্রুতিলিখন এখনও ইংরেজিতে লেখে।",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}-এর জন্য বিনামূল্যের ফন্ট ফন্ট তালিকায় আছে, যেমন {name2}। আপনি বেছে নিলেই কেবল ফন্ট ডাউনলোড হয়।",
+  "New page inside": "ভিতরে নতুন পৃষ্ঠা",
+  "Delete this page": "এই পৃষ্ঠা মুছুন",
   "{name} stopped and needs to restart": "{name} বন্ধ হয়ে গেছে এবং আবার চালু করা দরকার",
   "{name} keeps stopping": "{name} বারবার বন্ধ হয়ে যাচ্ছে",
   "Work you have saved is safe.": "আপনার সংরক্ষিত কাজ নিরাপদ আছে।",
