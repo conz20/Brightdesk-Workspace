@@ -93,13 +93,13 @@ test('app repository seed exports a locked single-app package with suite source 
       assert.ok(fs.statSync(path.join(destination, 'assets', 'brightdesk-app.svg')).size > 0);
       assert.ok(fs.statSync(path.join(destination, 'assets', 'social-preview.svg')).size > 0);
       assert.ok(readme.includes('assets/social-preview.svg'));
-      assert.match(readme, /Use Node\.js \*\*26\.14\.0\*\*\./);
+      assert.match(readme, /Use Node\.js \*\*26\.15\.1\*\*\./);
       assert.ok(installers.includes(`**${item.name}**`), `${item.repository} installer guide names the wrong product`);
       assert.match(installers, /npm run dist:app:win/);
       assert.match(installers, /npm run dist:app:mac/);
       assert.match(installers, /npm run dist:app:linux/);
-      assert.match(privateRunner, /'26\.14\.0'/);
-      assert.equal((workflow.match(/node-version: 26\.14\.0/g) || []).length, 2, `${item.repository} must pin both workflow setup steps`);
+      assert.match(privateRunner, /'26\.15\.1'/);
+      assert.equal((workflow.match(/node-version: 26\.15\.1/g) || []).length, 2, `${item.repository} must pin both workflow setup steps`);
       assert.match(workflow, /npm run dist:app:\$\{\{ matrix\.platform \}\}/);
       assert.match(workflow, /npm run verify:app:\$\{\{ matrix\.platform \}\}/);
       assert.ok(fs.existsSync(path.join(destination, 'src', 'app.js')));
