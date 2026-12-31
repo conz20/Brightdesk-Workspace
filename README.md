@@ -22,6 +22,7 @@ Brightdesk Workspace opens to a Microsoft-familiar Home dashboard with recent lo
 This repository contains the desktop source for Brightdesk Workspace. Electron hosts the desktop interface, the product module is maintained in `src/workspace-editor.js`, and the professional visual system is loaded from `src/design-system.css`. The image above is a vector drawing of the real window.
 
 - [Desktop interface](src/index.html)
+- The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
 - [Brightdesk Workspace feature module](src/workspace-editor.js)
 - [Brightdesk visual system](src/design-system.css)
 - [Interface integration tests](tests/workspace-ui-integration.test.js)
@@ -47,10 +48,14 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 
 The Workspace window, with its toolbar, menus, panes, pop-up windows and File area, can be shown in 52 languages: English (Australia), Amharic, Arabic, Bengali, Burmese, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Filipino, Finnish, French, German, Greek, Gujarati, Hausa, Hebrew, Hindi, Hungarian, Igbo, Indonesian, Italian, Japanese, Kannada, Khmer, Korean, Malay, Malayalam, Marathi, Nepali, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil), Punjabi, Romanian, Russian, Sinhala, Slovak, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Yoruba and Zulu. Arabic, Hebrew, Persian and Urdu are shown right to left.
 
-- The first time it opens, Workspace uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
+- **Follows this computer the first time it opens.** Workspace reads the computer's own language and region (never the internet, an address or any online service) and sets four things: the menu language, the spelling language, the dictation language and a typing font for that language's writing system. Each can be changed under Help, Languages, and a choice the person makes is kept: detection never changes it again. **Use this computer's language** on the same page follows the computer once more. Somebody who already used Workspace before keeps their settings.
+- When the computer's language has no menus yet, the menus are in English and the language page says so. Spelling, dictation and the font are still set where this copy has them. Dictate in this product has offline speech files for 19 languages (English, Bahasa Indonesia, Bahasa Melayu, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português, Svenska, Tiếng Việt, Türkçe, Русский, Українська, ไทย, 中文, 日本語, 한국어). For any other language, dictation types English and the language page says dictation in that language is not available offline yet; the rest keeps working.
+- The typing font is chosen only from fonts already on this computer, such as Noto Sans Thai, Noto Sans Arabic or Noto Sans JP. A free font that needs a download is only suggested by name; it is downloaded from the Brightdesk-Fonts catalogue only if the person chooses it.
+- `src/language-catalogue.json` lists 102 languages: the ones offered by [Microsoft 365 Apps](https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-deploying-languages-microsoft-365-apps) (all 95) and by [Google](https://support.google.com/accounts/answer/32047?hl=en) ([Docs](https://support.google.com/docs/answer/187189?hl=en)), plus Burmese and Khmer, which Brightdesk already had, with the writing systems a font needs for each. Menus are shown in 59 of them so far (56 translated, such as Portuguese (Portugal) using the Brazilian wording, and 3 kinds of English); the other 43 show English menus until their translations are added. The catalogue marks each translated menu as machine-made and not yet checked by a native speaker. `src/language-detection.js` makes the choices and is tested in `tests/language-detection.test.js` and, in the real window, `tests/language-detection.e2e.test.js`.
 - Workspace names, pages, blocks and business records stay as you typed them, even a page called "Projects" or a heading that says "Agenda".
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- The template-import words (such as "Your templates" and "Import a template…") are now in all 33 translated languages. The 18 that lacked them use the same wording as Brightdesk Database.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Workspace shows in a small window, such as "Delete this content block?". A name inside a message, such as a page, a workspace, a backup file or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside pages made from a template stay as they are.
@@ -101,15 +106,16 @@ These are configured build targets, not confirmation that a package has passed i
 - Work in the Workspace window: your workspaces and pages at the side, a page with a drawn cover, and a row of buttons for adding text, headings, checklists and more.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
-- Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept.
+- Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Accuracy differs between languages. If unclear sound makes the speech files repeat themselves, the repeat is typed once.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - **Templates with real pictures**: 15 ready-made pages with a cover and working parts (among them a project hub, meeting notes, a brainstorm with votes, a team board, a decision paper, a team handbook, a trip plan, goals and habits, a study plan and an event plan) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Workspace itself, in light and dark, so they show what opens. They come with the product and work offline. Some carry words or figures from ArtCraft's open-source WordCraft, under the MIT licence; `THIRD_PARTY_NOTICES.md` has the credit.
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
 - **The empty file on top, with a real picture**: like Word, the empty file sits on its own "Start new" row above the templates on Home and New, as a large card with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again. A new workspace has its own picture beside it.
 - **Light pictures, templates that follow your mode**: the template pictures you click on are always the light version, in light and dark mode alike. Once opened, a template follows your mode, so in dark mode it shows dark.
-- **Your own templates**: import a template downloaded from Microsoft, Google, Canva or any other site (.docx, .dotx, .docm or .dotm). It is checked first: the file must really be what its name says, nothing inside may try to escape the file or swell to a huge size, and files holding programs are refused. Macros, ActiveX controls and objects from other programs are removed, and links that would fetch something are dropped. The computer's own virus scanner checks it too where one can be used (Microsoft Defender on Windows, ClamAV on Linux; macOS has none a program can call). A file that fails is moved to a quarantine folder and never opened. Imported templates appear under **Your templates** on the New page with a preview, open as new work and can be removed. They are kept in this product's user-data folder (`Templates/Imported`), apart from the built-in templates, so updates and reinstalling leave them in place, and they work offline. **Find templates online** opens template websites in your web browser; Brightdesk downloads nothing itself. Every installer build checks that an imported template is still there after installing again, after uninstalling and after installing fresh, on Windows, macOS and Linux.
+- **Your own templates**: import a template downloaded from Microsoft, Google, Canva or any other site (.docx, .dotx, .docm or .dotm). It is checked first: the file must really be what its name says, nothing inside may try to escape the file or swell to a huge size, and files holding programs are refused. Macros, ActiveX controls and objects from other programs are removed, and links that would fetch something are dropped. The computer's own virus scanner checks it too where one can be used (Microsoft Defender on Windows, ClamAV on Linux; macOS has none a program can call). A file that fails is moved to a quarantine folder and never opened. Imported templates appear under **Your templates** on the New page with a preview, open as new work and can be removed. They are kept in this product's user-data folder (`Templates/Imported`), apart from the built-in templates, so updates and reinstalling leave them in place, and they work offline. **Find templates online** opens template websites in your web browser; Brightdesk downloads nothing itself. Every installer build checks that an imported template is still there after installing again, after uninstalling and after installing fresh, on Windows, macOS and Linux. The reasons for refusing or changing a template are shown in every language Brightdesk speaks.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
+- Print the open page, or the whole workspace with each page on new paper. The preview can also fit its width. A printer that refuses jobs is named, nothing is said to be sent to it, and a job for a paused or offline printer is said to wait. The state under the printer's name follows the printer after each job, and a printer that is gone says "Not found".
 - **Keyboard shortcuts** to turn a line into a heading, list, checklist, quote or table, and to move, copy or delete it, with the whole list under F1.
 - **More keyboard shortcuts**: callouts, dividers, the line above or below and email the page, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Workspace opens your own email program; you choose who it goes to and press Send.
@@ -140,6 +146,8 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT License), kept in `src/vendor/emoji/` with its licence. No font is added for them.
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/workspace-window.js` holds the parts that belong to Workspace. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, and the multilingual Whisper base model for 18 other languages, which `scripts/prepare-speech-model.js` fetches and checks when Workspace is packaged; Workspace itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+
+If Workspace's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Workspace's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Workspace yet.
 
 ## Current first-use workflows
 
@@ -181,7 +189,7 @@ See [docs/DESIGN_BRIEF.md](docs/DESIGN_BRIEF.md) for the screen designs, navigat
 [Brightdesk Office Suite](https://github.com/conz20/Brightdesk-suite)
 ## Documentation freshness
 
-The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.
+The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals. Dependabot pull requests that only change dependency and workflow files (`package.json`, `package-lock.json`, `Cargo.toml`, `Cargo.lock` and `.github/workflows`) are let through, because Dependabot cannot edit this README; anything else added to them still needs a README update.
 
 
 ## Customer network policy
@@ -220,10 +228,14 @@ The Electron main process validates the configured product ID against the shared
 
 ## Build toolchains
 
-This Workspace repository uses Node.js **26.14.0 LTS** and Rust **1.100.1** for development, CI and release preparation. Its developer bootstrap also uses Node.js 26.14.0 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
+This Workspace repository uses Node.js **26.15.1 LTS** and Rust **1.100.1** for development, CI and release preparation. Its developer bootstrap also uses Node.js 26.15.1 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
 
-The standalone app repository seed generator uses the same Node.js 26.14.0 pin, and its test checks the generated README, installer guide, release workflow and private runner so new product repositories cannot inherit an older runtime or the wrong product name.
+The standalone app repository seed generator uses the same Node.js 26.15.1 pin, and its test checks the generated README, installer guide, release workflow and private runner so new product repositories cannot inherit an older runtime or the wrong product name.
 
+
+### App folder tests and build output
+
+The app folder script and its tests copy the repository into ten folders. They leave out `rust/target` and the built `native/*.node`, which git never keeps. After `npm run rust:check` the Rust build folder is about 270 MB, and copying it ten times made the same tests run past the 15-minute CI limit in Brightdesk Sheets on 28 December 2026.
 
 ## Local image preview fallbacks
 
@@ -231,7 +243,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Desktop installer workflow
 
@@ -244,6 +256,8 @@ A change merged into `main` never cancels an installer build started by hand: ea
 Installer files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Publishing is a separate owner-only action, restricted to an explicit approval from the `main` branch after all platform builds and verification checks pass.
 
 See [the desktop installer guide](docs/DESKTOP-INSTALLERS.md) for product-specific build and verification commands. Build configuration does not prove that installers have already been built, installed, upgraded or removed successfully. The workflow does not request a self-hosted runner or personal computer.
+
+The test job of `desktop-installers.yml` installs the locked dependencies with `npm ci` before its Rust checks and tests. Before 28 December 2026 it skipped that step, so its tests stopped at missing packages and no installer was built. `tests/workflow-dependency-install.test.js` now checks that every workflow job installs the dependencies before it runs the tests.
 
 
 ## Imported Microsoft source code
@@ -265,13 +279,21 @@ The standalone installer uses the native identifiers expected by Brightdesk Suit
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
+The installer builder uses `tar` 8.2.3, which fixes the high-severity `tar` notices of December 2026, including those published late in the month. `tar` is a build tool only and is not part of the installed app.
+
+Saving and exporting never write into the old file. `src/safe-save.js` writes a complete new file beside it, flushes it to the disk and only then gives it the old file's name, so a save that stops half-way leaves the last saved file whole.
+
 ### Page start-up check
 
 `tests/page-startup.test.js` loads every page script from `src/index.html` together, the way the window does, and fails if one script stops another from loading, if a script looks up an element the page lacks, or if the Forms workspace markup is left unclosed. The shared service scripts now keep their names out of the global scope, so the Forms, Planner, Database and Workspace modules all load.
 
 ### Spelling dictionaries and the network
 
-On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. The automatic red underlines therefore no longer appear there. Spelling can be checked only with a dictionary installed through Brightdesk, and no Brightdesk dictionary pack has been released yet. macOS keeps its own spell checker.
+On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk Workspace in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
+
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+
+The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
 ### Saved work after a sudden stop
 
@@ -338,4 +360,28 @@ The installed-program check (`scripts/verify-offline-work.js`) accepts that the 
 
 It needs a display, so `npm test` skips it. To run it on Windows or macOS, use `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline`. On Linux, put `xvfb-run -a` in front. To keep the evidence files, set `BRIGHTDESK_OFFLINE_REPORT` to a folder. `.github/workflows/offline-acceptance.yml` runs the test on Windows, macOS and Linux for every change to Workspace, and keeps the evidence for 30 days.
 
-The test runs Workspace from its source code. It does not yet cover the installed builds, update checks against a real release, business workspaces, checklists, or backup and restore, so the offline-first status stays **Not yet evidenced** until they are tested offline.
+The test runs Workspace from its source code.
+
+### Offline acceptance on the installed program
+
+`scripts/verify-installed-acceptance.js` runs the cases of the Brightdesk offline-first test matrix on the program the installer puts in place. `scripts/verify-installer.js` calls it for every installed form (Windows installer, macOS disk image and package, Linux deb package and AppImage), and the installer workflow keeps a report of every case for 30 days (the `Brightdesk-Workspace-offline-evidence-<platform>` files of each run). The internet is replaced by a stand-in that refuses requests, or later lets a secure connection begin and hangs up, and keeps the first bytes of each request. It checks:
+
+- OF-003: a project page is made from the home view with a note, a checklist whose item is ticked off, and a progress tracker task with a due date and a state; page search finds the page by each of them. A Business workspace is made with a high-priority project (found by project search and the priority filter) and a linked resource found by resource search. The **Choose file** button for a resource opens the system's Open window, which an unattended test cannot answer, so the test writes the resource list entry that window leads to and adds the resource with the Resources form's own step; opening a linked file in its own program is not run;
+- dictation: the bundled speech model starts, processes one second of generated sound and stops without any network request. It produces no words from synthetic sound, which is expected; speech recognition itself is not verified, because the test computers have no microphone;
+- OF-004: a picture made by the test is added through the real file field, kept on this computer and drawn on the page; a Workspace backup with the picture in it is made and read back by Workspace's own code. Home > Back up saves the backup file through the system's Save window, and Home > Restore a backup on another customer's Workspace opens it through the system's Open window and adds its workspaces, pages, projects and picture beside that customer's own. The check answers those windows with files it chose, inside the program's main process (reached with `--inspect`), because an unattended test cannot click them; nothing in Workspace is changed for it. Opening Office files through the Open window is still not run;
+- the reopen check: after a sudden stop and a restart, every workspace, page, ticked item, task, project, resource and the picture are still there and search finds them;
+- OF-005: a resource list stopped half way through being written (the `.tmp` file its writer leaves before the final rename) is not used, the last complete list is, and it is written again whole. The workspaces themselves live in Chromium's local storage, whose journal cannot be stopped at a chosen byte from outside;
+- OF-007 and OF-008: an optional font download and the update check fail cleanly offline while a new block still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart. Workspace has no online language-resource download, so that part is not run;
+- OF-010: unique marker words in pages, file names and folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
+- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu;
+- OF-012: a Business workspace in the earlier format, before pages had kinds and before the Resources page, is moved to the current format offline with its project kept. A move stopped half way is not tested: the move happens in memory and is written by the save right after loading.
+
+`tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, and checks the interrupted resource list and the earlier format against Workspace's own code. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
+
+## When the Mac checks run
+
+Windows and Linux checks run on every change to Brightdesk Workspace. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+
+### Dependency security note
+
+The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.

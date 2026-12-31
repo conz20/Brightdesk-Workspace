@@ -5,7 +5,38 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { APP_REPOSITORIES, createAppRepositorySeeds } = require('../scripts/create-app-repository-seeds');
+const { APP_REPOSITORIES, createAppRepositorySeeds, shouldCopy } = require('../scripts/create-app-repository-seeds');
+
+test('app folders leave out the Rust build output and the built engine, which git never keeps', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-seed-source-'));
+  const output = path.join(root, 'out');
+  try {
+    for (const file of [
+      'rust/Cargo.toml',
+      'rust/crates/brightdesk-engine/src/lib.rs',
+      'rust/target/release/libbrightdesk_engine.so',
+      'native/brightdesk_engine.node',
+      'native/README.md',
+      'src/target/keep.js'
+    ]) {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), 'x');
+    }
+    const copied = file => shouldCopy(path.join(root, file), root, output);
+    assert.equal(copied('rust/target'), false, 'the Cargo build folder is not copied');
+    assert.equal(copied('rust/target/release/libbrightdesk_engine.so'), false);
+    assert.equal(copied('native/brightdesk_engine.node'), false, 'the built engine is not copied');
+    assert.equal(copied('rust'), true);
+    assert.equal(copied('rust/Cargo.toml'), true);
+    assert.equal(copied('rust/crates/brightdesk-engine/src/lib.rs'), true);
+    assert.equal(copied('native/README.md'), true);
+    assert.equal(copied('src/target'), true, 'only the Cargo build folder is left out, not every folder called target');
+    assert.equal(copied('node_modules'), false);
+    assert.equal(copied('out'), false, 'the output folder is never copied into itself');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 function collectFiles(directory) {
   const files = [];
@@ -62,17 +93,19 @@ test('app repository seed exports a locked single-app package with suite source 
       assert.ok(fs.statSync(path.join(destination, 'assets', 'brightdesk-app.svg')).size > 0);
       assert.ok(fs.statSync(path.join(destination, 'assets', 'social-preview.svg')).size > 0);
       assert.ok(readme.includes('assets/social-preview.svg'));
-      assert.match(readme, /Use Node\.js \*\*26\.14\.0\*\*\./);
+      assert.match(readme, /Use Node\.js \*\*26\.15\.1\*\*\./);
       assert.ok(installers.includes(`**${item.name}**`), `${item.repository} installer guide names the wrong product`);
       assert.match(installers, /npm run dist:app:win/);
       assert.match(installers, /npm run dist:app:mac/);
       assert.match(installers, /npm run dist:app:linux/);
-      assert.match(privateRunner, /'26\.14\.0'/);
-      assert.equal((workflow.match(/node-version: 26\.14\.0/g) || []).length, 2, `${item.repository} must pin both workflow setup steps`);
+      assert.match(privateRunner, /'26\.15\.1'/);
+      assert.equal((workflow.match(/node-version: 26\.15\.1/g) || []).length, 2, `${item.repository} must pin both workflow setup steps`);
       assert.match(workflow, /npm run dist:app:\$\{\{ matrix\.platform \}\}/);
       assert.match(workflow, /npm run verify:app:\$\{\{ matrix\.platform \}\}/);
       assert.ok(fs.existsSync(path.join(destination, 'src', 'app.js')));
       assert.ok(fs.existsSync(path.join(destination, 'src', 'main.js')));
+      assert.equal(fs.existsSync(path.join(destination, 'rust', 'target')), false);
+      assert.equal(fs.existsSync(path.join(destination, 'native', 'brightdesk_engine.node')), false);
     }
     for (const file of collectFiles(output)) {
       if (!/\.(md|yml|yaml|js|json|sh|txt)$/.test(file)) continue;
