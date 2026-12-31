@@ -151,6 +151,33 @@
     });
   }
 
+  // The right-click menu of a page at the side. Rename and Delete open the page first, as their buttons work on the open page.
+  function openPageMenu(event, pageId) {
+    event.preventDefault();
+    const { pages } = ui().workspace();
+    const page = pages.find(item => item.id === pageId);
+    if (!page) return null;
+    const point = { getBoundingClientRect: () => ({ left: event.clientX, bottom: event.clientY }) };
+    const places = [
+      ...(page.parentId ? [{ caption: 'No other page', pick: () => movePage(pageId, '') }] : []),
+      ...links
+        .pageTree(pages)
+        .filter(row => row.page.id !== pageId && row.page.id !== page.parentId && !links.isInside(pages, row.page.id, pageId))
+        .map(row => ({ caption: '\u2003'.repeat(row.depth) + row.page.title, own: true, pick: () => movePage(pageId, row.page.id) }))
+    ];
+    const thenOpen = button => () => {
+      ui().openPage(pageId);
+      $(button).click();
+    };
+    return frame.menu(point, page.title, [
+      { caption: 'Open', pick: () => ui().openPage(pageId) },
+      { caption: 'New page inside', pick: () => ui().newPage(pageId) },
+      { caption: 'Rename this page…', pick: thenOpen('workspace-rename-page') },
+      ...(places.length ? [{ caption: 'Move this page into', pick: () => frame.menu(point, 'Move this page into', places) }] : []),
+      { caption: 'Delete this page', pick: thenOpen('workspace-delete-page') }
+    ], 'workspace-page-menu');
+  }
+
   // Each page at the side can open, take a page inside it, and be dragged into another page.
   function arrangePages() {
     const closed = new Set();
@@ -183,6 +210,7 @@
       item.title = title;
       item.draggable = true;
       item.addEventListener('dragstart', event => event.dataTransfer.setData(DRAGGED, pageId));
+      row.addEventListener('contextmenu', event => openPageMenu(event, pageId));
       takePages(row, pageId);
     });
   }
