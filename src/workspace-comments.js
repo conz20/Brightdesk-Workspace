@@ -159,8 +159,9 @@ window.BrightdeskWorkspaceComments = (() => {
     drawPane(page);
     if (!page) return;
     const hidden = parts.foldedLines(page.blocks);
+    const cards = new Map(Array.from(document.getElementById('workspace-block-list').children, card => [card.dataset.blockId, card]));
     for (const block of page.blocks) {
-      const card = cardOf(block.id);
+      const card = cards.get(block.id);
       if (!card) continue;
       card.hidden = hidden.has(block.id);
       const open = parts.openComments(block);

@@ -180,8 +180,10 @@ window.BrightdeskWorkspaceLooks = (() => {
   }
   function arrangeShared() {
     const page = ui().page();
+    // Found once for the whole page: looking for each block again is slow on a long one.
+    const cards = new Map(Array.from(list().children, card => [card.dataset.blockId, card]));
     for (const block of page.blocks) {
-      const card = cardOf(block.id);
+      const card = cards.get(block.id);
       if (!card) continue;
       if (block.type !== 'contents')
         card.querySelector('.workspace-block-tools').prepend(press('Show on another page as well', 'link', event => openShare(event.currentTarget, block)));
