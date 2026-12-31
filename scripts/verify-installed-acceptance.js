@@ -494,7 +494,36 @@ async function main() {
         return [words.project, words.note, words.item, words.task, words.business, words.businessProject, words.resource].every(word => text.includes(word));
       }, 15);
       report.task = task;
-      return `page "${words.project}" made from the home view with a note, a checklist whose item was ticked off, and a progress tracker task (due ${task.date}, ${task.state}); page search found it by the note (${byNote}), the item (${byItem}) and the task (${byTask}); a Business workspace with a high-priority project (found by search and the priority filter, hidden by another search) and a linked resource found by resource search (${resourcesShown.found}). The file was linked without the system's Open window (see notRun).`;
+      return `page "${words.project}" made from the home view with a note, a checklist whose item was ticked off, and a progress tracker task (due ${task.date}, ${task.state}); page search found it by the note (${byNote}), the item (${byItem}) and the task (${byTask}); a Business workspace with a high-priority project (found by search and the priority filter, hidden by another search) and a linked resource found by resource search (${resourcesShown.found}). The file was linked without the system's Open window here; the next case links one through it.`;
+    });
+
+    await cases.check('OF-003 resource Open window', "Link a local file to the Business workspace through the Resources page's Choose file button and the system's Open window", async () => {
+      const file = path.join(work, `Chosen resource ${M}.txt`);
+      fs.writeFileSync(file, `Chosen resource words ${M}\n`);
+      const title = `Chosen resource title ${M}`;
+      const listedBefore = JSON.parse(fs.readFileSync(path.join(profile, REGISTRY), 'utf8'));
+      return withSystemWindows(page, { open: [file] }, async asked => {
+        await pressButton(page, 'business-resource-select-file');
+        const picked = await until('the chosen file on the Resources form', () => page.run(`name => {
+          const text = document.getElementById('business-resource-picked-file').textContent;
+          return text.includes(name) && !document.getElementById('business-resource-submit').disabled && text;
+        }`, path.basename(file)), 20);
+        await page.run(`title => {
+          const box = document.getElementById('business-resource-title-input');
+          box.value = title;
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+        }`, title);
+        await pressButton(page, 'business-resource-submit');
+        await until('the linked file to be kept in the workspace', async () => (await kept(page)).includes(title), 20);
+        const windows = await asked();
+        const order = windows.map(item => `${item.kind}:${item.answered && path.basename(item.answered)}`).join(', ');
+        if (order !== `open:${path.basename(file)}`) throw new Error(`Workspace asked for other windows than expected: ${order}`);
+        if (!windows[0].extensions.includes('txt')) throw new Error(`The Open window offered other file types: ${JSON.stringify(windows)}`);
+        const listed = JSON.parse(fs.readFileSync(path.join(profile, REGISTRY), 'utf8'));
+        const added = Object.entries(listed).filter(([id]) => !(id in listedBefore));
+        if (added.length !== 1 || added[0][1].path !== fs.realpathSync.native(file)) throw new Error(`The resource list gained ${JSON.stringify(added)}`);
+        return `on the Business workspace's Resources page, Choose file opened the system's Open window (file types offered include ${windows[0].extensions.slice(0, 6).join(', ')}…); the test answered it with "${path.basename(file)}", Workspace showed "${picked}" on the form, Save resource reference kept "${title}" in the workspace, and Workspace's own resource list on this computer gained one entry pointing at that file. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it. Opening the linked file hands it to the system's default program, which was not done.`;
+      });
     });
 
     await cases.check('OF-003/OF-011 dictation', 'Dictation with the bundled speech model and no internet', async () => {
@@ -819,7 +848,7 @@ async function main() {
     });
 
     report.notRun = [
-      { id: 'OF-003 resource Open window', reason: "Linking a file opens the system's Open window; the test wrote the resource list entry that window leads to, in the store's own format, and added the resource with the Resources form's own step. Opening a linked file hands it to the system's default program, which was not done." },
+      { id: 'OF-003 opening a linked file', reason: "Opening a linked resource hands it to the system's default program, which would change the test computer; linking a file through the Choose file button and the system's Open window is covered by \"OF-003 resource Open window\"." },
       { id: 'OF-003 dictation words', reason: 'The test computers have no microphone, so speech recognition of real speech was not verified; only the bundled model starting, processing generated sound and stopping offline was.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Workspace offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-012 interrupted migration', reason: 'The move to the current format is done in memory and written by the save right after loading; there is no separate migration write to interrupt.' }
