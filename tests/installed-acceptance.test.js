@@ -158,3 +158,33 @@ test('putting the windows back without having answered them changes nothing', ()
   assert.equal(main.run(restoreSystemWindows), false);
   assert.equal(main.electron.dialog.showSaveDialog, main.own.save);
 });
+
+// The Word template the check imports, written the same way, must become a heading and a paragraph in Workspace's own
+// reader; otherwise "OF-004 Word template import" would wait for words the page can never hold.
+test('a Word file written like the check writes it becomes a heading and a paragraph in Workspace', async () => {
+  const { Document, Packer, Paragraph, HeadingLevel } = require('docx');
+  const { openOfficeFile } = require('../src/file-service');
+  const { blocksFromWordHtml } = require('../src/template-to-blocks');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'workspace-word-template-'));
+  try {
+    const file = path.join(folder, 'Meeting template.docx');
+    const document = new Document({ sections: [{ children: [
+      new Paragraph({ text: 'Meeting notes zz1', heading: HeadingLevel.HEADING_1 }),
+      new Paragraph({ text: 'Agree the next step zz1' })
+    ] }] });
+    fs.writeFileSync(file, await Packer.toBuffer(document));
+    const { blocks } = blocksFromWordHtml((await openOfficeFile(file)).html);
+    assert.deepEqual(blocks.map(block => [block.type, block.content]), [
+      ['heading', 'Meeting notes zz1'],
+      ['paragraph', 'Agree the next step zz1']
+    ]);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('the check no longer lists opening an Office file as not run, and runs the Word template import instead', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-installed-acceptance.js'), 'utf8');
+  assert.doesNotMatch(source, /id: 'OF-004 Office file open'/);
+  assert.match(source, /cases\.check\('OF-004 Word template import'/);
+});
