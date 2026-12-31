@@ -1183,4 +1183,7 @@ $('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   render();
+  // A dialog opened before the window was ready is on the screen only now, so its first box gets the cursor now.
+  const early = document.querySelector('dialog[open]');
+  if (early && !early.contains(document.activeElement)) early.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
 })();
