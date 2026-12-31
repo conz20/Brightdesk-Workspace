@@ -188,3 +188,31 @@ test('the check no longer lists opening an Office file as not run, and runs the 
   assert.doesNotMatch(source, /id: 'OF-004 Office file open'/);
   assert.match(source, /cases\.check\('OF-004 Word template import'/);
 });
+
+// The file "OF-003 resource Open window" links through the Choose file button is a .txt file in the check's own folder;
+// Workspace's resource list must accept it and point at its real path, or the case would wait for an entry that never comes.
+test('a text file chosen like the check chooses it is linked with its real path in the resource list', async () => {
+  const { WorkspaceResourceStore } = require('../src/workspace-resource-store');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'workspace-resource-choose-'));
+  try {
+    const file = path.join(folder, 'Chosen resource zz1.txt');
+    fs.writeFileSync(file, 'Chosen resource words zz1\n');
+    const store = new WorkspaceResourceStore(path.join(folder, 'profile'));
+    const linked = await store.registerFile(file);
+    assert.equal(linked.name, 'Chosen resource zz1.txt');
+    assert.equal(await store.resolvePath(linked.id), fs.realpathSync.native(file));
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('the check links a resource through the Open window and lists only opening a linked file as not run', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-installed-acceptance.js'), 'utf8');
+  assert.match(source, /cases\.check\('OF-003 resource Open window'/);
+  assert.doesNotMatch(source, /id: 'OF-003 resource Open window'/);
+  assert.match(source, /id: 'OF-003 opening a linked file'/);
+  // Windows keeps short folder names (such as RUNNER~1) in fs.realpathSync but not in the native call the resource store
+  // uses, so the case must compare with the native one or it fails on Windows only.
+  const linking = source.slice(source.indexOf("cases.check('OF-003 resource Open window'"));
+  assert.match(linking.slice(0, linking.indexOf('cases.check(', 10)), /realpathSync\.native\(file\)/);
+});
