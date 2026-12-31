@@ -390,6 +390,10 @@ The test runs Workspace from its source code.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, and checks the interrupted resource list and the earlier format against Workspace's own code. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
 
+## The former Suite
+
+Brightdesk Workspace is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Workspace still opens.
+
 ## While the window opens
 
 Nothing is drawn until the Brightdesk Workspace window has started. Before this, the page the window is built from showed for a moment each time the window opened.
