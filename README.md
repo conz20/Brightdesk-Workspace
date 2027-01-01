@@ -128,6 +128,7 @@ These are configured build targets, not confirmation that a package has passed i
 ## The Workspace window
 
 - Work in the Workspace window: your workspaces and pages at the side, a page with a drawn cover, and a row of buttons for adding text, headings, checklists and more.
+- **Settings in one place**: **File, Options** shows every setting as groups of pages with a picture, and **Search settings** finds any of them by its name in your language or in English.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Accuracy differs between languages. If unclear sound makes the speech files repeat themselves, the repeat is typed once.
