@@ -77,6 +77,7 @@ The Workspace window, with its toolbar, menus, panes, pop-up windows and File ar
 - `src/language-catalogue.json` lists 108 languages: the ones offered by [Microsoft 365 Apps](https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-deploying-languages-microsoft-365-apps) (all 95) and by [Google](https://support.google.com/accounts/answer/32047?hl=en) ([Docs](https://support.google.com/docs/answer/187189?hl=en)), plus Amharic, Burmese, Khmer and seven more kinds of English, which Brightdesk added, with the writing systems a font needs for each. Menus are shown in 65 of them so far (56 translated, such as Portuguese (Portugal) using the Brazilian wording, and 9 kinds of English); the other 43 show English menus until their translations are added. The catalogue marks each translated menu as machine-made and not yet checked by a native speaker. `src/language-detection.js` makes the choices and is tested in `tests/language-detection.test.js` and, in the real window, `tests/language-detection.e2e.test.js`.
 - Workspace names, pages, blocks and business records stay as you typed them, even a page called "Projects" or a heading that says "Agenda".
 - Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
+- When a file cannot be opened, a plain reason is shown in the chosen language, such as that the file is damaged or incomplete.
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
 - The template-import words (such as "Your templates" and "Import a template…") are now in all 33 translated languages. The 18 that lacked them use the same wording as Brightdesk Database.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Workspace shows in a small window, such as "Delete this content block?". A name inside a message, such as a page, a workspace, a backup file or an error from the computer, stays as it was written.
@@ -141,6 +142,7 @@ These are configured build targets, not confirmation that a package has passed i
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - Print the open page, or the whole workspace with each page on new paper. The preview can also fit its width. A printer that refuses jobs is named, nothing is said to be sent to it, and a job for a paused or offline printer is said to wait. The state under the printer's name follows the printer after each job, and a printer that is gone says "Not found".
 - **Keyboard shortcuts** to turn a line into a heading, list, checklist, quote or table, and to move, copy or delete it, with the whole list under F1.
+- **Letters for every ribbon button** on Windows and Linux: press Alt to see a letter over each tab, then press the letters shown to use a button without the mouse. Esc goes back a step and Alt puts them away.
 - **More keyboard shortcuts**: callouts, dividers, the line above or below and email the page, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. Workspace opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
@@ -173,6 +175,79 @@ The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT Li
 `src/frame/` holds the window shared by the Brightdesk products, and `src/workspace-window.js` holds the parts that belong to Workspace. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, a Thai Zipformer model for Thai, and the multilingual Whisper base model for 17 other languages, which `scripts/prepare-speech-model.js` fetches and checks when Workspace is packaged; Workspace itself never downloads them. On the three real Thai recordings supplied with the Thai model, it got 14% of characters wrong and Whisper base got 78% wrong. That is a small test, and those recordings may favour the Thai model. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
 If Workspace's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Workspace's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Workspace yet.
+
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **This line** |  |  |  |
+| Heading | Cmd+Option+1 | Ctrl+Alt+1 | Ctrl+Alt+1 |
+| Checklist | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Bulleted list | Cmd+. | Ctrl+. | Ctrl+. |
+| Numbered list | Cmd+/ | Ctrl+/ | Ctrl+/ |
+| Text | Cmd+Option+0 | Ctrl+Alt+0 | Ctrl+Alt+0 |
+| Quote | Cmd+Option+Q | Ctrl+Alt+Q | Ctrl+Alt+Q |
+| Table | Cmd+Option+T | Ctrl+Alt+T | Ctrl+Alt+T |
+| Callout | Cmd+Option+C | Ctrl+Alt+C | Ctrl+Alt+C |
+| Divider | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Voting table | Cmd+Option+V | Ctrl+Alt+V | Ctrl+Alt+V |
+| Progress tracker | Cmd+Option+P | Ctrl+Alt+P | Ctrl+Alt+P |
+| Board | Cmd+Option+B | Ctrl+Alt+B | Ctrl+Alt+B |
+| Code | Cmd+Option+K | Ctrl+Alt+K | Ctrl+Alt+K |
+| Table of contents | Cmd+Option+O | Ctrl+Alt+O | Ctrl+Alt+O |
+| Emoji | Cmd+Option+E | Ctrl+Alt+E | Ctrl+Alt+E |
+| Comment on this line | Cmd+Option+M | Ctrl+Alt+M | Ctrl+Alt+M |
+| Fold or open this section | Cmd+Option+F | Ctrl+Alt+F | Ctrl+Alt+F |
+| Go to the line below | Cmd+Down | Ctrl+Down | Ctrl+Down |
+| Go to the line above | Cmd+Up | Ctrl+Up | Ctrl+Up |
+| Move this line up | Option+Shift+Up | Alt+Shift+Up | Alt+Shift+Up |
+| Move this line down | Option+Shift+Down | Alt+Shift+Down | Alt+Shift+Down |
+| Copy this line | Cmd+D | Ctrl+D | Ctrl+D |
+| Delete this line | Cmd+Shift+Delete | Ctrl+Shift+Backspace | Ctrl+Shift+Backspace |
+| New line below | Return | Enter | Enter |
+| **Signs to start a line** |  |  |  |
+| Choose what to add | / | / | / |
+| Mention a page, a person or a date, anywhere in a line | @ | @ | @ |
+| An emoji by its name, anywhere in a line | : | : | : |
+| Heading, then a space | \# | \# | \# |
+| Bulleted list, then a space | - | - | - |
+| Numbered list, then a space | 1. | 1. | 1. |
+| Checklist, then a space | \[\] | \[\] | \[\] |
+| Quote, then a space | \> | \> | \> |
+| Divider, then a space | --- | --- | --- |
+| Code, then a space | \`\`\` | \`\`\` | \`\`\` |
+| **Pages** |  |  |  |
+| New page | Cmd+N | Ctrl+N | Ctrl+N |
+| New page inside this page | Cmd+Option+N | Ctrl+Alt+N | Ctrl+Alt+N |
+| New workspace | Cmd+Shift+N | Ctrl+Shift+N | Ctrl+Shift+N |
+| Find in this page | Cmd+F | Ctrl+F | Ctrl+F |
+| Add this page to the favourites, or take it out | Cmd+Option+S | Ctrl+Alt+S | Ctrl+Alt+S |
+| Rename this page | Fn+F2 | F2 | F2 |
+| Email as text | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open File | No shortcut | Alt+F | Alt+F |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
 
 ## Current first-use workflows
 
@@ -241,15 +316,11 @@ The private installer smoke-test scripts are shared verification tooling. Their 
 A platform is complete only after the matching current-version artifacts and SHA-256 records are verified, followed by actual install, first launch, upgrade, repair, uninstall and user-data-preservation checks on that platform. Wine compatibility checks must not be described as native Windows certification. No unverified platform is described as release-ready.
 
 
-### Opening Brightdesk Workspace on a Mac for the first time
+### Brightdesk Workspace on a Mac
 
-The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Workspace, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate. The last screen of the Mac installer appears in the language your Mac uses; any language Brightdesk Workspace does not offer shows English.
 
-1. Open **System Settings** and click **Privacy & Security**.
-2. Scroll down to **Security**, find the message about Brightdesk Workspace and click **Open Anyway**.
-3. Click **Open Anyway** again and enter your Mac password.
-
-After that, Brightdesk Workspace opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
+A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
 ## Shared offline JSON storage
 
@@ -263,7 +334,7 @@ The Electron main process validates the configured product ID against the shared
 
 ## Build toolchains
 
-This Workspace repository uses Node.js **26.15.1 LTS** and Rust **1.100.1** for development, CI and release preparation. Its developer bootstrap also uses Node.js 26.15.1 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
+This Workspace repository uses Node.js **26.15.1 LTS** and Rust **1.101.0** for development, CI and release preparation. Its developer bootstrap also uses Node.js 26.15.1 as the explicit fallback when the package engine field is unavailable. These pins match the Brightdesk Suite and are checked by the product's runtime and native-engine tests. Cargo dependency updates are included in the weekly dependency review. Customer functionality remains local-first; these developer toolchain versions are not separate runtime installation requirements for customers.
 
 The standalone app repository seed generator uses the same Node.js 26.15.1 pin, and its test checks the generated README, installer guide, release workflow and private runner so new product repositories cannot inherit an older runtime or the wrong product name.
 
@@ -278,7 +349,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.3** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.101.0**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Desktop installer workflow
 
@@ -328,7 +399,7 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 
 Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. There are also lists for French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian, Danish, Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese. Windows checks other languages where it has them. Linux does not. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
 
 The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter, and so are those for Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese, from the packages of Ubuntu 24.04. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
 
@@ -352,6 +423,12 @@ The English wording says "products" instead of "apps", like the other Brightdesk
 
 The installer includes the Brightdesk Voice engine, which is compiled during the build. On Linux that needs the ALSA sound headers: `sudo apt-get install pkg-config libasound2-dev`. The installer workflows now install them first. They are needed only to build the installer, not to use it.
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Brightdesk Workspace icon. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the product's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.loop.metainfo.xml` is what Linux software centres show about Brightdesk Workspace. The `.deb` puts it in place. Screenshots and the release date are added when the first version is published.
+
 ### Installer icon
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/branding/icons/workspace.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `assets/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
@@ -361,6 +438,10 @@ The Windows, macOS and Linux installers use the icon files in `installer/icons/`
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list. A changed Business record, such as a goal or a client, counts as work on its page.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Words in every language
+
+The messages about saving, the keyboard shortcuts and dictation are shown in every menu language. They were written by an AI assistant and have not been checked by native speakers. `tests/shared-phrases.test.js` checks that no language lacks one.
 
 ### Readable text
 
@@ -405,7 +486,7 @@ The test runs Workspace from its source code.
 
 `scripts/verify-installed-acceptance.js` runs the cases of the Brightdesk offline-first test matrix on the program the installer puts in place. `scripts/verify-installer.js` calls it for every installed form (Windows installer, macOS disk image and package, Linux deb package and AppImage), and the installer workflow keeps a report of every case for 30 days (the `Brightdesk-Workspace-offline-evidence-<platform>` files of each run). The internet is replaced by a stand-in that refuses requests, or later lets a secure connection begin and hangs up, and keeps the first bytes of each request. It checks:
 
-- OF-003: a project page is made from the home view with a note, a checklist whose item is ticked off, and a progress tracker task with a due date and a state; page search finds the page by each of them. A Business workspace is made with a high-priority project (found by project search and the priority filter) and a linked resource found by resource search. The test also links a second file through the Resources page's **Choose file** button and the system's Open window, answered inside the program's main process with a file it chose, and checks that Workspace's resource list on this computer points at it ("OF-003 resource Open window"); opening a linked file in its own program is not run;
+- OF-003: a project page is made from the home view with a note, a checklist whose item is ticked off, and a progress tracker task with a due date and a state; page search finds the page by each of them. A Business workspace is made with a high-priority project (found by project search and the priority filter) and a linked resource found by resource search. The test also links a second file through the Resources page's **Choose file** button and the system's Open window, answered inside the program's main process with a file it chose, and checks that Workspace's resource list on this computer points at it ("OF-003 resource Open window"). That file's **Open file** button then asks the system to open exactly that file with its default program; the check answers this in the main process too, so no other program is started on the test computer, and sees Workspace say the file was opened ("OF-003 opening a linked file");
 - dictation: the bundled speech model starts, processes one second of generated sound and stops without any network request. It produces no words from synthetic sound, which is expected; speech recognition itself is not verified, because the test computers have no microphone;
 - OF-004: a picture made by the test is added through the real file field, kept on this computer and drawn on the page; a Workspace backup with the picture in it is made and read back by Workspace's own code. Home > Back up saves the backup file through the system's Save window, and Home > Restore a backup on another customer's Workspace opens it through the system's Open window and adds its workspaces, pages, projects and picture beside that customer's own. The check answers those windows with files it chose, inside the program's main process (reached with `--inspect`), because an unattended test cannot click them; nothing in Workspace is changed for it. Workspace has no command that opens an Office file as it is: a Word file comes in through File > New > Import a template, so the check makes a Word file, imports it through the system's Open window, makes a page from it with the template's Create button and checks that the page holds the file's heading and paragraph ("OF-004 Word template import");
 - the reopen check: after a sudden stop and a restart, every workspace, page, ticked item, task, project, resource and the picture are still there and search finds them;
@@ -416,6 +497,10 @@ The test runs Workspace from its source code.
 - OF-012: a Business workspace in the earlier format, before pages had kinds and before the Resources page, is moved to the current format offline with its project kept. A move stopped half way is not tested: the move happens in memory and is written by the save right after loading.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, and checks the interrupted resource list and the earlier format against Workspace's own code. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
+
+## The former Suite
+
+Brightdesk Workspace is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Workspace still opens. The hidden screens of the other nine products and the code behind them have been removed too. Work that an earlier version saved for them is kept on the computer as it was.
 
 ## While the window opens
 

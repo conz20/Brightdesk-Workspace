@@ -15,7 +15,7 @@ const crypto = require('node:crypto');
 
 const { standInInternet } = require('../scripts/verify-offline-work.js');
 const vm = require('node:vm');
-const { findWords, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, REGISTRY, answerSystemWindows, restoreSystemWindows } = require('../scripts/verify-installed-acceptance.js');
+const { findWords, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, REGISTRY, answerSystemWindows, restoreSystemWindows, answerOpenedFiles, restoreOpenedFiles } = require('../scripts/verify-installed-acceptance.js');
 const { WorkspaceResourceStore } = require('../src/workspace-resource-store.js');
 const { migrateWorkspaces } = require('../src/workspace-service.js');
 
@@ -206,13 +206,31 @@ test('a text file chosen like the check chooses it is linked with its real path 
   }
 });
 
-test('the check links a resource through the Open window and lists only opening a linked file as not run', () => {
+test('the check links a resource through the Open window and then opens it', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-installed-acceptance.js'), 'utf8');
   assert.match(source, /cases\.check\('OF-003 resource Open window'/);
   assert.doesNotMatch(source, /id: 'OF-003 resource Open window'/);
-  assert.match(source, /id: 'OF-003 opening a linked file'/);
+  assert.match(source, /cases\.check\('OF-003 opening a linked file'/);
+  assert.doesNotMatch(source, /id: 'OF-003 opening a linked file'/);
   // Windows keeps short folder names (such as RUNNER~1) in fs.realpathSync but not in the native call the resource store
   // uses, so the case must compare with the native one or it fails on Windows only.
   const linking = source.slice(source.indexOf("cases.check('OF-003 resource Open window'"));
   assert.match(linking.slice(0, linking.indexOf('cases.check(', 10)), /realpathSync\.native\(file\)/);
+});
+
+// Opening a linked resource hands its file to the system's default program. The check answers that call in the main
+// process with the helpers below, sent there as text, so no program is started on the test computer.
+test('opening a file with its default program is noted and reported as done, and restoring puts the own call back', async () => {
+  const own = async () => 'the own call ran';
+  const electron = { shell: { openPath: own } };
+  const context = vm.createContext({});
+  const run = helper => vm.runInContext(`(${helper})`, context)(electron);
+  assert.equal(run(answerOpenedFiles), true);
+  assert.equal(await electron.shell.openPath('/work/Notes.txt'), '');
+  assert.deepEqual(plain(vm.runInContext('globalThis.brightdeskTestOpened.opened', context)), ['/work/Notes.txt']);
+  // Answering again starts a new list but keeps the system's own call to put back.
+  run(answerOpenedFiles);
+  assert.deepEqual(plain(vm.runInContext('globalThis.brightdeskTestOpened.opened', context)), []);
+  assert.equal(run(restoreOpenedFiles), true);
+  assert.equal(electron.shell.openPath, own);
 });

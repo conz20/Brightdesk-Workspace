@@ -1,4 +1,17 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer: bridge } = require('electron');
+
+// Electron puts "Error invoking remote method 'file:open': Error:" before every reason. People see only the reason.
+const ipcRenderer = {
+  async invoke(...request) {
+    try {
+      return await bridge.invoke(...request);
+    } catch (error) {
+      throw new Error(String(error?.message ?? error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, ''));
+    }
+  },
+  on: (channel, listener) => bridge.on(channel, listener),
+  removeListener: (channel, listener) => bridge.removeListener(channel, listener)
+};
 
 // The built-in checker marks wrong words itself. For the languages of src/own-spelling.js this asks that module.
 // A checker set here stays until the window closes, so afterwards it passes the words on to the built-in one.
