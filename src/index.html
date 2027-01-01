@@ -21,30 +21,17 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><div class="brand-mark">B</div><div><b>brightdesk</b><small data-i18n="sidebar.workspace">YOUR WORKSPACE</small></div></div>
-    <div class="section-label" data-i18n="sidebar.yourApps">YOUR PRODUCTS</div>
-    <button class="nav active" data-app="pages"><span class="app-icon pages">P</span><span><b>Brightdesk Pages</b><small data-i18n="sidebar.documents">Documents</small></span></button>
-    <button class="nav" data-app="sheets"><span class="app-icon sheets">S</span><span><b>Brightdesk Sheets</b><small data-i18n="sidebar.spreadsheets">Spreadsheets</small></span></button>
-    <button class="nav" data-app="slides"><span class="app-icon slides">D</span><span><b>Brightdesk Decks</b><small data-i18n="sidebar.presentations">Presentations</small></span></button>
-    <button class="nav" data-app="notes"><span class="app-icon notes">N</span><span><b>Brightdesk Notes</b><small data-i18n="sidebar.quickNotes">Quick notes</small></span></button>
-    <div id="dynamic-app-nav"></div>
-    <div class="sidebar-divider"></div>
-    <button class="nav manager-nav" id="manage-apps"><span class="app-icon manager-icon">＋</span><span><b data-i18n="sidebar.getApps">Get products</b><small data-i18n="sidebar.installManage">Install and manage</small></span></button>
     <button class="nav manager-nav" id="manage-languages"><span class="app-icon manager-icon">文</span><span><b data-i18n="sidebar.languages">Languages</b><small data-i18n="sidebar.languagePacks">Install language packs</small></span></button>
     <button class="nav manager-nav" id="manage-voice-conversion" type="button" aria-label="Voice conversion" title="Voice conversion"><span class="app-icon manager-icon" aria-hidden="true">♫</span><span><b>Voice conversion</b><small>Local models and audio</small></span></button>
     <div class="sidebar-bottom">
-      <div class="free-pill" data-i18n="sidebar.freeIndependent">✦ Free and independent</div>
       <button class="text-button" id="updates-button" data-i18n="sidebar.checkUpdates">Check for updates</button>
-      <small id="platform">Brightdesk desktop</small>
       <small id="version-label">Version 0.1.0</small>
     </div>
   </aside>
   <main class="main">
     <header class="topbar">
-      <div><div class="eyebrow" data-i18n="sidebar.workspace">YOUR WORKSPACE</div><h1 id="app-title">Brightdesk Pages</h1></div>
       <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="secondary" id="save-project" data-i18n="top.saveProject">Save project</button><button class="primary" id="export-button" data-i18n="top.export">Export</button></div>
     </header>
-    <section class="welcome" id="welcome"><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-desc">Create, edit and keep your work together in one place.</p></div><div class="welcome-orb">✳</div></section>
     <section class="workspace" id="workspace">
       <div class="document-bar"><input id="doc-title" value="Untitled document" aria-label="Document title" /><span class="local-tag" data-i18n="top.storedLocally">● Stored locally</span></div>
       <div id="ribbon-tabs" class="ribbon-tabs" role="tablist" aria-label="Ribbon tabs"></div>
@@ -322,11 +309,6 @@
  </div>
 </section>
     </section>
-    <section class="app-manager" id="app-manager" hidden>
-      <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">BRIGHTDESK PRODUCT CENTRE</div><h2 id="manager-title">Choose the products you need</h2><p id="manager-description">Set up your workspace with the tools you want to use.</p></div><div class="manager-hero-mark">✳</div></div>
-      <div class="manager-grid" id="app-manager-grid"></div>
-      <div class="manager-bottom"><p id="manager-note">Choose the products you need. Your documents stay on this device, even if you remove a product from your workspace.</p><button class="primary" id="finish-app-setup">Add selected products</button></div>
-    </section>
     <section class="language-manager" id="language-manager" hidden>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="language.eyebrow">BRIGHTDESK LANGUAGE CENTRE</div><h2 data-i18n="language.title">Language settings</h2><p data-i18n="language.description">Choose the Brightdesk display language and the spelling language you want to use. Language-pack contents and dictionary licences are protected.</p></div><div class="manager-hero-mark">文</div></div>
       <div class="language-settings-grid">
@@ -416,6 +398,7 @@
   <script src="workspace-looks.js"></script>
   <script src="workspace-print.js"></script>
   <script src="workspace-window.js"></script>
+  <script src="frame/key-tips.js"></script>
   <script src="frame/shortcuts.js"></script>
   <script src="workspace-shortcuts.js"></script>
   <script src="app.js"></script>
