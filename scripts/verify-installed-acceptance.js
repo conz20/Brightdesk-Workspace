@@ -139,6 +139,27 @@ function restoreSystemWindows(electron) {
   return true;
 }
 
+// Opening a linked resource hands its file to the system's default program. This answers that call inside the
+// program's main process instead: the file is noted and reported as opened, and nothing on this computer is started.
+function answerOpenedFiles(electron) {
+  const { shell } = electron;
+  const store = (globalThis.brightdeskTestOpened ||= { own: shell.openPath });
+  store.opened = [];
+  shell.openPath = async file => {
+    store.opened.push(String(file));
+    return '';
+  };
+  return true;
+}
+
+// Puts the system's own way of opening a file back.
+function restoreOpenedFiles(electron) {
+  const store = globalThis.brightdeskTestOpened;
+  if (!store) return false;
+  electron.shell.openPath = store.own;
+  return true;
+}
+
 const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
 
 // Reaches the program's main process, answers its windows with the files chosen, runs the steps, and always puts the
@@ -522,8 +543,40 @@ async function main() {
         const listed = JSON.parse(fs.readFileSync(path.join(profile, REGISTRY), 'utf8'));
         const added = Object.entries(listed).filter(([id]) => !(id in listedBefore));
         if (added.length !== 1 || added[0][1].path !== fs.realpathSync.native(file)) throw new Error(`The resource list gained ${JSON.stringify(added)}`);
-        return `on the Business workspace's Resources page, Choose file opened the system's Open window (file types offered include ${windows[0].extensions.slice(0, 6).join(', ')}…); the test answered it with "${path.basename(file)}", Workspace showed "${picked}" on the form, Save resource reference kept "${title}" in the workspace, and Workspace's own resource list on this computer gained one entry pointing at that file. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it. Opening the linked file hands it to the system's default program, which was not done.`;
+        return `on the Business workspace's Resources page, Choose file opened the system's Open window (file types offered include ${windows[0].extensions.slice(0, 6).join(', ')}…); the test answered it with "${path.basename(file)}", Workspace showed "${picked}" on the form, Save resource reference kept "${title}" in the workspace, and Workspace's own resource list on this computer gained one entry pointing at that file. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it. Opening the linked file is checked next, in "OF-003 opening a linked file".`;
       });
+    });
+
+    await cases.check('OF-003 opening a linked file', "Open a linked file from the Resources page with its Open file button, which hands it to the system's default program", async () => {
+      const file = path.join(work, `Chosen resource ${M}.txt`);
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so opening the file could not be answered.` };
+      }
+      const asked = internet.asked.length;
+      try {
+        await main.run(inMain(answerOpenedFiles));
+        const label = `Open ${path.basename(file)}`;
+        await until(`the button "${label}"`, () => page.run(`label => {
+          const button = [...document.querySelectorAll('button')].find(item => item.getClientRects().length && item.getAttribute('aria-label') === label);
+          if (!button) return false;
+          button.click();
+          return true;
+        }`, label), 20);
+        const status = await until('Workspace to say the file was opened', () => page.run(`name => {
+          const text = document.getElementById('business-resource-status').textContent;
+          return text.includes('Opened ' + name) && text;
+        }`, path.basename(file)), 20);
+        const opened = await main.run('() => globalThis.brightdeskTestOpened.opened');
+        if (opened.length !== 1 || fs.realpathSync.native(opened[0]) !== fs.realpathSync.native(file)) throw new Error(`Workspace asked to open ${JSON.stringify(opened)}`);
+        if (internet.asked.length !== asked) throw new Error(`Opening the file asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `on the Resources page, the linked file's Open file button ("${label}") asked the system to open exactly "${path.basename(file)}" with its default program, and Workspace showed "${status}", with nothing asked of the internet. The call was answered inside the program's main process, reached with --inspect, so no other program was started on the test computer.`;
+      } finally {
+        await main.run(inMain(restoreOpenedFiles)).catch(() => {});
+        main.close();
+      }
     });
 
     await cases.check('OF-003/OF-011 dictation', 'Dictation with the bundled speech model and no internet', async () => {
@@ -848,7 +901,6 @@ async function main() {
     });
 
     report.notRun = [
-      { id: 'OF-003 opening a linked file', reason: "Opening a linked resource hands it to the system's default program, which would change the test computer; linking a file through the Choose file button and the system's Open window is covered by \"OF-003 resource Open window\"." },
       { id: 'OF-003 dictation words', reason: 'The test computers have no microphone, so speech recognition of real speech was not verified; only the bundled model starting, processing generated sound and stopping offline was.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Workspace offers no online language-resource download; its language packs are bundled.' },
       { id: 'OF-012 interrupted migration', reason: 'The move to the current format is done in memory and written by the save right after loading; there is no separate migration write to interrupt.' }
@@ -876,7 +928,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { answerSystemWindows, findWords, openProduct, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, restoreSystemWindows, REGISTRY, STORE };
+module.exports = { answerOpenedFiles, restoreOpenedFiles, answerSystemWindows, findWords, openProduct, makePicture, registryRecord, interruptRegistry, legacyWorkspaces, restoreSystemWindows, REGISTRY, STORE };
 
 if (require.main === module)
   main().then(
