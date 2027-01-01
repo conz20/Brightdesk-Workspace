@@ -55,7 +55,7 @@ A Rust crate or exported IPC method alone does not prove Workspace uses Rust in 
 
 ## Packaged Rust evidence, 20 December 2026
 
-Commit `74de8f5e577c110762a74f318e3895f28b4e2547`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+Commit `74de8f5e577c110762a74f318e3895f28b4e2547`, Node.js 26.14.0, Rust 1.101.0, Electron 45.8.0, GitHub-hosted runners.
 
 | Build | Result | Rust inside the packaged program |
 | --- | --- | --- |
