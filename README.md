@@ -176,6 +176,79 @@ The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT Li
 
 If Workspace's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Workspace's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Workspace yet.
 
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **This line** |  |  |  |
+| Heading | Cmd+Option+1 | Ctrl+Alt+1 | Ctrl+Alt+1 |
+| Checklist | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Bulleted list | Cmd+. | Ctrl+. | Ctrl+. |
+| Numbered list | Cmd+/ | Ctrl+/ | Ctrl+/ |
+| Text | Cmd+Option+0 | Ctrl+Alt+0 | Ctrl+Alt+0 |
+| Quote | Cmd+Option+Q | Ctrl+Alt+Q | Ctrl+Alt+Q |
+| Table | Cmd+Option+T | Ctrl+Alt+T | Ctrl+Alt+T |
+| Callout | Cmd+Option+C | Ctrl+Alt+C | Ctrl+Alt+C |
+| Divider | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Voting table | Cmd+Option+V | Ctrl+Alt+V | Ctrl+Alt+V |
+| Progress tracker | Cmd+Option+P | Ctrl+Alt+P | Ctrl+Alt+P |
+| Board | Cmd+Option+B | Ctrl+Alt+B | Ctrl+Alt+B |
+| Code | Cmd+Option+K | Ctrl+Alt+K | Ctrl+Alt+K |
+| Table of contents | Cmd+Option+O | Ctrl+Alt+O | Ctrl+Alt+O |
+| Emoji | Cmd+Option+E | Ctrl+Alt+E | Ctrl+Alt+E |
+| Comment on this line | Cmd+Option+M | Ctrl+Alt+M | Ctrl+Alt+M |
+| Fold or open this section | Cmd+Option+F | Ctrl+Alt+F | Ctrl+Alt+F |
+| Go to the line below | Cmd+Down | Ctrl+Down | Ctrl+Down |
+| Go to the line above | Cmd+Up | Ctrl+Up | Ctrl+Up |
+| Move this line up | Option+Shift+Up | Alt+Shift+Up | Alt+Shift+Up |
+| Move this line down | Option+Shift+Down | Alt+Shift+Down | Alt+Shift+Down |
+| Copy this line | Cmd+D | Ctrl+D | Ctrl+D |
+| Delete this line | Cmd+Shift+Delete | Ctrl+Shift+Backspace | Ctrl+Shift+Backspace |
+| New line below | Return | Enter | Enter |
+| **Signs to start a line** |  |  |  |
+| Choose what to add | / | / | / |
+| Mention a page, a person or a date, anywhere in a line | @ | @ | @ |
+| An emoji by its name, anywhere in a line | : | : | : |
+| Heading, then a space | \# | \# | \# |
+| Bulleted list, then a space | - | - | - |
+| Numbered list, then a space | 1. | 1. | 1. |
+| Checklist, then a space | \[\] | \[\] | \[\] |
+| Quote, then a space | \> | \> | \> |
+| Divider, then a space | --- | --- | --- |
+| Code, then a space | \`\`\` | \`\`\` | \`\`\` |
+| **Pages** |  |  |  |
+| New page | Cmd+N | Ctrl+N | Ctrl+N |
+| New page inside this page | Cmd+Option+N | Ctrl+Alt+N | Ctrl+Alt+N |
+| New workspace | Cmd+Shift+N | Ctrl+Shift+N | Ctrl+Shift+N |
+| Find in this page | Cmd+F | Ctrl+F | Ctrl+F |
+| Add this page to the favourites, or take it out | Cmd+Option+S | Ctrl+Alt+S | Ctrl+Alt+S |
+| Rename this page | Fn+F2 | F2 | F2 |
+| Email as text | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open File | No shortcut | Alt+F | Alt+F |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
+
 ## Current first-use workflows
 
 - Create, rename and delete local workspaces; switching, creating or deleting a workspace clears the previous workspace's project search and filters.
@@ -243,15 +316,11 @@ The private installer smoke-test scripts are shared verification tooling. Their 
 A platform is complete only after the matching current-version artifacts and SHA-256 records are verified, followed by actual install, first launch, upgrade, repair, uninstall and user-data-preservation checks on that platform. Wine compatibility checks must not be described as native Windows certification. No unverified platform is described as release-ready.
 
 
-### Opening Brightdesk Workspace on a Mac for the first time
+### Brightdesk Workspace on a Mac
 
-The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Workspace, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate.
 
-1. Open **System Settings** and click **Privacy & Security**.
-2. Scroll down to **Security**, find the message about Brightdesk Workspace and click **Open Anyway**.
-3. Click **Open Anyway** again and enter your Mac password.
-
-After that, Brightdesk Workspace opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
+A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
 ## Shared offline JSON storage
 
@@ -360,6 +429,12 @@ The English wording says "products" instead of "apps", like the other Brightdesk
 
 The installer includes the Brightdesk Voice engine, which is compiled during the build. On Linux that needs the ALSA sound headers: `sudo apt-get install pkg-config libasound2-dev`. The installer workflows now install them first. They are needed only to build the installer, not to use it.
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Brightdesk Workspace icon. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the product's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.loop.metainfo.xml` is what Linux software centres show about Brightdesk Workspace. The `.deb` puts it in place. Screenshots and the release date are added when the first version is published.
+
 ### Installer icon
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/branding/icons/workspace.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `assets/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
@@ -369,6 +444,10 @@ The Windows, macOS and Linux installers use the icon files in `installer/icons/`
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list. A changed Business record, such as a goal or a client, counts as work on its page.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Words in every language
+
+The messages about saving, the keyboard shortcuts and dictation are shown in every menu language. They were written by an AI assistant and have not been checked by native speakers. `tests/shared-phrases.test.js` checks that no language lacks one.
 
 ### Readable text
 
@@ -424,6 +503,10 @@ The test runs Workspace from its source code.
 - OF-012: a Business workspace in the earlier format, before pages had kinds and before the Resources page, is moved to the current format offline with its project kept. A move stopped half way is not tested: the move happens in memory and is written by the save right after loading.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, and checks the interrupted resource list and the earlier format against Workspace's own code. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
+
+## The former Suite
+
+Brightdesk Workspace is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Workspace still opens. The hidden screens of the other nine products and the code behind them have been removed too. Work that an earlier version saved for them is kept on the computer as it was.
 
 ## While the window opens
 
