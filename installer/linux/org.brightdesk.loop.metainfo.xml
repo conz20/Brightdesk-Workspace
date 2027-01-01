@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What Linux software centres show about Brightdesk Workspace. Check changes with: appstreamcli validate -->
+<component type="desktop-application">
+  <id>org.brightdesk.loop</id>
+  <name>Brightdesk Workspace</name>
+  <summary>Keep projects and notes together offline</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="org.brightdesk">
+    <name>Brightdesk</name>
+  </developer>
+  <description>
+    <p>Brightdesk Workspace keeps project pages, notes, tasks and checklists together on your own computer. It works without the internet and without an account.</p>
+    <ul>
+      <li>Create pages with notes, tasks and checklists</li>
+      <li>Search everything in your workspace</li>
+      <li>Dictate with speech recognition that stays on your computer</li>
+    </ul>
+    <p>Your files stay on your computer. There are no advertisements and nothing is recorded about how you use it.</p>
+  </description>
+  <launchable type="desktop-id">org.brightdesk.loop.desktop</launchable>
+  <categories>
+    <category>Office</category>
+    <category>ProjectManagement</category>
+  </categories>
+  <url type="homepage">https://github.com/conz20/Brightdesk-Workspace</url>
+  <url type="bugtracker">https://github.com/conz20/Brightdesk-Workspace/issues</url>
+  <url type="vcs-browser">https://github.com/conz20/Brightdesk-Workspace</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#908ff2</color>
+    <color type="primary" scheme_preference="dark">#5a55b8</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+</component>
