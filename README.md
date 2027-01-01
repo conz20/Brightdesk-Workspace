@@ -176,6 +176,79 @@ The names of the emojis come from emojibase-data 18.0.0 by Miles Johnson (MIT Li
 
 If Workspace's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Workspace's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Workspace yet.
 
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **This line** |  |  |  |
+| Heading | Cmd+Option+1 | Ctrl+Alt+1 | Ctrl+Alt+1 |
+| Checklist | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Bulleted list | Cmd+. | Ctrl+. | Ctrl+. |
+| Numbered list | Cmd+/ | Ctrl+/ | Ctrl+/ |
+| Text | Cmd+Option+0 | Ctrl+Alt+0 | Ctrl+Alt+0 |
+| Quote | Cmd+Option+Q | Ctrl+Alt+Q | Ctrl+Alt+Q |
+| Table | Cmd+Option+T | Ctrl+Alt+T | Ctrl+Alt+T |
+| Callout | Cmd+Option+C | Ctrl+Alt+C | Ctrl+Alt+C |
+| Divider | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Voting table | Cmd+Option+V | Ctrl+Alt+V | Ctrl+Alt+V |
+| Progress tracker | Cmd+Option+P | Ctrl+Alt+P | Ctrl+Alt+P |
+| Board | Cmd+Option+B | Ctrl+Alt+B | Ctrl+Alt+B |
+| Code | Cmd+Option+K | Ctrl+Alt+K | Ctrl+Alt+K |
+| Table of contents | Cmd+Option+O | Ctrl+Alt+O | Ctrl+Alt+O |
+| Emoji | Cmd+Option+E | Ctrl+Alt+E | Ctrl+Alt+E |
+| Comment on this line | Cmd+Option+M | Ctrl+Alt+M | Ctrl+Alt+M |
+| Fold or open this section | Cmd+Option+F | Ctrl+Alt+F | Ctrl+Alt+F |
+| Go to the line below | Cmd+Down | Ctrl+Down | Ctrl+Down |
+| Go to the line above | Cmd+Up | Ctrl+Up | Ctrl+Up |
+| Move this line up | Option+Shift+Up | Alt+Shift+Up | Alt+Shift+Up |
+| Move this line down | Option+Shift+Down | Alt+Shift+Down | Alt+Shift+Down |
+| Copy this line | Cmd+D | Ctrl+D | Ctrl+D |
+| Delete this line | Cmd+Shift+Delete | Ctrl+Shift+Backspace | Ctrl+Shift+Backspace |
+| New line below | Return | Enter | Enter |
+| **Signs to start a line** |  |  |  |
+| Choose what to add | / | / | / |
+| Mention a page, a person or a date, anywhere in a line | @ | @ | @ |
+| An emoji by its name, anywhere in a line | : | : | : |
+| Heading, then a space | \# | \# | \# |
+| Bulleted list, then a space | - | - | - |
+| Numbered list, then a space | 1. | 1. | 1. |
+| Checklist, then a space | \[\] | \[\] | \[\] |
+| Quote, then a space | \> | \> | \> |
+| Divider, then a space | --- | --- | --- |
+| Code, then a space | \`\`\` | \`\`\` | \`\`\` |
+| **Pages** |  |  |  |
+| New page | Cmd+N | Ctrl+N | Ctrl+N |
+| New page inside this page | Cmd+Option+N | Ctrl+Alt+N | Ctrl+Alt+N |
+| New workspace | Cmd+Shift+N | Ctrl+Shift+N | Ctrl+Shift+N |
+| Find in this page | Cmd+F | Ctrl+F | Ctrl+F |
+| Add this page to the favourites, or take it out | Cmd+Option+S | Ctrl+Alt+S | Ctrl+Alt+S |
+| Rename this page | Fn+F2 | F2 | F2 |
+| Email as text | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open File | No shortcut | Alt+F | Alt+F |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
+
 ## Current first-use workflows
 
 - Create, rename and delete local workspaces; switching, creating or deleting a workspace clears the previous workspace's project search and filters.
