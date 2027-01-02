@@ -425,6 +425,9 @@ If the Workspace window stops working, `src/frame/window-recovery.js` says so an
 When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
 
 Saved work that cannot be read is never written over. Brightdesk Workspace keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
+### Long pages
+
+A page with many blocks stays quick to change: Workspace finds the blocks once for each drawing. `npm run test:offline` checks this in the real window with 500 blocks.
 
 ### Language files after an update
 
