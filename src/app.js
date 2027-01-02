@@ -426,6 +426,14 @@ async function changeProofingLanguage(code, byPerson = true) {
   } catch (error) { $('proofing-status').textContent = error.message; }
 }
 
+// A dialog opened before the window is ready cannot take the cursor until the work is drawn. It gets it then, so the
+// first letters typed are not lost on a slow computer.
+let starting = true;
+function giveEarlyDialogTheCursor() {
+  const early = starting && document.querySelector('dialog[open]');
+  if (early && !early.contains(document.activeElement)) early.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+}
+
 function render() {
   window.BrightdeskI18n.localizeStaticElements();
   const languages = state.view === 'languages';
@@ -442,6 +450,7 @@ function render() {
     renderToolbar();
   }
   $('manage-languages').classList.toggle('active', languages);
+  giveEarlyDialogTheCursor();
 }
 
 $('manage-languages').addEventListener('click',openLanguageManager);
@@ -535,7 +544,5 @@ if (launchAppId === 'loop') window.BrightdeskProductWindow.start();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   // The work is already on screen, and drawing it again would interrupt someone who is typing.
   if (state.view !== 'workspace') render();
-  // A dialog opened before the window was ready is on the screen only now, so its first box gets the cursor now.
-  const early = document.querySelector('dialog[open]');
-  if (early && !early.contains(document.activeElement)) early.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+  starting = false;
 })();
