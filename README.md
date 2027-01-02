@@ -424,6 +424,8 @@ If the Workspace window stops working, `src/frame/window-recovery.js` says so an
 
 When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
 
+A page started while the window is still opening gets the cursor as soon as it is on the screen, so nothing typed is lost on a slow computer.
+
 Saved work that cannot be read is never written over. Brightdesk Workspace keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
 ### Long pages
 
